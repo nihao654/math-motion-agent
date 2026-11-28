@@ -41,10 +41,10 @@
   }
   .nav-inner{height:68px; display:flex; align-items:center; justify-content:space-between}
   .brand{display:flex; align-items:center; gap:14px}
-  /* 品牌标记：加大的渐变菱形内嵌白色积分号，与衬线字标组合 */
+  /* 品牌标记：渐变菱形内嵌白色 M，与衬线字标组合 */
   .brand-badge{
-    width:44px; height:44px; display:block;
-    filter:drop-shadow(0 5px 12px rgba(108,77,246,.22));
+    width:32px; height:32px; display:block;
+    filter:drop-shadow(0 4px 10px rgba(108,77,246,.22));
   }
   .brand-text{display:flex; flex-direction:column; line-height:1.05}
   .brand-text strong{font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:18px; letter-spacing:.10em; font-weight:700}
@@ -143,17 +143,17 @@
 <header class="site-nav">
   <div class="wrap nav-inner">
     <div class="brand">
-      <svg class="brand-badge" viewBox="0 0 32 32" width="44" height="44" aria-hidden="true">
+      <svg class="brand-badge" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
         <defs>
           <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
             <stop stop-color="#6c4df6"/><stop offset="1" stop-color="#3aa0ff"/>
           </linearGradient>
         </defs>
-        <rect x="5" y="5" width="22" height="22" rx="4.6"
+        <rect x="6.5" y="6.5" width="19" height="19" rx="4"
               transform="rotate(45 16 16)" fill="url(#brandGrad)"/>
-        <text x="16" y="15.2" text-anchor="middle" dominant-baseline="central"
-              font-family="'Segoe UI Symbol','Cambria Math','Times New Roman',serif"
-              font-size="18" fill="#ffffff">∫</text>
+        <text x="16" y="21.6" text-anchor="middle"
+              font-family="Georgia,'Times New Roman',serif" font-size="15.5"
+              font-weight="700" fill="#ffffff">M</text>
       </svg>
       <div class="brand-text"><strong>看见<span>变换</span></strong><small>MATH MOTION</small></div>
     </div>
