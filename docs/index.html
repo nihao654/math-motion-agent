@@ -41,10 +41,10 @@
   }
   .nav-inner{height:68px; display:flex; align-items:center; justify-content:space-between}
   .brand{display:flex; align-items:center; gap:12px}
+  /* 品牌标记：正方形（原像）与其像（平行四边形），表示"同一个结构被变换" */
   .brand-mark{
     width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
-    font-family:Georgia,"Times New Roman",serif; font-style:italic; font-size:23px;
-    color:#ffffff; background:linear-gradient(135deg,var(--cyan),var(--teal));
+    background:linear-gradient(135deg,var(--cyan),var(--teal));
     box-shadow:0 8px 22px rgba(108,77,246,.22);
   }
   .brand-text{display:flex; flex-direction:column; line-height:1.05}
@@ -60,6 +60,7 @@
     font-family:"Noto Serif SC","Songti SC","SimSun",serif; text-wrap:balance}
   h1 span{background:linear-gradient(92deg,var(--cyan),var(--purple)); -webkit-background-clip:text; background-clip:text; color:transparent}
   .lede{max-width:620px; margin:22px 0 0; color:var(--muted); font-size:16px; line-height:1.8}
+  /* 主按钮指向"推荐入口"演示；如需更换，只改这一行的 href 与文案 */
   .hero-actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
   .btn{display:inline-flex; align-items:center; gap:10px; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:650; border:1px solid transparent; transition:.2s}
   .btn:hover{transform:translateY(-2px)}
@@ -142,7 +143,15 @@
 <header class="site-nav">
   <div class="wrap nav-inner">
     <div class="brand">
-      <div class="brand-mark">M</div>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="21" height="21" fill="none">
+          <rect x="4.5" y="4.5" width="13" height="13" rx="1.2"
+                stroke="#ffffff" stroke-opacity=".45" stroke-width="1.5"/>
+          <path d="M11 22 L27.5 15 L27.5 27.5 L11 27.5 Z"
+                stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle cx="11" cy="22" r="2.1" fill="#ffffff"/>
+        </svg>
+      </div>
       <div class="brand-text"><strong>看见变换</strong><small>MATH MOTION</small></div>
     </div>
     <nav class="nav-links">
@@ -164,7 +173,7 @@
         全部单文件、零依赖、可离线打开；每张图的数值都由独立核验器重算。
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="demo/水平集.html?v=4">打开水平集 →</a>
+        <a class="btn btn-primary" href="demo/导数切线.html?v=4">▶ 从第一张看起 →</a>
         <a class="btn btn-ghost" href="#gallery">看全部 15 张</a>
       </div>
       <div class="stats">
