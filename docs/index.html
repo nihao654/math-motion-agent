@@ -41,12 +41,12 @@
   }
   .nav-inner{height:68px; display:flex; align-items:center; justify-content:space-between}
   .brand{display:flex; align-items:center; gap:12px}
-  /* 品牌标记：轨道球——渐变球体与倾斜轨道，表示结构在变换中运动 */
+  /* 品牌标记：无限环——一条闭合轨道，表示连续变换 */
   .brand-mark{
     width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
-    background:linear-gradient(145deg,#101923,#080c12);
-    border:1px solid rgba(89,227,255,.22);
-    box-shadow:0 8px 22px rgba(8,12,18,.28);
+    background:#ffffff;
+    border:1px solid #e6dff5;
+    box-shadow:0 8px 22px rgba(108,77,246,.10);
   }
   .brand-text{display:flex; flex-direction:column; line-height:1.05}
   .brand-text strong{font-size:15px; letter-spacing:.12em}
@@ -145,21 +145,9 @@
   <div class="wrap nav-inner">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="25" height="25" fill="none">
-          <defs>
-            <radialGradient id="品牌球" cx="35%" cy="30%" r="72%">
-              <stop offset="0" stop-color="#59e3ff"/>
-              <stop offset=".55" stop-color="#7618a8"/>
-              <stop offset="1" stop-color="#1a0b26"/>
-            </radialGradient>
-            <linearGradient id="品牌环" x1="0" y1="0" x2="1" y2="1">
-              <stop stop-color="#59e3ff"/><stop offset="1" stop-color="#c400ff"/>
-            </linearGradient>
-          </defs>
-          <circle cx="16" cy="16" r="7.8" fill="url(#品牌球)"/>
-          <ellipse cx="16" cy="16" rx="12.6" ry="4.8" transform="rotate(-22 16 16)"
-                   stroke="url(#品牌环)" stroke-width="1.7" opacity=".9"/>
-          <circle cx="25.5" cy="9.8" r="1.8" fill="#59e3ff"/>
+        <svg viewBox="0 0 32 32" width="23" height="23" fill="none">
+          <path d="M6 16C6 9.5 14 9.5 16 16C18 22.5 26 22.5 26 16C26 9.5 18 9.5 16 16C14 22.5 6 22.5 6 16Z"
+                stroke="#6c4df6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
       <div class="brand-text"><strong>看见变换</strong><small>MATH MOTION</small></div>
