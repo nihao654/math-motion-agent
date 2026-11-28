@@ -3,7 +3,7 @@
   "type": "level_set_geometry",
   "title": "水平集与等高线：把曲面切成曲线",
   "subtitle": "曲面 z=f(x₁,x₂) 被水平平面 z=C 截出一条（或几条）曲线；把截线投影到 x₁Ox₂ 平面，就是水平集 S_C。",
-  "theme": "dark",
+  "theme": "light",
   "function": {
     "kind": "double_well",
     "formula": "f(x, y) = 1 − exp(−((x−1)² + y²)/a) − exp(−((x+1)² + y²)/a)，a=0.8",

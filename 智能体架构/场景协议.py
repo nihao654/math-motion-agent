@@ -642,5 +642,5 @@ def 场景摘要(scene: dict[str, Any]) -> dict[str, Any]:
     return {
         "type": scene.get("type"),
         "title": scene.get("title"),
-        "theme": scene.get("theme", "dark"),
+        "theme": scene.get("theme", "light"),
     }

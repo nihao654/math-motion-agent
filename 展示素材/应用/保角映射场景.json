@@ -1,7 +1,7 @@
 {
   "type": "complex_conformal_map",
   "title": "保角映射 z²：角度翻倍，直角仍是直角",
-  "theme": "dark",
+  "theme": "light",
   "map": { "kind": "power", "power": 2 },
   "domain": { "radius": 1.6, "thetaMin": 0.0, "thetaMax": 6.283185307179586 },
   "grid": 9,

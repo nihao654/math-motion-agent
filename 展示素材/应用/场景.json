@@ -3,7 +3,7 @@
   "type": "optimization_fonc_geometry",
   "title": "6.3 几何演示：满足与不满足 FONC 的两种边界点",
   "subtitle": "约束最优解常出现在边界上，此时 ∇f ≠ 0。判断 FONC 只需看：梯度与整个可行方向锥的夹角。",
-  "theme": "dark",
+  "theme": "light",
   "region": {
     "a": 2.6,
     "b": 1.9,

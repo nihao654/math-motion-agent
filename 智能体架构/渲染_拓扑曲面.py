@@ -179,7 +179,7 @@ const THEMES = {
     cross:"rgba(30,70,110,.40)", normal:"#b03a2e", normalLabel:"#8a2f26",
     point:"#ffffff", glow:"#0f766e" }
 };
-let theme = new URLSearchParams(location.search).get("theme") || SCENE.theme || localStorage.getItem("mm-topology-theme") || "dark";
+let theme = new URLSearchParams(location.search).get("theme") || SCENE.theme || localStorage.getItem("mm-topology-theme") || "light";
 
 let W=0, H=0, dpr=1, baseScale=100;
 let surfaceKey = SCENE.default || Object.keys(SCENE.surfaces)[0];

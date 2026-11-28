@@ -334,7 +334,7 @@ if (document.readyState !== "loading") 启动();
 """
 
 _主题JS = r"""
-  const S = { theme: "dark" };
+  const S = { theme: "light" };
   应用主题(S, $("themeBtn"));
   绑定主题($("themeBtn"), S, () => { 清缓存(); 绘制(); });
 """
@@ -382,7 +382,7 @@ def 渲染视图(vm: dict[str, Any], *, 档位: str = "精致") -> str:
     过程 = 过程控件HTML(vm.get("过程"))
     顶部 = '<a class="nav-btn" href="../项目导览.html">项目导览 →</a>'
     if 档位 != "简略":
-        顶部 += '<button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button>'
+        顶部 += '<button class="theme-btn 主题按钮" id="themeBtn" type="button">☾ 暗色</button>'
     主体 = f"""
   <main class="app">
     <div class="left-col">

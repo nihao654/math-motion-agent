@@ -25,7 +25,7 @@ def render_descent_html(scene: dict[str, Any], 档位: str = "精致") -> str:
             '<a class="theme-btn" href="水平集.html">水平集 →</a>'
             '<a class="theme-btn" href="index.html">FONC →</a>'
             '<a class="theme-btn" href="牛顿法.html">牛顿法 →</a>'
-            '<button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button>'
+            '<button class="theme-btn 主题按钮" id="themeBtn" type="button">☾ 暗色</button>'
         ),
         主体HTML=_主体.replace("__通用侧栏__", 通用侧栏HTML(
             说明="独立核验",
@@ -210,7 +210,7 @@ const S = {
   grads: true,
   rights: true,
   levelLabels: true,
-  theme: scene.theme || "dark",
+  theme: scene.theme || "light",
   raf: 0,
   last: 0
 };

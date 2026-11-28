@@ -1,7 +1,7 @@
 {
   "type": "ode_vector_field",
   "title": "向量场与相轨线：稳定焦点",
-  "theme": "dark",
+  "theme": "light",
   "system": { "kind": "linear", "matrix": [[0.0, 1.0], [-1.0, -0.4]] },
   "domain": { "xmin": -3.0, "xmax": 3.0, "ymin": -3.0, "ymax": 3.0 },
   "grid": 13,

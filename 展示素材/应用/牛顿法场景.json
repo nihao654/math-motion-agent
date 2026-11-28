@@ -3,7 +3,7 @@
   "type": "newton_quadratic",
   "title": "牛顿法 vs 最速下降：曲率决定方向",
   "subtitle": "同一组椭圆等高线：牛顿方向 −Q^{-1}g 一步直达 x*；负梯度 −g 垂直于等高线，只会“横着”走，形成锯齿。",
-  "theme": "dark",
+  "theme": "light",
   "problem": {
     "kind": "quadratic_diagonal",
     "lambda1": 1.0,

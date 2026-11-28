@@ -69,7 +69,7 @@
       "body": "P(A) 一共有 8 个子集。"
     }
   ],
-  "theme": "dark",
+  "theme": "light",
   "notes": "集合图由通用集合解析器和渲染器生成；不是为每个例题单独写的页面。",
   "输出名": "集合_power_bd04d8.html",
   "场景名": "集合_power_bd04d8.json"

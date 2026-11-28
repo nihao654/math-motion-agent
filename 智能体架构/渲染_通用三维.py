@@ -205,7 +205,7 @@ if (document.readyState !== "loading") 启动();
 """
 
 _主题JS = r"""
-  const S = { theme: "dark" };
+  const S = { theme: "light" };
   应用主题(S, $("themeBtn"));
   绑定主题($("themeBtn"), S, () => { 清缓存(); 绘制(); });
 """
@@ -279,7 +279,7 @@ def 渲染双画布(左视图模型: dict[str, Any], 右视图模型: dict[str, 
         副标题="D4 与 A4 都作用在 4 个顶点上；右侧点击每个群元素，观察着色被怎样置换，并用 Burnside 求和。",
         顶部动作=(
             '<a class="nav-btn" href="../项目导览.html">项目导览 →</a>'
-            '<button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button>'
+            '<button class="theme-btn 主题按钮" id="themeBtn" type="button">☾ 暗色</button>'
         ),
         主体HTML=主体,
         附加CSS=_双画布CSS,
@@ -534,7 +534,7 @@ rc.addEventListener("pointermove", e => {
 const end = () => { rc._drag = null; };
 rc.addEventListener("pointerup", end); rc.addEventListener("pointercancel", end);
 rc.addEventListener("wheel", e => { e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * .0012), .55, 2.2); 画(); }, {passive:false});
-const S = { theme: "dark" };
+const S = { theme: "light" };
 应用主题(S, document.getElementById("themeBtn"));
 绑定主题(document.getElementById("themeBtn"), S, () => { 颜色缓存 = {}; 画(); });
 建步骤按钮();
@@ -560,7 +560,7 @@ def 渲染三维(vm: dict[str, Any], *, 档位: str = "精致") -> str:
     过程 = 过程控件HTML(vm.get("过程"))
     顶部 = '<a class="nav-btn" href="../项目导览.html">项目导览 →</a>'
     if 档位 != "简略":
-        顶部 += '<button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button>'
+        顶部 += '<button class="theme-btn 主题按钮" id="themeBtn" type="button">☾ 暗色</button>'
     主体 = f"""
   <main class="app">
     <div class="left-col">
