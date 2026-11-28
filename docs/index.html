@@ -40,16 +40,16 @@
     backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
   }
   .nav-inner{height:68px; display:flex; align-items:center; justify-content:space-between}
-  .brand{display:flex; align-items:center; gap:12px}
-  /* 品牌标记：无限环——一条闭合轨道，表示连续变换 */
-  .brand-mark{
-    width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
-    background:#ffffff;
-    border:1px solid #e6dff5;
-    box-shadow:0 8px 22px rgba(108,77,246,.10);
+  .brand{display:flex; align-items:center; gap:14px}
+  /* 品牌标记：旋转的渐变方块 + 衬线字标，不再使用应用图标底板 */
+  .brand-dot{
+    width:16px; height:16px; border-radius:3.5px; transform:rotate(45deg);
+    background:linear-gradient(135deg,#6c4df6,#3aa0ff);
+    box-shadow:0 4px 12px rgba(108,77,246,.25);
   }
   .brand-text{display:flex; flex-direction:column; line-height:1.05}
-  .brand-text strong{font-size:15px; letter-spacing:.12em}
+  .brand-text strong{font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:18px; letter-spacing:.10em; font-weight:700}
+  .brand-text strong span{color:#6c4df6}
   .brand-text small{margin-top:6px; font-family:"SFMono-Regular",Consolas,monospace; font-size:9px; letter-spacing:.24em; color:var(--muted)}
   .nav-links{display:flex; align-items:center; gap:24px; font-size:13px; color:var(--muted)}
   .nav-links a:hover{color:var(--cyan)}
@@ -144,13 +144,8 @@
 <header class="site-nav">
   <div class="wrap nav-inner">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="23" height="23" fill="none">
-          <path d="M6 16C6 9.5 14 9.5 16 16C18 22.5 26 22.5 26 16C26 9.5 18 9.5 16 16C14 22.5 6 22.5 6 16Z"
-                stroke="#6c4df6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div class="brand-text"><strong>看见变换</strong><small>MATH MOTION</small></div>
+      <span class="brand-dot" aria-hidden="true"></span>
+      <div class="brand-text"><strong>看见<span>变换</span></strong><small>MATH MOTION</small></div>
     </div>
     <nav class="nav-links">
       <a href="#gallery">画廊</a>
