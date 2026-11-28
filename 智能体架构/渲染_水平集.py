@@ -144,7 +144,7 @@ _主体 = r"""<main class="app">
       </section>
 
       <section class="card explain">
-        <h2>老师的两层几何解释</h2>
+        <h2>两层几何解释</h2>
         <p>① 看曲面 z=f(x₁,x₂)；用水平平面 z=C 去截它，截出来的是一条（或几条）曲线。</p>
         <div class="formula">曲面 ∩ 平面 z=C  →  截线</div>
         <p>② 把截线沿竖直方向投影到 x₁Ox₂ 平面，得到的曲线就是水平集 S_C。</p>
