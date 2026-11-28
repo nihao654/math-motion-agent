@@ -41,7 +41,7 @@
   }
   .nav-inner{height:68px; display:flex; align-items:center; justify-content:space-between}
   .brand{display:flex; align-items:center; gap:12px}
-  /* 品牌标记：正方形（原像）与其像（平行四边形），表示"同一个结构被变换" */
+  /* 品牌标记：等高线之眼——三层等值线聚焦到临界点，表示"看见变换" */
   .brand-mark{
     width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
     background:linear-gradient(135deg,var(--cyan),var(--teal));
@@ -144,12 +144,13 @@
   <div class="wrap nav-inner">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="21" height="21" fill="none">
-          <rect x="4.5" y="4.5" width="13" height="13" rx="1.2"
-                stroke="#ffffff" stroke-opacity=".45" stroke-width="1.5"/>
-          <path d="M11 22 L27.5 15 L27.5 27.5 L11 27.5 Z"
-                stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round"/>
-          <circle cx="11" cy="22" r="2.1" fill="#ffffff"/>
+        <svg viewBox="0 0 32 32" width="23" height="23" fill="none">
+          <g transform="rotate(-12 16 16)" stroke="#ffffff" stroke-width="1.8">
+            <ellipse cx="16" cy="16" rx="11.5" ry="6.6" stroke-opacity=".45"/>
+            <ellipse cx="16" cy="16" rx="7.6" ry="4.4" stroke-opacity=".72"/>
+            <ellipse cx="16" cy="16" rx="3.8" ry="2.2"/>
+          </g>
+          <circle cx="16" cy="16" r="1.8" fill="#ffffff"/>
         </svg>
       </div>
       <div class="brand-text"><strong>看见变换</strong><small>MATH MOTION</small></div>
@@ -173,7 +174,7 @@
         全部单文件、零依赖、可离线打开；每张图的数值都由独立核验器重算。
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="demo/导数切线.html?v=4">▶ 从第一张看起 →</a>
+        <a class="btn btn-primary" href="demo/最速下降.html?v=4">▶ 从第一张看起 →</a>
         <a class="btn btn-ghost" href="#gallery">看全部 15 张</a>
       </div>
       <div class="stats">
@@ -214,66 +215,10 @@
   <section id="gallery">
     <div class="section-head">
       <h2>在线画廊</h2>
-      <p>15 张图，一套角色配色 · 点击卡片打开</p>
+      <p>由难到易 · 15 张图，一套角色配色 · 点击卡片打开</p>
     </div>
     <div class="filters" id="filters"><button class="filter active" data-filter="all">全部</button><button class="filter" data-filter="analysis">数学分析</button><button class="filter" data-filter="algebra">高等代数</button><button class="filter" data-filter="optimization">最优化</button><button class="filter" data-filter="geometry">几何</button><button class="filter" data-filter="sets">集合论</button></div>
     <div class="grid" id="grid">
-      <a class="card" href="demo/导数切线.html?v=4" data-cat="analysis">
-        <div class="thumb"><img src="截图/画廊_导数切线.webp" alt="导数切线演示截图" loading="lazy"></div>
-        <div class="body">
-          <h3>导数切线</h3>
-          <p>割线随 h→0 逼近切线，差商变成导数。</p>
-          <span class="more">打开演示 →</span>
-        </div>
-      </a>
-      <a class="card" href="demo/向量场.html?v=4" data-cat="analysis">
-        <div class="thumb"><img src="截图/画廊_向量场.webp" alt="向量场演示截图" loading="lazy"></div>
-        <div class="body">
-          <h3>向量场</h3>
-          <p>向量场、RK4 相轨线与稳定性分类。</p>
-          <span class="more">打开演示 →</span>
-        </div>
-      </a>
-      <a class="card" href="demo/保角映射.html?v=4" data-cat="analysis">
-        <div class="thumb"><img src="截图/画廊_保角映射.webp" alt="保角映射演示截图" loading="lazy"></div>
-        <div class="body">
-          <h3>保角映射</h3>
-          <p>角度翻倍，直角仍然是直角；临界点附近失效。</p>
-          <span class="more">打开演示 →</span>
-        </div>
-      </a>
-      <a class="card" href="demo/中心极限.html?v=4" data-cat="analysis">
-        <div class="thumb"><img src="截图/画廊_中心极限.webp" alt="中心极限演示截图" loading="lazy"></div>
-        <div class="body">
-          <h3>中心极限</h3>
-          <p>标准化和的直方图随 n 增大收敛到正态。</p>
-          <span class="more">打开演示 →</span>
-        </div>
-      </a>
-      <a class="card" href="demo/线性变换.html?v=4" data-cat="algebra">
-        <div class="thumb"><img src="截图/画廊_线性变换.webp" alt="线性变换演示截图" loading="lazy"></div>
-        <div class="body">
-          <h3>线性变换</h3>
-          <p>2×2 矩阵如何拉伸、旋转、翻转平面。</p>
-          <span class="more">打开演示 →</span>
-        </div>
-      </a>
-      <a class="card" href="demo/特征向量.html?v=4" data-cat="algebra">
-        <div class="thumb"><img src="截图/画廊_特征向量.webp" alt="特征向量演示截图" loading="lazy"></div>
-        <div class="body">
-          <h3>特征向量</h3>
-          <p>单位圆变椭圆；特征方向只拉伸、不转向。</p>
-          <span class="more">打开演示 →</span>
-        </div>
-      </a>
-      <a class="card" href="demo/Burnside引理.html?v=4" data-cat="algebra">
-        <div class="thumb"><img src="截图/画廊_Burnside引理.webp" alt="Burnside 引理演示截图" loading="lazy"></div>
-        <div class="body">
-          <h3>Burnside 引理</h3>
-          <p>平面 D₄ 与立体 A₄ 的着色计数对比。</p>
-          <span class="more">打开演示 →</span>
-        </div>
-      </a>
       <a class="card" href="demo/最速下降.html?v=4" data-cat="optimization">
         <div class="thumb"><img src="截图/画廊_最速下降.webp" alt="最速下降演示截图" loading="lazy"></div>
         <div class="body">
@@ -287,6 +232,30 @@
         <div class="body">
           <h3>水平集</h3>
           <p>曲面被水平面切片，截线投影成等高线。</p>
+          <span class="more">打开演示 →</span>
+        </div>
+      </a>
+      <a class="card" href="demo/黎曼几何.html?v=4" data-cat="geometry">
+        <div class="thumb"><img src="截图/画廊_黎曼几何.webp" alt="黎曼几何演示截图" loading="lazy"></div>
+        <div class="body">
+          <h3>黎曼几何</h3>
+          <p>球面纬线上的平行移动与 holonomy。</p>
+          <span class="more">打开演示 →</span>
+        </div>
+      </a>
+      <a class="card" href="demo/微分几何.html?v=4" data-cat="geometry">
+        <div class="thumb"><img src="截图/画廊_微分几何.webp" alt="微分几何演示截图" loading="lazy"></div>
+        <div class="body">
+          <h3>微分几何</h3>
+          <p>螺旋面 ↔ 悬链面：等距变形与极小曲面。</p>
+          <span class="more">打开演示 →</span>
+        </div>
+      </a>
+      <a class="card" href="demo/拓扑曲面.html?v=4" data-cat="geometry">
+        <div class="thumb"><img src="截图/画廊_拓扑曲面.webp" alt="拓扑曲面演示截图" loading="lazy"></div>
+        <div class="body">
+          <h3>拓扑曲面</h3>
+          <p>Möbius 带、Klein 瓶、环面、球面。</p>
           <span class="more">打开演示 →</span>
         </div>
       </a>
@@ -306,27 +275,51 @@
           <span class="more">打开演示 →</span>
         </div>
       </a>
-      <a class="card" href="demo/拓扑曲面.html?v=4" data-cat="geometry">
-        <div class="thumb"><img src="截图/画廊_拓扑曲面.webp" alt="拓扑曲面演示截图" loading="lazy"></div>
+      <a class="card" href="demo/Burnside引理.html?v=4" data-cat="algebra">
+        <div class="thumb"><img src="截图/画廊_Burnside引理.webp" alt="Burnside 引理演示截图" loading="lazy"></div>
         <div class="body">
-          <h3>拓扑曲面</h3>
-          <p>Möbius 带、Klein 瓶、环面、球面。</p>
+          <h3>Burnside 引理</h3>
+          <p>平面 D₄ 与立体 A₄ 的着色计数对比。</p>
           <span class="more">打开演示 →</span>
         </div>
       </a>
-      <a class="card" href="demo/微分几何.html?v=4" data-cat="geometry">
-        <div class="thumb"><img src="截图/画廊_微分几何.webp" alt="微分几何演示截图" loading="lazy"></div>
+      <a class="card" href="demo/保角映射.html?v=4" data-cat="analysis">
+        <div class="thumb"><img src="截图/画廊_保角映射.webp" alt="保角映射演示截图" loading="lazy"></div>
         <div class="body">
-          <h3>微分几何</h3>
-          <p>螺旋面 ↔ 悬链面：等距变形与极小曲面。</p>
+          <h3>保角映射</h3>
+          <p>角度翻倍，直角仍然是直角；临界点附近失效。</p>
           <span class="more">打开演示 →</span>
         </div>
       </a>
-      <a class="card" href="demo/黎曼几何.html?v=4" data-cat="geometry">
-        <div class="thumb"><img src="截图/画廊_黎曼几何.webp" alt="黎曼几何演示截图" loading="lazy"></div>
+      <a class="card" href="demo/中心极限.html?v=4" data-cat="analysis">
+        <div class="thumb"><img src="截图/画廊_中心极限.webp" alt="中心极限演示截图" loading="lazy"></div>
         <div class="body">
-          <h3>黎曼几何</h3>
-          <p>球面纬线上的平行移动与 holonomy。</p>
+          <h3>中心极限</h3>
+          <p>标准化和的直方图随 n 增大收敛到正态。</p>
+          <span class="more">打开演示 →</span>
+        </div>
+      </a>
+      <a class="card" href="demo/特征向量.html?v=4" data-cat="algebra">
+        <div class="thumb"><img src="截图/画廊_特征向量.webp" alt="特征向量演示截图" loading="lazy"></div>
+        <div class="body">
+          <h3>特征向量</h3>
+          <p>单位圆变椭圆；特征方向只拉伸、不转向。</p>
+          <span class="more">打开演示 →</span>
+        </div>
+      </a>
+      <a class="card" href="demo/线性变换.html?v=4" data-cat="algebra">
+        <div class="thumb"><img src="截图/画廊_线性变换.webp" alt="线性变换演示截图" loading="lazy"></div>
+        <div class="body">
+          <h3>线性变换</h3>
+          <p>2×2 矩阵如何拉伸、旋转、翻转平面。</p>
+          <span class="more">打开演示 →</span>
+        </div>
+      </a>
+      <a class="card" href="demo/向量场.html?v=4" data-cat="analysis">
+        <div class="thumb"><img src="截图/画廊_向量场.webp" alt="向量场演示截图" loading="lazy"></div>
+        <div class="body">
+          <h3>向量场</h3>
+          <p>向量场、RK4 相轨线与稳定性分类。</p>
           <span class="more">打开演示 →</span>
         </div>
       </a>
@@ -337,7 +330,16 @@
           <p>Venn、幂集 Hasse 图、笛卡尔积、关系图。</p>
           <span class="more">打开演示 →</span>
         </div>
-      </a></div>
+      </a>
+      <a class="card" href="demo/导数切线.html?v=4" data-cat="analysis">
+        <div class="thumb"><img src="截图/画廊_导数切线.webp" alt="导数切线演示截图" loading="lazy"></div>
+        <div class="body">
+          <h3>导数切线</h3>
+          <p>割线随 h→0 逼近切线，差商变成导数。</p>
+          <span class="more">打开演示 →</span>
+        </div>
+      </a>
+    </div>
   </section>
 
   <section id="design">
