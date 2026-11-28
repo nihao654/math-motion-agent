@@ -8,8 +8,8 @@
 :root, [data-theme="dark"]{
   --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
   --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
-  --accent:#ffb454; --accent-soft:rgba(255,180,84,.12);
-  --cyan:#59e3ff; --red:#ff6b6b; --ok:#34d399; --bad:#f87171;
+  --accent:#59e3ff; --accent-soft:rgba(89,227,255,.12);
+  --cyan:#59e3ff; --red:#ff6b6b; --ok:#49e0c2; --bad:#f87171;
   --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
 }
 [data-theme="light"]{
@@ -24,7 +24,7 @@ html,body{margin:0;padding:0}
 body{
   min-height:100vh; color:var(--ink);
   background:
-    radial-gradient(1100px 600px at 8% -8%, rgba(255,180,84,.09), transparent 60%),
+    radial-gradient(1100px 600px at 8% -8%, rgba(196,0,255,.09), transparent 60%),
     radial-gradient(900px 560px at 94% 2%, rgba(89,227,255,.07), transparent 62%),
     var(--bg);
   font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
@@ -61,11 +61,11 @@ h1 em{font-style:normal; color:var(--accent)}
 .btn{border:1px solid var(--line); background:rgba(148,163,184,.06); color:var(--ink);
   border-radius:10px; padding:8px 12px; font-size:12.5px; cursor:pointer; transition:.18s;
   display:inline-flex; align-items:center; gap:6px}
-.btn:hover{border-color:var(--accent); background:rgba(255,180,84,.08)}
-.btn.primary{border-color:rgba(255,180,84,.45); background:rgba(255,180,84,.12)}
-.btn.primary:hover{background:rgba(255,180,84,.2)}
+.btn:hover{border-color:var(--accent); background:rgba(89,227,255,.08)}
+.btn.primary{border-color:rgba(89,227,255,.45); background:rgba(89,227,255,.12)}
+.btn.primary:hover{background:rgba(89,227,255,.2)}
 .canvas-wrap{border-radius:16px; border:1px solid var(--line); overflow:hidden;
-  background:radial-gradient(520px 360px at 50% 45%, rgba(255,180,84,.05), transparent 72%), var(--panel-2)}
+  background:radial-gradient(520px 360px at 50% 45%, rgba(196,0,255,.05), transparent 72%), var(--panel-2)}
 #path2d{display:block; width:100%; height:auto; aspect-ratio:1000/580; touch-action:none}
 #surface3d{display:block; width:100%; height:auto; aspect-ratio:1000/560; touch-action:none; cursor:grab}
 .caption{margin:11px 4px 4px; color:var(--muted); font-size:13.5px; line-height:1.75; min-height:44px}
@@ -86,7 +86,7 @@ table.iter td{color:var(--muted); text-align:right; padding:6px 8px; border-bott
 table.iter tr:last-child td{border-bottom:0}
 table.iter tbody tr{cursor:pointer; transition:.15s}
 table.iter tbody tr:hover td{color:var(--ink); background:rgba(148,163,184,.04)}
-table.iter tbody tr.active td{color:var(--ink); background:rgba(255,180,84,.08)}
+table.iter tbody tr.active td{color:var(--ink); background:rgba(89,227,255,.08)}
 table.iter tbody tr.active td:first-child{color:var(--accent); font-weight:700}
 .steps-card{padding:17px 20px 15px}
 .steps-card h2{margin:0 0 13px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
@@ -149,6 +149,10 @@ footer a{color:var(--muted)}
   .stage-title{font-size:11px}
 }
 </style>
+<style id="对比页补充">
+/* 本文件夹只比较暗色，隐藏亮/暗切换 */
+#themeBtn{display:none!important}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -177,7 +181,7 @@ footer a{color:var(--muted)}
           </div>
         </div>
         <div class="canvas-wrap"><canvas id="surface3d" width="1000" height="560" aria-label="抛物曲面、等高线与曲面上的最速下降路径"></canvas></div>
-        <div class="caption" id="caption3d">曲面 z=f(x₁,x₂) 是椭圆抛物面；等高线是水平切片；橙色曲线是曲面上的最速下降路径；竖直虚线把它投影到 z=0 平面。</div>
+        <div class="caption" id="caption3d">曲面 z=f(x₁,x₂) 是椭圆抛物面；等高线是水平切片；荧光蓝曲线是曲面上的最速下降路径；竖直虚线把它投影到 z=0 平面。</div>
       </section>
 
       <section class="card stage">
@@ -291,7 +295,7 @@ footer a{color:var(--muted)}
         <p>切向与法向垂直 ⇒ 每个拐点都是 90°，路径只能在等高线之间来回穿，
           形成图中的锯齿。页面的虚线是切线，红色短箭头是 ∇f（法向），方角标出 90°。</p>
         <p><b>3D 与 2D 的区别：</b>正交性说的是<b>水平方向</b>。曲面上的路径还带着 z 分量，
-          在 3D 里相邻两段看起来不一定成直角；把 z 压掉、看俯视图，才是经典等值线图和 90°。
+          在 3D 里相邻两段看起来不一定成直角；把 z 压掉、看俯视图，才是老师画的等值线图和 90°。
           上方 3D 图是抛物曲面，下方 2D 图是它的投影，两幅图的动点是同一个 r(t)。</p>
       </section>
 
@@ -545,13 +549,13 @@ let path = computePath();
 
 const PAL = {
   dark:{
-    plotBg:"rgba(8,14,22,.35)", low:[10,30,48], mid:[26,98,120], high:[210,155,70],
+    plotBg:"rgba(8,14,22,.35)", low:[12,45,80], mid:[52,150,170], high:[118,24,168],
     grid:"rgba(148,163,184,.13)", axis:"rgba(148,163,184,.35)",
     level:"rgba(225,240,250,.55)", levelStrong:"rgba(235,248,255,.8)",
-    path:"#ffb454", pathFaint:"rgba(255,180,84,.24)", grad:"#ff6b6b",
+    path:"#59e3ff", pathFaint:"rgba(89,227,255,.24)", grad:"#ff6b6b",
     tangent:"rgba(220,238,250,.45)", right:"rgba(235,248,255,.85)",
     ink:"#e9f0f8", muted:"#93a4b8", dim:"#6b7c91", halo:"#080c12",
-    target:"#e9f0f8", point:"#ffb454"
+    target:"#e9f0f8", point:"#59e3ff"
   },
   light:{
     plotBg:"rgba(255,252,245,.5)", low:[240,248,250], mid:[120,195,200], high:[205,145,60],
@@ -858,7 +862,7 @@ function present3D(){
   ctx3.beginPath(); ctx3.moveTo(A[0],A[1]); ctx3.lineTo(B[0],B[1]); ctx3.stroke();
   ctx3.setLineDash([]); dot(ctx3,B,3,p.path,false);
   ctx3.beginPath(); ctx3.arc(A[0],A[1],9,0,Math.PI*2);
-  ctx3.fillStyle="rgba(255,180,84,.18)"; ctx3.fill();
+  ctx3.fillStyle="rgba(89,227,255,.18)"; ctx3.fill();
   dot(ctx3,A,5.4,p.path,p.halo);
   ctx3.restore();
 }
@@ -1047,7 +1051,7 @@ function draw(){
   const P=toScreen(cur.p,v);
   ctx.save();
   ctx.beginPath(); ctx.arc(P[0],P[1],9,0,Math.PI*2);
-  ctx.fillStyle="rgba(255,180,84,.18)"; ctx.fill();
+  ctx.fillStyle="rgba(89,227,255,.18)"; ctx.fill();
   dot(ctx,P,5.5,p.path,p.halo);
   ctx.restore();
 

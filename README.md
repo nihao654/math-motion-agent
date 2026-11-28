@@ -4,7 +4,7 @@
 
 把数学结构编译成可交互的 HTML。
 
-<a href="https://nihao654.github.io/math-motion-agent/?v=3"><b>▶ 打开在线画廊</b></a>
+<a href="https://nihao654.github.io/math-motion-agent/?v=4"><b>▶ 打开在线画廊</b></a>
 
 <a href="https://github.com/nihao654/math-motion-agent/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/nihao654/math-motion-agent/tests.yml?style=flat-square&label=tests" alt="tests"></a>
 <img src="https://img.shields.io/badge/license-MIT-6c4df6?style=flat-square" alt="MIT">
@@ -13,7 +13,7 @@
 
 ---
 
-![最速下降：3D 抛物面与等高线锯齿](文档/截图/最速下降_暗色.webp)
+![最速下降：3D 抛物面与等高线锯齿](文档/截图/统一设计_最速下降.png)
 
 输入一句话，得到一张能拖拽、能播放、能逐帧看的数学演示页。全程离线，零第三方依赖，不调用任何大模型。
 
@@ -63,7 +63,7 @@ python3 测试文件/运行测试.py
 
 ## 图型一览
 
-15 类图型，按课程归类。每张图都可以在[在线画廊](https://nihao654.github.io/math-motion-agent/?v=3)里直接玩。
+15 类图型，按课程归类。每张图都可以在[在线画廊](https://nihao654.github.io/math-motion-agent/?v=4)里直接玩。
 
 | 课程 | 图型 | 看什么 |
 |---|---|---|
@@ -82,6 +82,24 @@ python3 测试文件/运行测试.py
 | 微分几何 | 等距曲面族 | 螺旋面 ↔ 悬链面 |
 | 拓扑学 | 拓扑曲面 | Möbius 带、Klein 瓶、环面、球面 |
 | 黎曼几何 | 平行移动 | 球面纬线上的平行移动与 holonomy |
+
+## 统一设计
+
+15 张 demo 全部使用同一套暗色角色配色：荧光蓝/青绿做数据，艳紫做强调，浅蓝做方向，红只给梯度，平面用白色玻璃面。
+
+| 角色 | 颜色 | 用途 |
+|---|---|---|
+| 平面 / 截切面 | 白 `#ffffff` | 半透明玻璃面：填充 5%，边线 52%，网格 12% |
+| 主数据 / 主曲线 / 曲面 | 荧光蓝 `#59e3ff` 或青绿 `#49e0c2` | 一张图只选一个主色 |
+| 次要方向 / 切向 | 浅蓝 `#8fc7ff` | 与主数据同族但更浅 |
+| 强调 / 第二组 / 高台 | 艳紫 `#c400ff` | 大面积用深紫 `#7618a8`，不超过 15% |
+| 梯度 / 下降 / 错误 | 红 `#ff6b6b` | 只给这三类 |
+
+规则全文见 `智能体架构/设计系统_配色.md`；生成/检查：
+
+```bat
+py 智能体架构\设计系统.py --检查 docs\demo\水平集.html
+```
 
 ## 正确性保证
 

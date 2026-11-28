@@ -9,9 +9,9 @@
   --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
   --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
   --teal:#49e0c2; --teal-soft:rgba(73,224,194,.12);
-  --amber:#f3b34c; --amber-soft:rgba(243,179,76,.12);
-  --grad:#ff6b6b; --tan:#60a5fa; --ok:#34d399; --bad:#f87171;
-  --omega:#49c6ff; --x1:#f87171; --x2:#34d399;
+  --amber:#ffffff; --amber-soft:rgba(255,255,255,.12);
+  --grad:#ff6b6b; --tan:#8fc7ff; --ok:#49e0c2; --bad:#f87171;
+  --omega:#59e3ff; --x1:#f87171; --x2:#49e0c2;
   --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
 }
 [data-theme="light"]{
@@ -29,7 +29,7 @@ body{
   min-height:100vh; color:var(--ink);
   background:
     radial-gradient(1100px 600px at 10% -8%, rgba(73,224,194,.10), transparent 60%),
-    radial-gradient(900px 560px at 94% 2%, rgba(243,179,76,.08), transparent 62%),
+    radial-gradient(900px 560px at 94% 2%, rgba(255,255,255,.05), transparent 62%),
     var(--bg);
   font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
   -webkit-font-smoothing:antialiased;
@@ -67,7 +67,7 @@ h1 em{font-style:normal; color:var(--teal)}
   background:rgba(148,163,184,.14); color:var(--ink); font-size:11px; font-weight:700}
 .step-chip:hover{color:var(--ink); border-color:var(--teal)}
 .step-chip.active{color:var(--ink); border-color:var(--teal); background:rgba(73,224,194,.10)}
-.step-chip.active b{background:var(--teal); color:#041512}
+.step-chip.active b{background:var(--teal); color:#071018}
 .stage-actions{display:flex; gap:8px; flex-wrap:wrap}
 .btn{border:1px solid var(--line); background:rgba(148,163,184,.06); color:var(--ink);
   border-radius:10px; padding:8px 12px; font-size:12.5px; cursor:pointer; transition:.18s;
@@ -97,7 +97,7 @@ h1 em{font-style:normal; color:var(--teal)}
 .steps-card ol.steps-list li::before{content:counter(s); position:absolute; left:0; top:0; width:25px; height:25px;
   border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font-size:11.5px; color:var(--muted);
   background:rgba(148,163,184,.05)}
-.steps-card ol.steps-list li.active::before{background:var(--teal); border-color:var(--teal); color:#041512}
+.steps-card ol.steps-list li.active::before{background:var(--teal); border-color:var(--teal); color:#071018}
 .steps-card b{display:block; color:var(--ink); font-weight:600; margin-bottom:2px}
 .panel{display:grid; gap:16px}
 .panel .card{padding:17px 17px 16px}
@@ -171,6 +171,10 @@ footer a{color:var(--muted)}
   .circle-box{grid-template-columns:1fr}
   .circle-box svg{width:100%}
 }
+</style>
+<style id="对比页补充">
+/* 本文件夹只比较暗色，隐藏亮/暗切换 */
+#themeBtn{display:none!important}
 </style>
 </head>
 <body>
@@ -286,7 +290,7 @@ footer a{color:var(--muted)}
       </section>
 
       <section class="card explain">
-        <h2>两层几何解释</h2>
+        <h2>老师的两层几何解释</h2>
         <p>① 看曲面 z=f(x₁,x₂)；用水平平面 z=C 去截它，截出来的是一条（或几条）曲线。</p>
         <div class="formula">曲面 ∩ 平面 z=C  →  截线</div>
         <p>② 把截线沿竖直方向投影到 x₁Ox₂ 平面，得到的曲线就是水平集 S_C。</p>
@@ -636,12 +640,12 @@ const S = {
 const PAL = {
   dark: {
     low:[12,45,80], mid:[52,150,170], high:[206,225,236],
-    baseFill:"rgba(73,198,255,.035)", baseLine:"rgba(148,163,184,.22)",
+    baseFill:"rgba(89,227,255,.035)", baseLine:"rgba(148,163,184,.22)",
     grid:"rgba(148,163,184,.10)", wire:"rgba(235,245,255,.07)",
     ref:"rgba(180,200,220,.30)", active:"#59e3ff", activeSoft:"rgba(89,227,255,.18)",
-    plane:"rgba(243,179,76,.06)", planeLine:"rgba(243,179,76,.48)", planeGrid:"rgba(243,179,76,.14)",
-    grad:"#ff6b6b", tan:"#60a5fa", ink:"#e9f0f8", muted:"#93a4b8", dim:"#6b7c91",
-    halo:"#080c12", well:"#f3b34c", saddle:"#c084fc"
+    plane:"rgba(255,255,255,.05)", planeLine:"rgba(255,255,255,.52)", planeGrid:"rgba(255,255,255,.12)",
+    grad:"#ff6b6b", tan:"#8fc7ff", ink:"#e9f0f8", muted:"#93a4b8", dim:"#6b7c91",
+    halo:"#080c12", well:"#8fc7ff", saddle:"#c400ff"
   },
   light: {
     low:[45,90,130], mid:[90,180,185], high:[235,238,240],

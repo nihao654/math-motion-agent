@@ -9,8 +9,8 @@
   --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
   --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
   --accent:#59e3ff; --accent-soft:rgba(89,227,255,.12);
-  --newton:#ffb454; --sd:#c084fc; --red:#ff6b6b;
-  --ok:#34d399; --bad:#f87171;
+  --newton:#c400ff; --sd:#8fc7ff; --red:#ff6b6b;
+  --ok:#49e0c2; --bad:#f87171;
   --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
 }
 [data-theme="light"]{
@@ -27,7 +27,7 @@ body{
   min-height:100vh; color:var(--ink);
   background:
     radial-gradient(1100px 600px at 8% -8%, rgba(89,227,255,.09), transparent 60%),
-    radial-gradient(900px 560px at 94% 2%, rgba(255,180,84,.07), transparent 62%),
+    radial-gradient(900px 560px at 94% 2%, rgba(196,0,255,.07), transparent 62%),
     var(--bg);
   font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
   -webkit-font-smoothing:antialiased;
@@ -82,8 +82,8 @@ h1 em{font-style:normal; color:var(--accent)}
 .cmp .ch{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px}
 .cmp .name{font-size:13px; font-weight:600; color:var(--ink)}
 .cmp .pill{font-size:11px; border:1px solid var(--line); border-radius:999px; padding:2px 8px; color:var(--muted)}
-.cmp.newton .pill{color:var(--newton); border-color:rgba(255,180,84,.4)}
-.cmp.sd .pill{color:var(--sd); border-color:rgba(192,132,252,.4)}
+.cmp.newton .pill{color:var(--newton); border-color:rgba(196,0,255,.4)}
+.cmp.sd .pill{color:var(--sd); border-color:rgba(143,199,255,.4)}
 .cmp p{margin:0; font-size:12px; color:var(--muted); line-height:1.7}
 .cmp code{font-family:"Cambria Math","STIX Two Math",serif; color:var(--ink); font-size:12px}
 .tablecard{padding:14px 16px 12px}
@@ -166,6 +166,10 @@ footer a{color:var(--muted)}
   .steps-card ol.steps-list{grid-template-columns:1fr}
   .compare-grid{grid-template-columns:1fr}
 }
+</style>
+<style id="对比页补充">
+/* 本文件夹只比较暗色，隐藏亮/暗切换 */
+#themeBtn{display:none!important}
 </style>
 </head>
 <body>
@@ -651,10 +655,10 @@ let path = sd;
 
 const PAL = {
   dark:{
-    plotBg:"rgba(8,14,22,.35)", low:[10,30,48], mid:[26,98,120], high:[210,155,70],
+    plotBg:"rgba(8,14,22,.35)", low:[12,45,80], mid:[52,150,170], high:[118,24,168],
     grid:"rgba(148,163,184,.13)", axis:"rgba(148,163,184,.35)",
     level:"rgba(225,240,250,.55)", levelStrong:"rgba(235,248,255,.8)",
-    newton:"#ffb454", sd:"#c084fc", grad:"#ff6b6b",
+    newton:"#c400ff", sd:"#8fc7ff", grad:"#ff6b6b",
     tangent:"rgba(220,238,250,.45)", right:"rgba(235,248,255,.85)",
     ink:"#e9f0f8", muted:"#93a4b8", dim:"#6b7c91", halo:"#080c12",
     target:"#e9f0f8", axisQ:"rgba(89,227,255,.35)"

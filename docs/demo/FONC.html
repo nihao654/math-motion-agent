@@ -1,1054 +1,1143 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-mode="精致">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>6.3 几何演示：满足与不满足 FONC 的两种边界点</title>
 <style>
-
 :root, [data-theme="dark"]{
-  --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
+  --bg:#080c12; --bg-soft:#0e1520; --panel:#101923; --panel-2:#0c141d;
   --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
-  --accent:#ffb454; --accent-soft:rgba(255,180,84,.12);
-  --cyan:#59e3ff; --red:#ff6b6b; --ok:#34d399; --bad:#f87171;
-  --teal:#49e0c2; --teal-soft:rgba(73,224,194,.12);
-  --amber:#f3b34c; --amber-soft:rgba(243,179,76,.12);
-  --grad:#ff6b6b; --tan:#60a5fa;
-  --omega:#49c6ff; --x1:#f87171; --x2:#34d399;
-  --glow-1:rgba(255,180,84,.09); --glow-2:rgba(89,227,255,.07);
-  --canvas-glow:rgba(255,180,84,.05);
+  --omega:#59e3ff; --omega-fill:rgba(89,227,255,.06);
+  --grad:#ff6b6b; --cone:rgba(73,224,194,.14); --cone-line:#49e0c2;
+  --dir:#8fc7ff; --tan:#49e0c2; --ok:#49e0c2; --bad:#f87171; --warn:#c400ff;
+  --contour:rgba(148,163,184,.38); --x1:#f87171; --x2:#c400ff;
   --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
 }
 [data-theme="light"]{
-  --bg:#f5f1e7; --panel:#fbf8f1; --panel-2:#f3eee3;
+  --bg:#f5f1e7; --bg-soft:#efe9dc; --panel:#fbf8f1; --panel-2:#f3eee3;
   --ink:#1d2937; --muted:#5d6b7c; --dim:#7c8796; --line:rgba(47,63,80,.15);
-  --accent:#b45309; --accent-soft:rgba(180,83,9,.10);
-  --cyan:#0f6f9e; --red:#c0392b; --ok:#0e8a66; --bad:#c0392b;
-  --teal:#0e8a7a; --teal-soft:rgba(14,138,122,.10);
-  --amber:#a16207; --amber-soft:rgba(161,98,7,.10);
-  --grad:#c0392b; --tan:#2563eb;
-  --omega:#1f6f9e; --x1:#c0392b; --x2:#0e8a66;
-  --glow-1:rgba(180,83,9,.08); --glow-2:rgba(15,111,158,.06);
-  --canvas-glow:rgba(180,83,9,.04);
+  --omega:#1f6f9e; --omega-fill:rgba(31,111,158,.06);
+  --grad:#c0392b; --cone:rgba(16,138,102,.12); --cone-line:#0e8a66;
+  --dir:#2563eb; --tan:#7c3aed; --ok:#0e8a66; --bad:#c0392b; --warn:#a16207;
+  --contour:rgba(71,85,105,.42); --x1:#c0392b; --x2:#0e8a66;
   --halo:#f5f1e7; --shadow:0 24px 60px rgba(60,45,25,.12);
 }
-
-
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
   min-height:100vh; color:var(--ink);
   background:
-    radial-gradient(1100px 600px at 8% -8%, var(--glow-1), transparent 60%),
-    radial-gradient(900px 560px at 94% 2%, var(--glow-2), transparent 62%),
+    radial-gradient(1100px 600px at 12% -8%, rgba(89,227,255,.10), transparent 60%),
+    radial-gradient(900px 560px at 92% 4%, rgba(196,0,255,.08), transparent 60%),
     var(--bg);
   font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
   -webkit-font-smoothing:antialiased;
 }
 body::before{
-  content:""; position:fixed; inset:0; pointer-events:none; opacity:.32;
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.35;
   background-image:radial-gradient(var(--line) .6px, transparent .6px);
-  background-size:26px 26px; mask-image:linear-gradient(to bottom, #000, transparent 72%);
+  background-size:26px 26px; mask-image:linear-gradient(to bottom, #000, transparent 70%);
 }
-.wrap{max-width:1460px; margin:0 auto; padding:30px 26px 60px; position:relative}
+.wrap{max-width:1440px; margin:0 auto; padding:30px 26px 60px; position:relative}
 .top{display:flex; justify-content:space-between; gap:24px; align-items:flex-start; margin-bottom:22px}
 .kicker{font-size:12px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; margin-bottom:10px}
-h1{margin:0 0 10px; font-size:clamp(26px,3vw,40px); line-height:1.2;
-  font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-weight:700}
-h1 em{font-style:normal; color:var(--accent)}
-.sub{margin:0; max-width:920px; color:var(--muted); font-size:14.5px; line-height:1.8}
+h1{
+  margin:0 0 10px; font-size:clamp(26px,3vw,40px); line-height:1.2; letter-spacing:.01em;
+  font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-weight:700;
+}
+h1 em{font-style:normal; color:var(--omega)}
+.sub{margin:0; max-width:840px; color:var(--muted); font-size:14.5px; line-height:1.8}
 .top-actions{display:flex; gap:9px; flex-wrap:wrap; justify-content:flex-end; align-items:flex-start}
-.theme-btn,.nav-btn{
+.theme-btn{
   flex:0 0 auto; border:1px solid var(--line); background:var(--panel); color:var(--ink);
   border-radius:999px; padding:10px 15px; font-size:13px; cursor:pointer; white-space:nowrap;
   box-shadow:0 6px 20px rgba(0,0,0,.12); transition:.2s; text-decoration:none; display:inline-block;
 }
-.theme-btn:hover,.nav-btn:hover{border-color:var(--accent); transform:translateY(-1px)}
+.theme-btn:hover{border-color:var(--omega); transform:translateY(-1px)}
 .app{display:grid; grid-template-columns:minmax(0,1.42fr) minmax(350px,.78fr); gap:22px; align-items:start}
 .left-col{display:grid; gap:22px; align-content:start; min-width:0}
-.left-col > .card,.notes-grid > .card{min-width:0}
-.card{background:linear-gradient(180deg,var(--panel),var(--panel-2));
-  border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow)}
-.stage{padding:15px 16px 13px}
-.stagebar{display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:9px}
-.stage-title{font-size:12px; letter-spacing:.12em; color:var(--muted); text-transform:uppercase}
+.card{
+  background:linear-gradient(180deg, var(--panel), var(--panel-2));
+  border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow);
+}
+.stage{padding:16px 16px 14px}
+.steps-card{padding:17px 20px 15px}
+.steps-card h2{margin:0 0 13px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
+.steps-card ol.steps-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 26px}
+.steps-card ol.steps-list li{padding-bottom:0}
+.stagebar{display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:10px}
+.steps{display:flex; gap:6px; flex-wrap:wrap}
+.step-chip{
+  display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line);
+  background:transparent; color:var(--muted); border-radius:999px; padding:6px 11px 6px 7px;
+  font-size:12.5px; cursor:pointer; transition:.18s;
+}
+.step-chip b{
+  width:20px; height:20px; display:grid; place-items:center; border-radius:50%;
+  background:rgba(148,163,184,.14); color:var(--ink); font-size:11px; font-weight:700;
+}
+.step-chip:hover{color:var(--ink); border-color:var(--omega)}
+.step-chip.active{color:var(--ink); border-color:var(--omega); background:rgba(89,227,255,.10)}
+.step-chip.active b{background:var(--omega); color:#071018}
 .stage-actions{display:flex; gap:8px; flex-wrap:wrap}
-.btn{border:1px solid var(--line); background:rgba(148,163,184,.06); color:var(--ink);
+.btn{
+  border:1px solid var(--line); background:rgba(148,163,184,.06); color:var(--ink);
   border-radius:10px; padding:8px 12px; font-size:12.5px; cursor:pointer; transition:.18s;
-  display:inline-flex; align-items:center; gap:6px}
-.btn:hover{border-color:var(--accent); background:var(--accent-soft)}
-.btn.primary{border-color:var(--accent); background:var(--accent-soft)}
-.btn.primary:hover{filter:brightness(1.12)}
-.canvas-wrap{border-radius:16px; border:1px solid var(--line); overflow:hidden;
-  background:radial-gradient(520px 360px at 50% 45%, var(--canvas-glow), transparent 72%), var(--panel-2)}
-canvas{display:block; width:100%; height:auto; touch-action:none}
-.caption{margin:11px 4px 4px; color:var(--muted); font-size:13.5px; line-height:1.75; min-height:44px}
+  display:inline-flex; align-items:center; gap:6px;
+}
+.btn:hover{border-color:var(--omega); background:rgba(89,227,255,.08)}
+.btn.primary{border-color:rgba(89,227,255,.45); background:rgba(89,227,255,.12)}
+.btn.primary:hover{background:rgba(89,227,255,.2)}
+.canvas-wrap{
+  border-radius:16px; border:1px solid var(--line); overflow:hidden;
+  background:
+    radial-gradient(520px 380px at 50% 46%, rgba(89,227,255,.06), transparent 70%),
+    var(--panel-2);
+}
+svg#scene{display:block; width:100%; height:auto; touch-action:none; user-select:none}
+.caption{margin:12px 4px 4px; color:var(--muted); font-size:13.5px; line-height:1.75; min-height:48px}
 .caption b{color:var(--ink); font-weight:600}
-.legend{display:flex; flex-wrap:wrap; gap:8px 16px; margin:7px 4px 0; color:var(--muted); font-size:12px}
+.band-title{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:4px 4px 2px; font-size:12px; color:var(--dim)}
+.band-title b{color:var(--muted); font-weight:600; letter-spacing:.02em}
+svg#band{display:block; width:100%; height:auto; touch-action:none; cursor:ew-resize}
+.legend{display:flex; flex-wrap:wrap; gap:8px 16px; margin:8px 4px 0; color:var(--muted); font-size:12px}
 .legend span{display:inline-flex; align-items:center; gap:7px}
 .swatch{width:16px; height:4px; border-radius:2px; display:inline-block}
 .dot-sw{width:9px; height:9px; border-radius:50%; display:inline-block}
-.steps{display:flex; gap:6px; flex-wrap:wrap}
-.step-chip{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line);
-  background:transparent; color:var(--muted); border-radius:999px; padding:6px 11px 6px 7px;
-  font-size:12.5px; cursor:pointer; transition:.18s}
-.step-chip b{width:20px; height:20px; display:grid; place-items:center; border-radius:50%;
-  background:rgba(148,163,184,.14); color:var(--ink); font-size:11px; font-weight:700}
-.step-chip:hover{color:var(--ink); border-color:var(--accent)}
-.step-chip.active{color:var(--ink); border-color:var(--accent); background:var(--accent-soft)}
-.step-chip.active b{background:var(--accent); color:#041512}
-.steps-card{padding:17px 20px 15px}
-.steps-card h2{margin:0 0 13px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
-.steps-card ol.steps-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 26px; margin:0; padding:0; list-style:none; counter-reset:s}
-.steps-card ol.steps-list li{counter-increment:s; position:relative; padding:0 0 0 40px; font-size:12.8px; color:var(--muted); line-height:1.72}
-.steps-card ol.steps-list li::before{content:counter(s); position:absolute; left:0; top:0; width:25px; height:25px;
-  border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font-size:11.5px; color:var(--muted);
-  background:rgba(148,163,184,.05)}
-.steps-card ol.steps-list li.active::before{background:var(--accent); border-color:var(--accent); color:#041512}
-.steps-card b{display:block; color:var(--ink); font-weight:600; margin-bottom:2px}
-.tablecard{padding:14px 16px 12px; min-width:0}
-.tablehead{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:0 2px 8px}
-.tablehead h2{margin:0; font-size:14px; letter-spacing:.06em; color:var(--muted); font-weight:600}
-.tablehead span{font-size:11.5px; color:var(--dim)}
-.table-wrap{overflow:auto; max-width:100%; min-width:0}
-table.iter{width:100%; border-collapse:collapse; font-size:11.8px; font-variant-numeric:tabular-nums}
-table.iter th{color:var(--dim); font-weight:500; text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap}
-table.iter th:first-child,table.iter td:first-child{text-align:left}
-table.iter td{color:var(--muted); text-align:right; padding:6px 8px; border-bottom:1px dashed var(--line); white-space:nowrap}
-table.iter tr:last-child td{border-bottom:0}
-table.iter tbody tr{cursor:pointer; transition:.15s}
-table.iter tbody tr:hover td{color:var(--ink); background:rgba(148,163,184,.04)}
-table.iter tbody tr.active td{color:var(--ink); background:var(--accent-soft)}
-table.iter tbody tr.active td:first-child{color:var(--accent); font-weight:700}
-.mapcard{padding:15px 16px 12px}
-.maphead{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:0 4px 8px}
-.maphead h2{margin:0; font-size:14px; letter-spacing:.06em; color:var(--muted); font-weight:600}
-.maphead span{font-size:11.5px; color:var(--dim); text-align:right}
 .panel{display:grid; gap:16px}
 .panel .card{padding:17px 17px 16px}
-.panel h2{margin:0 0 12px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
-.control-row{display:grid; grid-template-columns:56px minmax(0,1fr) 64px; gap:9px; align-items:center; font-size:12.5px; color:var(--muted); margin-bottom:9px}
-.control-row output{text-align:right; color:var(--ink); font-variant-numeric:tabular-nums}
-input[type=range]{width:100%; accent-color:var(--accent); cursor:pointer}
-.presets{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 11px}
-.preset{border:1px solid var(--line); background:transparent; color:var(--muted); border-radius:999px;
-  padding:5px 10px; font-size:11.5px; cursor:pointer; transition:.18s}
-.preset:hover{color:var(--ink); border-color:var(--accent)}
-.preset.active{color:var(--ink); border-color:var(--accent); background:var(--accent-soft)}
-.row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
-.过程控件{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:12px 4px 0;
-  padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:rgba(148,163,184,.05)}
-.过程控件 input[type=range]{flex:1; min-width:180px}
-.过程标签{font-size:12px; color:var(--muted); white-space:nowrap}
-.过程读数{font-size:12px; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap}
-.seg{display:inline-flex; border:1px solid var(--line); border-radius:10px; padding:3px; gap:3px; margin:2px 0 10px}
+.panel h2{margin:0 0 12px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600; text-transform:uppercase}
+.verdicts{display:grid; gap:10px}
+.verdict{
+  border:1px solid var(--line); border-radius:14px; padding:12px 13px; background:rgba(148,163,184,.03);
+  position:relative; overflow:hidden;
+}
+.verdict::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--dim)}
+.verdict.bad::before{background:var(--bad)}
+.verdict.ok::before{background:var(--ok)}
+.verdict .vh{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:5px}
+.verdict .name{font-family:"Cambria Math","STIX Two Math",serif; font-size:18px; font-weight:600}
+.badge{font-size:11.5px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); color:var(--muted); white-space:nowrap}
+.verdict.bad .badge{color:var(--bad); border-color:rgba(248,113,113,.4); background:rgba(248,113,113,.08)}
+.verdict.ok .badge{color:var(--ok); border-color:rgba(73,224,194,.4); background:rgba(73,224,194,.08)}
+.verdict p{margin:0; font-size:12.5px; color:var(--muted); line-height:1.7}
+.verdict code{font-family:"Cambria Math","STIX Two Math",serif; color:var(--ink); font-size:12.5px}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:10px; padding:3px; gap:3px; margin-bottom:12px}
 .seg button{border:0; background:transparent; color:var(--muted); padding:6px 12px; border-radius:7px; font-size:12.5px; cursor:pointer}
-.seg button.active{background:var(--accent-soft); color:var(--ink)}
-.seg button:disabled{opacity:.35; cursor:default}
-.toggles{display:grid; gap:6px; margin:10px 0 12px; font-size:12.5px; color:var(--muted)}
-.toggles label{display:flex; align-items:center; gap:8px; cursor:pointer}
-.toggles input{accent-color:var(--accent)}
+.seg button.active{background:rgba(89,227,255,.13); color:var(--ink)}
 .kv{display:grid; grid-template-columns:118px minmax(0,1fr); gap:5px 10px; font-size:12.5px; line-height:1.65}
 .kv dt{color:var(--dim)}
 .kv dd{margin:0; color:var(--ink); font-family:"Cambria Math","STIX Two Math",serif; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
-.kv dd .pos{color:var(--accent)}
 .kv dd .neg{color:var(--bad)}
+.kv dd .pos{color:var(--ok)}
+.controls{display:grid; gap:10px; margin-top:13px; padding-top:13px; border-top:1px dashed var(--line)}
+.slider{display:grid; grid-template-columns:36px minmax(0,1fr) 60px; gap:9px; align-items:center; font-size:12px; color:var(--muted)}
+.slider output{text-align:right; color:var(--ink); font-variant-numeric:tabular-nums}
+input[type=range]{width:100%; accent-color:var(--omega); cursor:pointer}
+.controls .row{display:flex; gap:8px; flex-wrap:wrap}
+ol.steps-list{margin:0; padding:0; list-style:none; counter-reset:s}
+ol.steps-list li{
+  counter-increment:s; position:relative; padding:0 0 13px 40px; font-size:12.8px; color:var(--muted); line-height:1.75;
+}
+ol.steps-list li:last-child{padding-bottom:0}
+ol.steps-list li::before{
+  content:counter(s); position:absolute; left:0; top:0; width:25px; height:25px; border-radius:50%;
+  border:1px solid var(--line); display:grid; place-items:center; font-size:11.5px; color:var(--muted);
+  background:rgba(148,163,184,.05);
+}
+ol.steps-list li.active::before{background:var(--omega); border-color:var(--omega); color:#071018}
+ol.steps-list b{display:block; color:var(--ink); font-weight:600; margin-bottom:2px}
+.insight{
+  border:1px solid rgba(196,0,255,.3); background:linear-gradient(180deg, rgba(196,0,255,.08), rgba(196,0,255,.03));
+}
+.insight h2{color:var(--warn)}
+.insight p{margin:0; font-size:12.8px; line-height:1.8; color:var(--muted)}
+.insight p b{color:var(--ink)}
 ul.checks{list-style:none; margin:0; padding:0; display:grid; gap:9px}
 ul.checks li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding-bottom:9px; border-bottom:1px dashed var(--line)}
 ul.checks li:last-child{border-bottom:0; padding-bottom:0}
 ul.checks .cn{font-size:12.5px; color:var(--ink)}
 ul.checks .ce{font-size:11px; color:var(--dim); font-family:"Cambria Math","STIX Two Math",serif}
-ul.checks .cs{font-size:11px; align-self:start; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--accent)}
+ul.checks .cs{font-size:11px; align-self:start; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--ok)}
 ul.checks .cs.失败{color:var(--bad); border-color:rgba(248,113,113,.4)}
-.definition p,.explain p,.param p,.multi p,.linkcard p{margin:0; color:var(--muted); font-size:12.8px; line-height:1.8}
-.definition code,.explain code,.param code{
-  font-family:"Cambria Math","STIX Two Math",monospace; color:var(--ink);
-  background:rgba(148,163,184,.07); border:1px solid var(--line); border-radius:6px; padding:1px 5px;
-}
-.notes{margin-top:22px}
-.notes-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:start}
-.notes .card{padding:18px 20px 17px}
-.notes .param{grid-row:span 2}
-.notes h2{margin:0 0 11px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
-.notes p{margin:0; color:var(--muted); font-size:12.8px; line-height:1.8}
-.notes p b{color:var(--ink)}
-.formula{margin:9px 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
-  background:rgba(0,0,0,.14); font-family:"Cambria Math","STIX Two Math",monospace;
-  color:var(--ink); font-size:12.5px; line-height:1.9; white-space:pre-wrap}
-.notes .tag,.multi .tag{display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line);
-  color:var(--accent); margin-right:6px; font-family:"Cambria Math","STIX Two Math",serif}
-.circle-box{display:grid; grid-template-columns:190px minmax(0,1fr); gap:12px; align-items:center; margin-top:10px}
-.circle-box svg{width:190px; height:auto; border:1px solid var(--line); border-radius:12px; background:rgba(148,163,184,.03)}
-.circle-box p{margin:0}
-.linkcard a{color:var(--accent); font-weight:600; text-decoration:none}
-.linkcard a:hover{text-decoration:underline}
 details.card{padding:13px 17px}
 details summary{cursor:pointer; color:var(--muted); font-size:13px; letter-spacing:.03em}
-details pre{margin:12px 0 8px; max-height:300px; overflow:auto; background:rgba(0,0,0,.18);
+details pre{
+  margin:12px 0 8px; max-height:300px; overflow:auto; background:rgba(0,0,0,.18);
   border:1px solid var(--line); border-radius:10px; padding:12px; font-size:11px; line-height:1.6;
-  color:var(--muted); font-family:ui-monospace,Consolas,monospace}
+  color:var(--muted); font-family:ui-monospace,Consolas,monospace;
+}
 footer{margin-top:26px; color:var(--dim); font-size:11.5px; line-height:1.8; text-align:center}
-footer a{color:var(--muted)}
+.svg-label{paint-order:stroke; stroke:var(--halo); stroke-width:4px; stroke-linejoin:round}
+.svg-small{font-size:11px}
 @media (max-width:1080px){
   .app{grid-template-columns:1fr}
+  .stage{position:static}
   .wrap{padding:22px 16px 46px}
   .top{flex-direction:column}
-  .notes-grid{grid-template-columns:1fr}
-  .notes .param{grid-row:auto}
 }
 @media (max-width:640px){
   .kv{grid-template-columns:104px minmax(0,1fr)}
-  .steps-card ol.steps-list{grid-template-columns:1fr}
-  .stage-title{font-size:11px}
+  .stagebar{align-items:flex-start}
   .step-chip{font-size:11.5px; padding:5px 8px 5px 6px}
   .step-chip b{width:18px;height:18px}
-  .circle-box{grid-template-columns:1fr}
-  .circle-box svg{width:100%}
+  .steps-card ol.steps-list{grid-template-columns:1fr}
 }
-
-
-/* 简略档：一屏布局，禁止纵向滚动 */
-html[data-mode="简略"], html[data-mode="简略"] body{
-  height:100%; overflow:hidden;
-}
-[data-mode="简略"] body{min-height:0}
-[data-mode="简略"] .wrap{
-  height:100vh; max-width:none; padding:10px 14px 8px;
-  display:flex; flex-direction:column; gap:6px;
-}
-[data-mode="简略"] .top{
-  flex:0 0 auto; margin:0; align-items:center; gap:10px;
-}
-[data-mode="简略"] .kicker{display:none !important}
-[data-mode="简略"] h1{
-  font-size:clamp(18px,2.2vw,28px); line-height:1.15; margin:0 0 2px;
-}
-[data-mode="简略"] .sub{
-  font-size:12px; line-height:1.45; margin:0; max-width:none;
-  display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical;
-  overflow:hidden;
-}
-[data-mode="简略"] .top-actions{gap:6px}
-[data-mode="简略"] .nav-btn{padding:6px 10px; font-size:11.5px}
-[data-mode="简略"] .app{
-  display:flex; flex:1 1 auto; min-height:0; gap:0; align-items:stretch;
-}
-[data-mode="简略"] .left-col{
-  flex:1 1 auto; min-height:0; height:100%; display:flex;
-  flex-direction:column; gap:0;
-}
-[data-mode="简略"] .stage{
-  flex:1 1 auto; min-height:0; height:100%; display:flex; flex-direction:column;
-  padding:8px 10px; border-radius:14px;
-}
-[data-mode="简略"] .stagebar{display:none !important}
-[data-mode="简略"] .canvas-wrap{
-  flex:1 1 auto; min-height:0; display:flex;
-  align-items:center; justify-content:center; border-radius:12px;
-}
-[data-mode="简略"] .canvas-wrap canvas{
-  width:100% !important; height:100% !important;
-  max-height:100%; aspect-ratio:auto !important;
-}
-[data-mode="简略"] .过程控件{
-  flex:0 0 auto; margin:8px 0 0; padding:8px 10px; gap:8px;
-}
-[data-mode="简略"] .过程控件 input[type=range]{min-width:120px}
-[data-mode="简略"] .caption,
-[data-mode="简略"] footer{display:none !important}
-[data-mode="简略"] .说明面板,
-[data-mode="简略"] .读数面板,
-[data-mode="简略"] .panel { display: none !important; }
-[data-mode="简略"] .参数控件,
-[data-mode="简略"] .高级控件,
-[data-mode="简略"] .主题按钮 { display: none !important; }
-
-#view2d{aspect-ratio:900/560;cursor:grab}
+</style>
+<style id="对比页补充">
+/* 本文件夹只比较暗色，隐藏亮/暗切换 */
+#themeBtn{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="kicker">看见变换智能体 · 通用二维引擎</div>
+      <div class="kicker">最优化方法 · 第 6 章 · 集合约束与无约束优化基础</div>
       <h1>6.3 几何演示：满足与不满足 FONC 的两种边界点</h1>
-      <p class="sub" id="subtitle">约束最优解常出现在边界上，此时 ∇f ≠ 0。判断 FONC 只需看：梯度与整个可行方向锥的夹角。</p>
+      <p class="sub" id="subtitle">约束最优解常出现在边界上，此时 ∇f ≠ 0。判断 FONC 只需看梯度与整个可行方向锥的夹角。</p>
     </div>
-    <div class="top-actions"><a class="nav-btn" href="../index.html">返回画廊 →</a><button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button></div>
+    <div class="top-actions">
+      <a class="theme-btn" href="水平集.html">水平集演示 →</a>
+      <a class="theme-btn" href="最速下降.html">最速下降 →</a>
+      <a class="theme-btn" href="牛顿法.html">牛顿法 →</a>
+      <button class="theme-btn" id="themeBtn" type="button">☀ 亮色</button>
+    </div>
   </header>
-<main class="app">
+
+  <main class="app">
     <div class="left-col">
-      <section class="card stage">
-        <div class="stagebar">
-          <div class="stage-title">通用二维视图</div>
+    <section class="card stage">
+      <div class="stagebar">
+        <div class="steps" id="stepChips"></div>
+        <div class="stage-actions">
+          <button class="btn primary" id="playBtn" type="button">▶ 扫描可行方向</button>
+          <button class="btn" id="resetBtn" type="button">↺ 重置</button>
         </div>
-        <div class="canvas-wrap"><canvas id="view2d" width="900" height="560" aria-label="6.3 几何演示：满足与不满足 FONC 的两种边界点"></canvas></div>
-        <div class="过程控件">
-  <button class="btn" id="playBtn" type="button">▶ 播放</button>
-  <span class="过程标签">0°</span>
-  <input type="range" id="progress" min="0" max="1" step="0.001" value="0">
-  <span class="过程标签">360°</span>
-  <output class="过程读数" id="progressOut">0 / 100</output>
-</div>
-        <div class="caption">约束最优解常出现在边界上，此时 ∇f ≠ 0。判断 FONC 只需看：梯度与整个可行方向锥的夹角。</div>
-      </section>
+      </div>
+
+      <div class="canvas-wrap">
+        <svg id="scene" viewBox="0 0 760 620" role="img" aria-label="椭圆可行域上两个边界点的 FONC 几何演示"></svg>
+      </div>
+
+      <div class="caption" id="caption"></div>
+
+      <div class="band-title">
+        <b>整个可行方向锥：d(ψ) = n<sub>in</sub>cosψ + t sinψ</b>
+        <span id="bandHint">红色 = 下降方向</span>
+      </div>
+      <svg id="band" viewBox="0 0 600 64" role="img" aria-label="可行方向扫描带"></svg>
+
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--grad)"></i>∇f（指向 f 增大）</span>
+        <span><i class="swatch" style="background:var(--cone-line)"></i>可行方向锥 / 切线</span>
+        <span><i class="swatch" style="background:var(--dir)"></i>当前可行方向 d</span>
+        <span><i class="swatch" style="background:var(--omega)"></i>过 x₁ 的等高线</span>
+        <span><i class="swatch" style="background:var(--warn)"></i>过 x₂ 的等高线（相切）</span>
+        <span><i class="dot-sw" style="background:var(--x1)"></i>x₁</span>
+        <span><i class="dot-sw" style="background:var(--x2)"></i>x₂</span>
+      </div>
+    </section>
+
+    <section class="card steps-card">
+      <h2>读这张图的四个步骤</h2>
+      <ol class="steps-list" id="stepList"></ol>
+    </section>
     </div>
-    <aside class="panel"><section class="card 读数面板"><h2>FONC 判定</h2><dl class="kv"><dt>x₁ 满足 FONC</dt><dd>False</dd><dt>x₂ 满足 FONC</dt><dd>True</dd><dt>x₁ min⟨∇f,d⟩</dt><dd>-1.0816</dd><dt>x₂ min⟨∇f,d⟩</dt><dd>-1.1e-16</dd><dt>α（相切）</dt><dd>0.5578</dd></dl></section>
-<section class="card 读数面板"><h2>独立核验</h2><dl class="kv"><dt>边界点落在椭圆上</dt><dd>1.1e-16</dd><dt>x₁ 的可行下降方向</dt><dd>-0.8760</dd><dt>x₂ 的切向分量</dt><dd>-1.1e-16</dd><dt>x₂ 全可行锥非负</dt><dd>-1.1e-16</dd><dt>FONC 判定</dt><dd>x₁=False，x₂=True</dd></dl></section>
-<section class="card 说明面板"><h2>等高线与可行域边界</h2><p>Ω 是椭圆可行域。三条虚线是 f=1,2,3 的等高线；青色是过 x₁ 的等高线，它横穿边界；金色是过 x₂ 的等高线，它与边界相切。</p></section>
-<section class="card 说明面板"><h2>在待判点画梯度</h2><p>红色箭头 ∇f 垂直于过该点的等高线，并指向 f 增大的一侧。这里越往左上 f 越大。</p></section>
-<section class="card 说明面板"><h2>画可行方向锥</h2><p>绿色半圆是边界点处的切锥：所有朝内的可行方向。d₁ 落在锥内，是严格可行方向。</p></section>
-<section class="card 说明面板"><h2>比较梯度与整个锥</h2><p>x₁ 的 d₁ 与 ∇f 成钝角（内积&lt;0）⇒ 不满足 FONC，必非局部极小点；x₂ 的 ∇f 沿内法向，所有可行方向内积≥0 ⇒ 满足 FONC（仅说明“可能是”）。</p></section></aside>
+
+    <aside class="panel">
+      <section class="card">
+        <h2>逐点判定</h2>
+        <div class="verdicts" id="verdicts"></div>
+      </section>
+
+      <section class="card">
+        <h2>逐点读数</h2>
+        <div class="seg" id="pointTabs"></div>
+        <dl class="kv" id="readout"></dl>
+        <div class="controls">
+          <label class="slider"><span>θ₁</span><input id="th1" type="range" min="-180" max="180" step="1"><output id="th1v"></output></label>
+          <label class="slider"><span>θ₂</span><input id="th2" type="range" min="-180" max="180" step="1"><output id="th2v"></output></label>
+          <label class="slider"><span>ψ</span><input id="psi" type="range" min="-89" max="89" step="1"><output id="psiv"></output></label>
+          <div class="row">
+            <button class="btn" id="playBtn2" type="button">▶ 扫描</button>
+            <button class="btn" id="tangentBtn" type="button">⟂ 吸附 x₂ 切点</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card insight">
+        <h2>关键：为什么 x₂ 满足</h2>
+        <p id="insight"></p>
+      </section>
+
+      <section class="card">
+        <h2>独立核验</h2>
+        <ul class="checks" id="checks"></ul>
+      </section>
+
+      <details class="card">
+        <summary>Scene JSON（已核验，可下载）</summary>
+        <pre id="sceneJson"></pre>
+        <button class="btn" id="downloadBtn" type="button">下载 Scene JSON</button>
+      </details>
+    </aside>
   </main>
-  <footer>由「看见变换智能体」通用二维引擎渲染：场景 → 视图模型 → 图元 → Canvas。</footer>
+
+  <footer>
+    由「看见变换智能体」的 <b>最优化FONC</b> 技能编译：Scene JSON → 本地渲染 → 独立核验。<br>
+    页面不依赖网络与第三方库；拖拽只改变几何位置，数学判定始终由同一套规则复算。
+  </footer>
 </div>
-<script type="application/json" id="scene-data">{"type":"view_model","title":"6.3 几何演示：满足与不满足 FONC 的两种边界点","canvas":{"宽":900,"高":560},"坐标":{"x":[-3.6,3.6],"y":[-2.8,2.8],"等比例":true,"网格":{"主":true,"次":false}},"图元":[{"类型":"多边形","顶点":[[2.6,0.0],[2.5987170569509024,0.05968044224844375],[2.594869493913506,0.11930198710569541],[2.588461107968008,0.17880579530517718],[2.5794982234176427,0.2381331437721781],[2.5679896855473583,0.29722548357643863],[2.5539468518945907,0.35602449771287675],[2.5373835810407432,0.4144721586534308],[2.518316218934441,0.47251078561322407],[2.496763582760052,0.5300831014745356],[2.472746942367399,0.5871322893124],[2.446289999280986,0.6436020484660536],[2.4174188633094538,0.6994366501008881],[2.386162026778351,0.7545809922060831],[2.352550336411651,0.808980653973638],[2.3166169628897566,0.8625819495051388],[2.2783973681140455,0.9153319807932591],[2.2379292702102536,0.9671786899257054],[2.1952526063052393,1.0180709104600936],[2.1504094931138606,1.067958417919048],[2.1034441853748636,1.1167919793556988],[2.054403032176795,1.1645234019406552],[2.003334431217052,1.2111055805225102],[1.9502887810391951,1.2564925441149384],[1.8953184312956701,1.3006395012645082],[1.8384776310850237,1.3435028842544403],[1.7798224754145904,1.385040392100682],[1.719410849841495,1.425211032297873],[1.6573023733465935,1.4639751612739995],[1.5935583394977388,1.5012945235138118],[1.5282416559604306,1.5371322893124],[1.46141678241554,1.5714530911216673],[1.393149666945391,1.6042230584538286],[1.3235076809509652,1.6354098513074928],[1.2525595526644595,1.664982692083341],[1.1803752993228218,1.6929123959578987],[1.107026158069189,1.7191713996854372],[1.0325845156504294,1.743733788799564],[0.957123836980163,1.7665753231876775],[0.8807185926377579,1.7876734610130283],[0.8034441853748634,1.8070073809607916],[0.7253768757019967,1.8245580027861916],[0.6465937066286224,1.840308006144399],[0.5671724276310111,1.8542418476836198],[0.48719141792288434,1.8663457763845084],[0.40672960910460043,1.8766078471307617],[0.3258664072671917,1.8850179324975076],[0.24468161462813715,1.891567732745852],[0.16325535077621517,1.896250784013716],[0.08166797360313384,1.89906246469489],[1.5920408388915593e-16,1.9],[-0.08166797360313352,1.89906246469489],[-0.16325535077621486,1.896250784013716],[-0.2446816146281374,1.891567732745852],[-0.3258664072671908,1.8850179324975078],[-0.40672960910460015,1.8766078471307617],[-0.48719141792288395,1.8663457763845084],[-0.5671724276310101,1.85424184768362],[-0.6465937066286226,1.840308006144399],[-0.7253768757019958,1.8245580027861918],[-0.8034441853748625,1.8070073809607918],[-0.8807185926377575,1.7876734610130283],[-0.9571238369801622,1.7665753231876777],[-1.0325845156504299,1.743733788799564],[-1.1070261580691891,1.719171399685437],[-1.1803752993228216,1.6929123959578989],[-1.2525595526644602,1.6649826920833406],[-1.3235076809509654,1.6354098513074928],[-1.393149666945392,1.6042230584538284],[-1.46141678241554,1.571453091121667],[-1.52824165596043,1.5371322893124],[-1.5935583394977393,1.5012945235138115],[-1.6573023733465935,1.4639751612739995],[-1.7194108498414946,1.425211032297873],[-1.7798224754145908,1.3850403921006817],[-1.8384776310850235,1.3435028842544403],[-1.8953184312956695,1.3006395012645087],[-1.9502887810391947,1.2564925441149384],[-2.003334431217052,1.2111055805225106],[-2.054403032176795,1.164523401940655],[-2.103444185374863,1.116791979355699],[-2.15040949311386,1.0679584179190484],[-2.195252606305239,1.0180709104600942],[-2.237929270210254,0.967178689925705],[-2.2783973681140455,0.9153319807932588],[-2.316616962889756,0.862581949505139],[-2.3525503364116505,0.8089806539736384],[-2.3861620267783503,0.754580992206084],[-2.4174188633094538,0.6994366501008884],[-2.446289999280986,0.6436020484660535],[-2.472746942367399,0.5871322893124002],[-2.496763582760052,0.5300831014745361],[-2.518316218934441,0.47251078561322496],[-2.5373835810407432,0.41447215865343123],[-2.5539468518945907,0.3560244977128767],[-2.567989685547358,0.29722548357643885],[-2.5794982234176422,0.23813314377217862],[-2.588461107968008,0.17880579530517726],[-2.594869493913506,0.1193019871056958],[-2.5987170569509024,0.05968044224844365],[-2.6,2.326828918379971e-16],[-2.5987170569509024,-0.05968044224844318],[-2.594869493913506,-0.11930198710569535],[-2.588461107968008,-0.1788057953051768],[-2.5794982234176427,-0.23813314377217812],[-2.5679896855473583,-0.29722548357643835],[-2.5539468518945903,-0.35602449771287703],[-2.5373835810407432,-0.41447215865343073],[-2.5183162189344412,-0.4725107856132237],[-2.4967635827600523,-0.5300831014745349],[-2.4727469423673996,-0.5871322893123998],[-2.446289999280986,-0.6436020484660537],[-2.4174188633094538,-0.6994366501008881],[-2.386162026778351,-0.7545809922060828],[-2.3525503364116513,-0.8089806539736373],[-2.316616962889756,-0.8625819495051394],[-2.2783973681140455,-0.9153319807932592],[-2.2379292702102536,-0.9671786899257052],[-2.1952526063052398,-1.0180709104600931],[-2.1504094931138615,-1.0679584179190473],[-2.1034441853748644,-1.116791979355698],[-2.0544030321767948,-1.1645234019406554],[-2.003334431217052,-1.2111055805225102],[-1.9502887810391953,-1.2564925441149382],[-1.895318431295671,-1.3006395012645078],[-1.8384776310850246,-1.3435028842544394],[-1.7798224754145904,-1.385040392100682],[-1.719410849841495,-1.425211032297873],[-1.6573023733465928,-1.4639751612739997],[-1.5935583394977388,-1.5012945235138118],[-1.5282416559604306,-1.5371322893124],[-1.4614167824155404,-1.571453091121667],[-1.3931496669453904,-1.604223058453829],[-1.323507680950965,-1.635409851307493],[-1.2525595526644597,-1.6649826920833408],[-1.180375299322822,-1.6929123959578987],[-1.1070261580691876,-1.7191713996854376],[-1.0325845156504287,-1.7437337887995643],[-0.9571238369801623,-1.7665753231876777],[-0.8807185926377575,-1.7876734610130283],[-0.8034441853748637,-1.8070073809607916],[-0.725376875701997,-1.8245580027861916],[-0.6465937066286216,-1.8403080061443993],[-0.5671724276310102,-1.85424184768362],[-0.48719141792288406,-1.8663457763845084],[-0.4067296091046007,-1.8766078471307615],[-0.32586640726719196,-1.8850179324975076],[-0.2446816146281363,-1.891567732745852],[-0.16325535077621434,-1.896250784013716],[-0.08166797360313358,-1.89906246469489],[-4.776122516674677e-16,-1.9],[0.08166797360313262,-1.89906246469489],[0.16325535077621336,-1.896250784013716],[0.2446816146281377,-1.891567732745852],[0.325866407267191,-1.8850179324975078],[0.40672960910459977,-1.8766078471307617],[0.4871914179228831,-1.8663457763845084],[0.5671724276310093,-1.8542418476836202],[0.6465937066286228,-1.840308006144399],[0.725376875701996,-1.8245580027861918],[0.8034441853748628,-1.8070073809607918],[0.8807185926377568,-1.7876734610130285],[0.9571238369801613,-1.766575323187678],[1.0325845156504279,-1.7437337887995648],[1.1070261580691867,-1.7191713996854376],[1.1803752993228191,-1.6929123959578998],[1.2525595526644608,-1.6649826920833404],[1.323507680950966,-1.6354098513074924],[1.3931496669453916,-1.6042230584538284],[1.4614167824155395,-1.5714530911216673],[1.5282416559604297,-1.5371322893124002],[1.593558339497738,-1.5012945235138122],[1.6573023733465921,-1.4639751612740002],[1.7194108498414933,-1.425211032297874],[1.7798224754145888,-1.3850403921006829],[1.8384776310850217,-1.3435028842544419],[1.8953184312956692,-1.300639501264509],[1.9502887810391956,-1.256492544114938],[2.0033344312170525,-1.2111055805225102],[2.0544030321767948,-1.1645234019406552],[2.103444185374863,-1.1167919793556993],[2.15040949311386,-1.0679584179190487],[2.1952526063052384,-1.0180709104600945],[2.2379292702102527,-0.9671786899257068],[2.278397368114044,-0.9153319807932605],[2.316616962889756,-0.8625819495051392],[2.3525503364116505,-0.8089806539736386],[2.386162026778351,-0.7545809922060827],[2.4174188633094538,-0.699436650100888],[2.446289999280986,-0.6436020484660536],[2.472746942367399,-0.5871322893124006],[2.496763582760052,-0.5300831014745363],[2.518316218934441,-0.4725107856132251],[2.537383581040743,-0.4144721586534323],[2.5539468518945907,-0.35602449771287686],[2.567989685547358,-0.2972254835764391],[2.5794982234176422,-0.2381331437721788],[2.588461107968008,-0.17880579530517832],[2.594869493913506,-0.11930198710569519],[2.5987170569509024,-0.059680442248443884]],"样式":{"填充":"rgba(73,224,194,.06)","描边":"teal","宽":1.8}},{"类型":"文字标注","位置":[2.25,0.25],"内容":"Ω","样式":{"色":"teal","大小":14,"对齐":"left"}},{"类型":"曲线","数据":[[-4.0312309867675875,-4.0],[-3.983465599432993,-3.95],[-3.935950212098398,-3.9],[-3.8886848247638035,-3.85],[-3.841669437429208,-3.8],[-3.7949040500946136,-3.75],[-3.7483886627600187,-3.7],[-3.7021232754254236,-3.65],[-3.6561078880908293,-3.6],[-3.610342500756234,-3.55],[-3.5648271134216394,-3.5],[-3.519561726087045,-3.45],[-3.4745463387524493,-3.4],[-3.4297809514178548,-3.35],[-3.3852655640832596,-3.3],[-3.3410001767486652,-3.25],[-3.2969847894140702,-3.2],[-3.253219402079475,-3.15],[-3.2097040147448808,-3.1],[-3.1664386274102854,-3.05],[-3.1234232400756907,-3.0],[-3.080657852741096,-2.95],[-3.038142465406501,-2.9],[-2.9958770780719064,-2.85],[-2.953861690737311,-2.8],[-2.9120963034027163,-2.75],[-2.8705809160681217,-2.7],[-2.829315528733527,-2.65],[-2.788300141398932,-2.6],[-2.747534754064337,-2.55],[-2.7070193667297424,-2.5],[-2.6667539793951476,-2.45],[-2.6267385920605526,-2.4],[-2.586973204725958,-2.35],[-2.5474578173913627,-2.3],[-2.508192430056768,-2.25],[-2.4691770427221735,-2.2],[-2.4304116553875783,-2.15],[-2.391896268052984,-2.1],[-2.3536308807183888,-2.05],[-2.315615493383794,-2.0],[-2.277850106049199,-1.9500000000000002],[-2.2403347187146037,-1.9],[-2.2030693313800094,-1.85],[-2.166053944045414,-1.7999999999999998],[-2.1292885567108195,-1.75],[-2.092773169376225,-1.7000000000000002],[-2.0565077820416295,-1.65],[-2.020492394707035,-1.6],[-1.9847270073724401,-1.5499999999999998],[-1.9492116200378453,-1.5],[-1.9139462327032506,-1.4500000000000002],[-1.8789308453686557,-1.4],[-1.8441654580340607,-1.35],[-1.809650070699466,-1.2999999999999998],[-1.7753846833648712,-1.25],[-1.7413692960302765,-1.2000000000000002],[-1.7076039086956813,-1.15],[-1.6740885213610868,-1.1],[-1.6408231340264914,-1.0499999999999998],[-1.607807746691897,-1.0],[-1.5750423593573024,-0.9500000000000002],[-1.542526972022707,-0.8999999999999999],[-1.5102615846881124,-0.8500000000000001],[-1.4782461973535175,-0.7999999999999998],[-1.4464808100189226,-0.75],[-1.4149654226843278,-0.7000000000000002],[-1.383700035349733,-0.6499999999999999],[-1.3526846480151382,-0.6000000000000001],[-1.3219192606805432,-0.5499999999999998],[-1.2914038733459485,-0.5],[-1.2611384860113537,-0.4500000000000002],[-1.2311230986767587,-0.3999999999999999],[-1.2013577113421638,-0.3500000000000001],[-1.1718423240075688,-0.2999999999999998],[-1.1425769366729743,-0.25],[-1.1135615493383795,-0.20000000000000018],[-1.0847961620037845,-0.1499999999999999],[-1.0562807746691898,-0.10000000000000009],[-1.0280153873345947,-0.04999999999999982],[-1.0,0.0],[-0.9722346126654053,0.04999999999999982],[-0.9447192253308104,0.09999999999999964],[-0.9174538379962153,0.15000000000000036],[-0.8904384506616205,0.20000000000000018],[-0.8636730633270258,0.25],[-0.837157675992431,0.2999999999999998],[-0.8108922886578362,0.34999999999999964],[-0.7848769013232411,0.40000000000000036],[-0.7591115139886463,0.4500000000000002],[-0.7335961266540515,0.5],[-0.7083307393194568,0.5499999999999998],[-0.683315351984862,0.5999999999999996],[-0.6585499646502668,0.6500000000000004],[-0.634034577315672,0.7000000000000002],[-0.6097691899810773,0.75],[-0.5857538026464826,0.7999999999999998],[-0.5619884153118877,0.8499999999999996],[-0.5384730279772927,0.9000000000000004],[-0.5152076406426978,0.9500000000000002],[-0.49219225330810307,1.0],[-0.46942686597350836,1.0499999999999998],[-0.4469114786389135,1.0999999999999996],[-0.42464609130431835,1.1500000000000004],[-0.4026307039697236,1.2000000000000002],[-0.3808653166351288,1.25],[-0.35934992930053405,1.2999999999999998],[-0.33808454196593934,1.3499999999999996],[-0.3170691546313442,1.4000000000000004],[-0.29630376729674934,1.4500000000000002],[-0.27578837996215466,1.5],[-0.2555229926275599,1.5499999999999998],[-0.23550760529296505,1.5999999999999996],[-0.2157422179583699,1.6500000000000004],[-0.1962268306237752,1.7000000000000002],[-0.17696144328918045,1.75],[-0.1579460559545856,1.7999999999999998],[-0.13918066861999076,1.8499999999999996],[-0.12066528128539564,1.9000000000000004],[-0.10239989395080101,1.9500000000000002],[-0.08438450661620617,2.0],[-0.06661911928161132,2.05],[-0.04910373194701667,2.0999999999999996],[-0.031838344612421604,2.1500000000000004],[-0.014822957277826732,2.2],[0.0019424300567681407,2.25],[0.018457817391362763,2.3],[0.03472320472595758,2.3499999999999996],[0.0507385920605527,2.4000000000000004],[0.06650397939514757,2.45],[0.08201936672974242,2.5],[0.09728475406433701,2.55],[0.11230014139893191,2.5999999999999996],[0.12706552873352694,2.6500000000000004],[0.14158091606812184,2.7],[0.15584630340271644,2.75],[0.16986169073731133,2.8],[0.1836270780719062,2.8499999999999996],[0.19714246540650127,2.9000000000000004],[0.21040785274109586,2.95],[0.2234232400756907,3.0],[0.23618862741028562,3.05],[0.24870401474488024,3.0999999999999996],[0.2609694020794753,3.1500000000000004],[0.2729847894140701,3.2],[0.284750176748665,3.25],[0.29626556408325966,3.3],[0.3075309514178546,3.3499999999999996],[0.31854633875244953,3.4000000000000004],[0.3293117260870444,3.45],[0.33982711342163907,3.5],[0.350092500756234,3.55],[0.36010788809082883,3.5999999999999996],[0.3698732754254238,3.6500000000000004],[0.3793886627600187,3.7],[0.3886540500946136,3.75],[0.397669437429208,3.8],[0.4064348247638029,3.8499999999999996],[0.4149502120983979,3.9000000000000004],[0.4232155994329928,3.95],[0.43123098676758764,4.0]],"样式":{"色":"muted","宽":1.0,"虚线":[5,5],"透明度":0.65}},{"类型":"曲线","数据":[[-5.0312309867675875,-4.0],[-4.983465599432993,-3.95],[-4.935950212098398,-3.9],[-4.8886848247638035,-3.85],[-4.841669437429207,-3.8],[-4.794904050094614,-3.75],[-4.748388662760019,-3.7],[-4.702123275425424,-3.65],[-4.65610788809083,-3.6],[-4.610342500756234,-3.55],[-4.564827113421639,-3.5],[-4.519561726087045,-3.45],[-4.474546338752449,-3.4],[-4.429780951417855,-3.35],[-4.38526556408326,-3.3],[-4.341000176748665,-3.25],[-4.29698478941407,-3.2],[-4.253219402079475,-3.15],[-4.20970401474488,-3.1],[-4.166438627410285,-3.05],[-4.123423240075691,-3.0],[-4.080657852741096,-2.95],[-4.038142465406501,-2.9],[-3.9958770780719064,-2.85],[-3.953861690737311,-2.8],[-3.9120963034027163,-2.75],[-3.8705809160681217,-2.7],[-3.829315528733527,-2.65],[-3.788300141398932,-2.6],[-3.747534754064337,-2.55],[-3.7070193667297424,-2.5],[-3.6667539793951476,-2.45],[-3.6267385920605526,-2.4],[-3.586973204725958,-2.35],[-3.5474578173913627,-2.3],[-3.508192430056768,-2.25],[-3.4691770427221735,-2.2],[-3.4304116553875783,-2.15],[-3.391896268052984,-2.1],[-3.3536308807183888,-2.05],[-3.315615493383794,-2.0],[-3.277850106049199,-1.9500000000000002],[-3.2403347187146037,-1.9],[-3.2030693313800094,-1.85],[-3.166053944045414,-1.7999999999999998],[-3.1292885567108195,-1.75],[-3.092773169376225,-1.7000000000000002],[-3.0565077820416295,-1.65],[-3.020492394707035,-1.6],[-2.98472700737244,-1.5499999999999998],[-2.949211620037845,-1.5],[-2.9139462327032506,-1.4500000000000002],[-2.8789308453686555,-1.4],[-2.8441654580340607,-1.35],[-2.809650070699466,-1.2999999999999998],[-2.775384683364871,-1.25],[-2.7413692960302765,-1.2000000000000002],[-2.7076039086956816,-1.15],[-2.674088521361087,-1.1],[-2.6408231340264914,-1.0499999999999998],[-2.607807746691897,-1.0],[-2.5750423593573024,-0.9500000000000002],[-2.5425269720227073,-0.8999999999999999],[-2.5102615846881124,-0.8500000000000001],[-2.4782461973535175,-0.7999999999999998],[-2.446480810018923,-0.75],[-2.414965422684328,-0.7000000000000002],[-2.383700035349733,-0.6499999999999999],[-2.352684648015138,-0.6000000000000001],[-2.321919260680543,-0.5499999999999998],[-2.2914038733459487,-0.5],[-2.2611384860113537,-0.4500000000000002],[-2.2311230986767585,-0.3999999999999999],[-2.201357711342164,-0.3500000000000001],[-2.171842324007569,-0.2999999999999998],[-2.142576936672974,-0.25],[-2.11356154933838,-0.20000000000000018],[-2.0847961620037845,-0.1499999999999999],[-2.05628077466919,-0.10000000000000009],[-2.028015387334595,-0.04999999999999982],[-2.0,0.0],[-1.9722346126654051,0.04999999999999982],[-1.9447192253308105,0.09999999999999964],[-1.9174538379962154,0.15000000000000036],[-1.8904384506616205,0.20000000000000018],[-1.8636730633270258,0.25],[-1.837157675992431,0.2999999999999998],[-1.8108922886578362,0.34999999999999964],[-1.784876901323241,0.40000000000000036],[-1.7591115139886462,0.4500000000000002],[-1.7335961266540514,0.5],[-1.708330739319457,0.5499999999999998],[-1.683315351984862,0.5999999999999996],[-1.6585499646502668,0.6500000000000004],[-1.6340345773156721,0.7000000000000002],[-1.6097691899810773,0.75],[-1.5857538026464826,0.7999999999999998],[-1.5619884153118877,0.8499999999999996],[-1.5384730279772925,0.9000000000000004],[-1.5152076406426978,0.9500000000000002],[-1.4921922533081031,1.0],[-1.4694268659735084,1.0499999999999998],[-1.4469114786389137,1.0999999999999996],[-1.4246460913043184,1.1500000000000004],[-1.4026307039697237,1.2000000000000002],[-1.3808653166351288,1.25],[-1.359349929300534,1.2999999999999998],[-1.3380845419659393,1.3499999999999996],[-1.3170691546313442,1.4000000000000004],[-1.2963037672967492,1.4500000000000002],[-1.2757883799621548,1.5],[-1.25552299262756,1.5499999999999998],[-1.235507605292965,1.5999999999999996],[-1.21574221795837,1.6500000000000004],[-1.196226830623775,1.7000000000000002],[-1.1769614432891804,1.75],[-1.1579460559545856,1.7999999999999998],[-1.1391806686199908,1.8499999999999996],[-1.1206652812853957,1.9000000000000004],[-1.102399893950801,1.9500000000000002],[-1.0843845066162061,2.0],[-1.0666191192816112,2.05],[-1.0491037319470167,2.0999999999999996],[-1.0318383446124215,2.1500000000000004],[-1.0148229572778267,2.2],[-0.9980575699432319,2.25],[-0.9815421826086372,2.3],[-0.9652767952740424,2.3499999999999996],[-0.9492614079394472,2.4000000000000004],[-0.9334960206048524,2.45],[-0.9179806332702576,2.5],[-0.902715245935663,2.55],[-0.887699858601068,2.5999999999999996],[-0.872934471266473,2.6500000000000004],[-0.8584190839318782,2.7],[-0.8441536965972836,2.75],[-0.8301383092626886,2.8],[-0.8163729219280937,2.8499999999999996],[-0.8028575345934987,2.9000000000000004],[-0.7895921472589041,2.95],[-0.7765767599243093,3.0],[-0.7638113725897144,3.05],[-0.7512959852551198,3.0999999999999996],[-0.7390305979205247,3.1500000000000004],[-0.7270152105859299,3.2],[-0.715249823251335,3.25],[-0.7037344359167403,3.3],[-0.6924690485821454,3.3499999999999996],[-0.6814536612475505,3.4000000000000004],[-0.6706882739129556,3.45],[-0.6601728865783609,3.5],[-0.649907499243766,3.55],[-0.6398921119091712,3.5999999999999996],[-0.6301267245745762,3.6500000000000004],[-0.6206113372399813,3.7],[-0.6113459499053864,3.75],[-0.602330562570792,3.8],[-0.5935651752361971,3.8499999999999996],[-0.5850497879016021,3.9000000000000004],[-0.5767844005670072,3.95],[-0.5687690132324124,4.0]],"样式":{"色":"muted","宽":1.0,"虚线":[5,5],"透明度":0.65}},{"类型":"曲线","数据":[[-6.0312309867675875,-4.0],[-5.983465599432993,-3.95],[-5.935950212098398,-3.9],[-5.8886848247638035,-3.85],[-5.841669437429207,-3.8],[-5.794904050094614,-3.75],[-5.748388662760019,-3.7],[-5.702123275425424,-3.65],[-5.65610788809083,-3.6],[-5.610342500756234,-3.55],[-5.5648271134216385,-3.5],[-5.519561726087045,-3.45],[-5.474546338752449,-3.4],[-5.429780951417856,-3.35],[-5.38526556408326,-3.3],[-5.341000176748666,-3.25],[-5.29698478941407,-3.2],[-5.253219402079475,-3.15],[-5.20970401474488,-3.1],[-5.166438627410285,-3.05],[-5.123423240075691,-3.0],[-5.080657852741096,-2.95],[-5.038142465406501,-2.9],[-4.995877078071906,-2.85],[-4.953861690737312,-2.8],[-4.912096303402716,-2.75],[-4.870580916068121,-2.7],[-4.8293155287335265,-2.65],[-4.788300141398932,-2.6],[-4.747534754064337,-2.55],[-4.707019366729742,-2.5],[-4.666753979395148,-2.45],[-4.626738592060553,-2.4],[-4.586973204725958,-2.35],[-4.547457817391363,-2.3],[-4.508192430056768,-2.25],[-4.4691770427221735,-2.2],[-4.430411655387577,-2.15],[-4.391896268052984,-2.1],[-4.353630880718388,-2.05],[-4.3156154933837945,-2.0],[-4.277850106049199,-1.9500000000000002],[-4.240334718714604,-1.9],[-4.203069331380009,-1.85],[-4.166053944045414,-1.7999999999999998],[-4.1292885567108195,-1.75],[-4.092773169376225,-1.7000000000000002],[-4.0565077820416295,-1.65],[-4.020492394707035,-1.6],[-3.98472700737244,-1.5499999999999998],[-3.949211620037845,-1.5],[-3.9139462327032506,-1.4500000000000002],[-3.8789308453686555,-1.4],[-3.8441654580340607,-1.35],[-3.809650070699466,-1.2999999999999998],[-3.775384683364871,-1.25],[-3.7413692960302765,-1.2000000000000002],[-3.7076039086956816,-1.15],[-3.674088521361087,-1.1],[-3.6408231340264914,-1.0499999999999998],[-3.607807746691897,-1.0],[-3.5750423593573024,-0.9500000000000002],[-3.5425269720227073,-0.8999999999999999],[-3.5102615846881124,-0.8500000000000001],[-3.4782461973535175,-0.7999999999999998],[-3.446480810018923,-0.75],[-3.414965422684328,-0.7000000000000002],[-3.383700035349733,-0.6499999999999999],[-3.352684648015138,-0.6000000000000001],[-3.321919260680543,-0.5499999999999998],[-3.2914038733459487,-0.5],[-3.2611384860113537,-0.4500000000000002],[-3.2311230986767585,-0.3999999999999999],[-3.201357711342164,-0.3500000000000001],[-3.171842324007569,-0.2999999999999998],[-3.142576936672974,-0.25],[-3.11356154933838,-0.20000000000000018],[-3.0847961620037845,-0.1499999999999999],[-3.05628077466919,-0.10000000000000009],[-3.028015387334595,-0.04999999999999982],[-3.0,0.0],[-2.9722346126654053,0.04999999999999982],[-2.9447192253308105,0.09999999999999964],[-2.917453837996215,0.15000000000000036],[-2.8904384506616205,0.20000000000000018],[-2.8636730633270258,0.25],[-2.8371576759924313,0.2999999999999998],[-2.8108922886578362,0.34999999999999964],[-2.784876901323241,0.40000000000000036],[-2.759111513988646,0.4500000000000002],[-2.7335961266540516,0.5],[-2.7083307393194564,0.5499999999999998],[-2.683315351984862,0.5999999999999996],[-2.658549964650267,0.6500000000000004],[-2.6340345773156724,0.7000000000000002],[-2.6097691899810775,0.75],[-2.5857538026464826,0.7999999999999998],[-2.561988415311888,0.8499999999999996],[-2.5384730279772927,0.9000000000000004],[-2.5152076406426978,0.9500000000000002],[-2.4921922533081027,1.0],[-2.4694268659735084,1.0499999999999998],[-2.4469114786389135,1.0999999999999996],[-2.4246460913043184,1.1500000000000004],[-2.4026307039697237,1.2000000000000002],[-2.380865316635129,1.25],[-2.3593499293005338,1.2999999999999998],[-2.338084541965939,1.3499999999999996],[-2.317069154631344,1.4000000000000004],[-2.2963037672967497,1.4500000000000002],[-2.2757883799621546,1.5],[-2.2555229926275597,1.5499999999999998],[-2.235507605292965,1.5999999999999996],[-2.21574221795837,1.6500000000000004],[-2.196226830623775,1.7000000000000002],[-2.176961443289181,1.75],[-2.1579460559545858,1.7999999999999998],[-2.1391806686199906,1.8499999999999996],[-2.1206652812853957,1.9000000000000004],[-2.102399893950801,1.9500000000000002],[-2.0843845066162063,2.0],[-2.0666191192816115,2.05],[-2.0491037319470164,2.0999999999999996],[-2.0318383446124217,2.1500000000000004],[-2.014822957277827,2.2],[-1.998057569943232,2.25],[-1.9815421826086372,2.3],[-1.9652767952740424,2.3499999999999996],[-1.9492614079394472,2.4000000000000004],[-1.9334960206048524,2.45],[-1.9179806332702576,2.5],[-1.902715245935663,2.55],[-1.887699858601068,2.5999999999999996],[-1.872934471266473,2.6500000000000004],[-1.8584190839318782,2.7],[-1.8441536965972836,2.75],[-1.8301383092626886,2.8],[-1.8163729219280937,2.8499999999999996],[-1.8028575345934987,2.9000000000000004],[-1.789592147258904,2.95],[-1.7765767599243092,3.0],[-1.7638113725897144,3.05],[-1.7512959852551198,3.0999999999999996],[-1.7390305979205247,3.1500000000000004],[-1.7270152105859298,3.2],[-1.7152498232513351,3.25],[-1.7037344359167403,3.3],[-1.6924690485821454,3.3499999999999996],[-1.6814536612475504,3.4000000000000004],[-1.6706882739129556,3.45],[-1.660172886578361,3.5],[-1.6499074992437661,3.55],[-1.6398921119091712,3.5999999999999996],[-1.630126724574576,3.6500000000000004],[-1.6206113372399813,3.7],[-1.6113459499053864,3.75],[-1.602330562570792,3.8],[-1.593565175236197,3.8499999999999996],[-1.5850497879016021,3.9000000000000004],[-1.576784400567007,3.95],[-1.5687690132324124,4.0]],"样式":{"色":"muted","宽":1.0,"虚线":[5,5],"透明度":0.65}},{"类型":"曲线","数据":[[-2.458862669183868,-0.1445155580739419],[-2.443637976672776,-0.11784889140727522],[-2.428484395272795,-0.09118222474060855],[-2.413401924983925,-0.06451555807394188],[-2.398390565806166,-0.03784889140727522],[-2.383450317739518,-0.011182224740608565],[-2.3685811807839814,0.015484441926058135],[-2.353783154939556,0.04215110859272478],[-2.339056240206242,0.06881777525939145],[-2.3244004365840385,0.09548444192605812],[-2.309815744072946,0.12215110859272477],[-2.295302162672965,0.14881777525939144],[-2.280859692384095,0.17548444192605817],[-2.266488333206336,0.20215110859272478],[-2.252188085139688,0.22881777525939145],[-2.237958948184152,0.2554844419260581],[-2.223800922339726,0.2821511085927248],[-2.2097140076064115,0.30881777525939147],[-2.1956982039842083,0.33548444192605814],[-2.1817535114731164,0.3621511085927248],[-2.167879930073135,0.38881777525939143],[-2.154077459784265,0.41548444192605816],[-2.1403461006065063,0.4421511085927248],[-2.1266858525398584,0.4688177752593915],[-2.1130967155843217,0.49548444192605823],[-2.0995786897398965,0.5221511085927247],[-2.086131775006582,0.5488177752593915],[-2.0727559713843786,0.5754844419260582],[-2.059451278873286,0.6021511085927248],[-2.0462176974733053,0.6288177752593915],[-2.0330552271844353,0.6554844419260581],[-2.019963868006676,0.6821511085927248],[-2.0069436199400283,0.7088177752593915],[-1.993994482984492,0.7354844419260582],[-1.9811164571400663,0.7621511085927248],[-1.968309542406752,0.7888177752593915],[-1.9555737387845484,0.8154844419260582],[-1.9429090462734564,0.8421511085927248],[-1.9303154648734753,0.8688177752593915],[-1.9177929945846053,0.8954844419260581],[-1.9053416354068464,0.9221511085927248],[-1.8929613873401987,0.9488177752593916],[-1.880652250384662,0.9754844419260582],[-1.8684142245402366,1.0021511085927248],[-1.856247309806922,1.0288177752593914],[-1.8441515061847187,1.055484441926058],[-1.8321268136736264,1.082151108592725],[-1.8201732322736455,1.1088177752593915],[-1.8082907619847755,1.1354844419260584],[-1.7964794028070163,1.162151108592725],[-1.7847391547403688,1.1888177752593914],[-1.7730700177848322,1.2154844419260582],[-1.7614719919404067,1.2421511085927248],[-1.7499450772070921,1.2688177752593917],[-1.738489273584889,1.2954844419260583],[-1.7271045810737968,1.3221511085927247],[-1.7157909996738154,1.3488177752593915],[-1.7045485293849456,1.3754844419260581],[-1.6933771702071867,1.402151108592725],[-1.6822769221405387,1.4288177752593916],[-1.6712477851850025,1.4554844419260582],[-1.6602897593405768,1.4821511085927248],[-1.6494028446072624,1.5088177752593914],[-1.638587040985059,1.5354844419260583],[-1.6278423484739668,1.5621511085927249],[-1.6171687670739856,1.5888177752593915],[-1.6065662967851155,1.6154844419260583],[-1.596034937607357,1.6421511085927247],[-1.585574689540709,1.6688177752593916],[-1.5751855525851723,1.6954844419260582],[-1.564867526740747,1.7221511085927248],[-1.5546206120074324,1.7488177752593916],[-1.5444448083852291,1.7754844419260583],[-1.534340115874137,1.8021511085927249],[-1.524306534474156,1.8288177752593915],[-1.5143440641852859,1.855484441926058],[-1.5044527050075271,1.882151108592725],[-1.4946324569408793,1.9088177752593913],[-1.4848833199853426,1.9354844419260582],[-1.4752052941409168,1.962151108592725],[-1.4655983794076026,1.9888177752593914],[-1.4560625757853995,2.015484441926058],[-1.4465978832743072,2.042151108592725],[-1.437204301874326,2.0688177752593915],[-1.4278818315854558,2.0954844419260583],[-1.418630472407697,2.1221511085927247],[-1.4094502243410494,2.1488177752593915],[-1.4003410873855127,2.1754844419260584],[-1.391303061541087,2.202151108592725],[-1.3823361468077726,2.2288177752593916],[-1.3734403431855693,2.255484441926058],[-1.3646156506744773,2.282151108592725],[-1.355862069274496,2.3088177752593917],[-1.3471795989856261,2.335484441926058],[-1.338568239807867,2.362151108592725],[-1.3300279917412194,2.3888177752593913],[-1.3215588547856827,2.4154844419260586],[-1.3131608289412573,2.442151108592725],[-1.3048339142079428,2.468817775259392],[-1.2965781105857395,2.4954844419260582],[-1.2883934180746472,2.5221511085927246],[-1.2802798366746662,2.548817775259392],[-1.2722373663857964,2.5754844419260583],[-1.2642660072080374,2.602151108592725],[-1.2563657591413895,2.6288177752593915],[-1.248536622185853,2.655484441926058],[-1.240778596341427,2.682151108592725],[-1.233091681608113,2.7088177752593916],[-1.2254758779859096,2.7354844419260584],[-1.2179311854748174,2.762151108592725],[-1.2104576040748363,2.7888177752593912],[-1.2030551337859663,2.8154844419260585],[-1.1957237746082074,2.842151108592725],[-1.1884635265415597,2.8688177752593917],[-1.1812743895860232,2.895484441926058],[-1.1741563637415975,2.922151108592725],[-1.167109449008283,2.948817775259392],[-1.1601336453860798,2.975484441926058],[-1.1532289528749877,3.002151108592725],[-1.1463953714750064,3.0288177752593914],[-1.1396329011861364,3.0554844419260583]],"样式":{"色":"cyan","宽":1.8}},{"类型":"多边形","顶点":[[-1.6712477851850025,1.4554844419260582],[-2.26799288451805,1.0895673933727128],[-2.2151258884526888,1.0148069989068538],[-2.152952987248919,0.9475867176699228],[-2.0825379764839225,0.8890567073108666],[-2.0050856765146174,0.8402184325345137],[-1.921921317667313,0.8019075297628148],[-1.8344678651794029,0.7747795091639829],[-1.7442216718696326,0.7592985386917721],[-1.6527268751265052,0.7557295020430982],[-1.561548976289445,0.7641334664245435],[-1.4722480544868437,0.7843666376755226],[-1.3863520732496366,0.8160828206262363],[-1.3053307366316569,0.8587393425930109],[-1.230570342165798,0.9116063386583723],[-1.1633500609288672,0.9737792398621419],[-1.1048200505698111,1.0441942506271382],[-1.055981775793458,1.1216465505964432],[-1.0176708730217587,1.2048109094437482],[-0.9905428524229272,1.2922643619316578],[-0.9750618819507165,1.382510555241428],[-0.9714928453020425,1.4740053519845555],[-0.9798968096834878,1.5651832508216155],[-1.0001299809344668,1.654484172624217],[-1.0318461638851806,1.740380153861424],[-1.074502685851955,1.8214014904794036]],"样式":{"填充":"rgba(52,211,153,.12)","描边":"ok","宽":1.0}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.179732149912155,1.6651118514602694],"样式":{"色":"grad","宽":2.0}},{"类型":"曲线","数据":[[-2.2253682345656896,1.1157043254122374],[-1.1171273358043154,1.795264558439879]],"样式":{"色":"muted","宽":1.0,"虚线":[4,5]}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.1364805051816882,1.5840299834195573],"样式":{"色":"ok","宽":2.0}},{"类型":"文字标注","位置":[-1.0878652979086598,1.595715941737148],"内容":"d₁","样式":{"色":"ok","大小":12,"对齐":"left"}},{"类型":"散点","点":[{"x":-1.6712477851850025,"y":1.4554844419260582,"标签":"x₁","色":"cyan","半径":6}]},{"类型":"曲线","数据":[[1.2074319000190818,-2.402974697307329],[1.2286791502347967,-2.3763080306406623],[1.2498552893394,-2.349641363973996],[1.2709603173328923,-2.322974697307329],[1.2919942342152733,-2.2963080306406627],[1.3129570399865436,-2.269641363973996],[1.3338487346467027,-2.242974697307329],[1.3546693181957505,-2.2163080306406626],[1.3754187906336872,-2.189641363973996],[1.3960971519605132,-2.162974697307329],[1.4167044021762276,-2.1363080306406625],[1.4372405412808313,-2.1096413639739957],[1.4577055692743235,-2.0829746973073293],[1.4780994861567045,-2.0563080306406625],[1.4984222919279748,-2.0296413639739956],[1.5186739865881338,-2.0029746973073292],[1.5388545701371819,-1.9763080306406624],[1.5589640425751186,-1.9496413639739958],[1.5790024039019441,-1.9229746973073292],[1.5989696541176588,-1.8963080306406623],[1.618865793222262,-1.869641363973996],[1.6386908212157547,-1.842974697307329],[1.6584447380981358,-1.8163080306406625],[1.6781275438694059,-1.7896413639739959],[1.697739238529565,-1.762974697307329],[1.7172798220786127,-1.7363080306406626],[1.7367492945165497,-1.7096413639739958],[1.7561476558433755,-1.682974697307329],[1.77547490605909,-1.6563080306406626],[1.7947310451636938,-1.6296413639739957],[1.8139160731571857,-1.602974697307329],[1.833029990039567,-1.5763080306406625],[1.8520727958108374,-1.5496413639739957],[1.8710444904709962,-1.522974697307329],[1.889945074020044,-1.4963080306406624],[1.908774546457981,-1.4696413639739958],[1.9275329077848067,-1.4429746973073292],[1.946220158000521,-1.4163080306406624],[1.9648362971051248,-1.3896413639739957],[1.9833813250986172,-1.3629746973073291],[2.001855241980998,-1.3363080306406625],[2.0202580477522685,-1.3096413639739957],[2.0385897424124275,-1.282974697307329],[2.056850325961475,-1.2563080306406624],[2.0750397983994118,-1.2296413639739958],[2.093158159726238,-1.2029746973073292],[2.1112054099419524,-1.1763080306406624],[2.1291815490465558,-1.1496413639739957],[2.147086577040048,-1.122974697307329],[2.1649204939224296,-1.0963080306406623],[2.182683299693699,-1.069641363973996],[2.2003749943538584,-1.042974697307329],[2.2179955779029066,-1.0163080306406624],[2.2355450503408436,-0.9896413639739956],[2.2530234116676686,-0.962974697307329],[2.2704306618833834,-0.9363080306406626],[2.287766800987987,-0.9096413639739958],[2.305031828981479,-0.8829746973073291],[2.3222257458638604,-0.8563080306406623],[2.3393485516351307,-0.8296413639739957],[2.3564002462952893,-0.8029746973073291],[2.3733808298443373,-0.7763080306406624],[2.3902903022822746,-0.7496413639739958],[2.4071286636091003,-0.722974697307329],[2.4238959138248144,-0.6963080306406624],[2.4405920529294183,-0.6696413639739958],[2.4572170809229106,-0.6429746973073289],[2.4737709978052913,-0.6163080306406625],[2.490253803576562,-0.5896413639739957],[2.506665498236721,-0.5629746973073291],[2.523006081785769,-0.5363080306406625],[2.5392755542237055,-0.5096413639739956],[2.555473915550531,-0.482974697307329],[2.571601165766246,-0.4563080306406624],[2.587657304870849,-0.42964136397399577],[2.6036423328643417,-0.40297469730732915],[2.619556249746723,-0.3763080306406623],[2.635399055517993,-0.3496413639739959],[2.651170750178152,-0.3229746973073291],[2.6668713337272,-0.29630803064066225],[2.6825008061651365,-0.26964136397399585],[2.6980591674919623,-0.24297469730732946],[2.713546417707677,-0.21630803064066217],[2.7289625568122804,-0.18964136397399578],[2.744307584805773,-0.16297469730732894],[2.759581501688154,-0.13630803064066255],[2.774784307459424,-0.10964136397399571],[2.7899160021195835,-0.08297469730732887],[2.804976585668631,-0.056308030640662476],[2.819966058106568,-0.029641363973995638],[2.8348844194333935,-0.0029746973073292438],[2.849731669649108,0.023691969359337595],[2.8645078087537117,0.05035863602600443],[2.879212836747204,0.07702530269267083],[2.8938467536295853,0.10369196935933767],[2.908409559400855,0.13035863602600406],[2.9229012540610144,0.15702530269267134],[2.9373218376100625,0.18369196935933774],[2.9516713100479994,0.21035863602600458],[2.965949671374825,0.23702530269267097],[2.980156921590539,0.26369196935933736],[2.994293060695143,0.29035863602600465],[3.008358088688635,0.31702530269267104],[3.0223520055710162,0.3436919693593379],[3.036274811342287,0.3703586360260043],[3.0501265060024454,0.39702530269267067],[3.0639070895514937,0.42369196935933795],[3.0776165619894305,0.45035863602600434],[3.091254923316256,0.4770253026926712],[3.1048221735319705,0.5036919693593376],[3.118318312636574,0.530358636026004],[3.1317433406300665,0.5570253026926713],[3.145097257512447,0.5836919693593376],[3.1583800632837176,0.6103586360260045],[3.171591757943877,0.6370253026926709],[3.184732341492925,0.6636919693593377],[3.1978018139308615,0.6903586360260046],[3.2108001752576873,0.717025302692671],[3.2237274254734016,0.7436919693593378],[3.236583564578005,0.7703586360260042],[3.2493685925714972,0.797025302692671]],"样式":{"色":"amber","宽":1.8}},{"类型":"多边形","顶点":[[2.3564002462952898,-0.802974697307329],[2.732944284093276,-0.21287759716296395],[2.6526997701291104,-0.16877710020067727],[2.5673854891624006,-0.1355278999576779],[2.478461192194074,-0.11369889946854361],[2.387448398599731,-0.10366359898378585],[2.2959043625112856,-0.10559370527700973],[2.205395427767012,-0.11945619369441152],[2.117470227334202,-0.14501387321576176],[2.033633185769733,-0.18182944485852248],[1.9553187780987915,-0.22927298398468143],[1.8838669855494832,-0.28653271848595585],[1.8205003681025067,-0.35262891842963123],[1.7663031461509249,-0.42643065950934284],[1.7222026491886382,-0.5066751734735081],[1.6889534489456386,-0.591989454440218],[1.6671244484565046,-0.6809137514085447],[1.6570891479717467,-0.7719265450028872],[1.6590192542649707,-0.8634705810913335],[1.6728817426823723,-0.953979515835607],[1.6984394222037227,-1.0419047162684165],[1.7352549938464832,-1.1257417578328857],[1.7826985329726421,-1.204056165503827],[1.8399582674739166,-1.2755079580531352],[1.9060544674175919,-1.3388745755001117],[1.9798562084973037,-1.393071797451694]],"样式":{"填充":"rgba(52,211,153,.12)","描边":"ok","宽":1.0}},{"类型":"箭头","起点":[2.3564002462952898,-0.802974697307329],"终点":[1.8927525247532886,-0.5071186676089112],"样式":{"色":"grad","宽":2.0}},{"类型":"曲线","数据":[[2.7060482813934197,-0.2550273900304185],[2.00675221119716,-1.3509220045842394]],"样式":{"色":"muted","宽":1.0,"虚线":[4,5]}},{"类型":"散点","点":[{"x":2.3564002462952898,"y":-0.802974697307329,"标签":"x₂","色":"amber","半径":6}]},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-0.9712477851850025,1.4554844419260582],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.0,"止":0.01}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-0.9726290752852125,1.4994378055965776],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.01,"止":0.02}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-0.976767494264868,1.5432177054210712],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.02,"止":0.03}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-0.9836467096749204,1.5866513621360654],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.03,"止":0.04}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-0.9932395723949607,1.6295673629414567],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.04,"止":0.05}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.0055082237783952,1.6717963379885215],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.05,"止":0.06}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.0204042450632265,1.7131716288053327],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.06,"止":0.07}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.0378688484587888,1.753529946021609],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.07,"止":0.08}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.057833109154298,1.792712013797259],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.08,"止":0.09}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.080218237333592,1.830563198411356],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.09,"止":0.1}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.1049358891225394,1.8669341185307893],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.1,"止":0.11}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.13188851524195,1.9016812347501408],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.11,"止":0.12}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.1609697459900143,1.9346674160761401],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.12,"止":0.13}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.1920648110349206,1.9657624811210463],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.13,"止":0.14}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.2250509923609196,1.9948437118691107],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.14,"止":0.15}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.2597981085802712,2.0217963379885213],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.15,"止":0.16}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.296169028699705,2.046513989777469],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.16,"止":0.17}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.334020213313802,2.0688991179567626],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.17,"止":0.18}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.3732022810894517,2.088863378652272],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.18,"止":0.19}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.4135605983057278,2.106327982047834],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.19,"止":0.2}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.4549358891225392,2.1212240033326655],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.2,"止":0.21}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.4971648641696043,2.1334926547161],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.21,"止":0.22}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.5400808649749953,2.1430855174361403],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.22,"止":0.23}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.5835145216899893,2.1499647328461924],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.23,"止":0.24}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.6272944215144831,2.154103151825848],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.24,"止":0.25}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.6712477851850025,2.155484441926058],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.25,"止":0.26}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.7152011488555219,2.154103151825848],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.26,"止":0.27}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.7589810486800155,2.149964732846193],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.27,"止":0.28}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.8024147053950097,2.1430855174361403],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.28,"止":0.29}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.845330706200401,2.1334926547161],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.29,"止":0.3}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.8875596812474655,2.1212240033326655],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.3,"止":0.31}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.928934972064277,2.1063279820478344],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.31,"止":0.32}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.9692932892805532,2.0888633786522717],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.32,"止":0.33}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.008475357056203,2.0688991179567626],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.33,"止":0.34}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.0463265416703003,2.046513989777469],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.34,"止":0.35}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.0826974617897336,2.0217963379885213],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.35,"止":0.36}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.1174445780090854,1.9948437118691107],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.36,"止":0.37}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.1504307593350847,1.9657624811210461],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.37,"止":0.38}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.1815258243799907,1.9346674160761403],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.38,"止":0.39}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.210607055128055,1.901681234750141],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.39,"止":0.4}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.2375596812474656,1.8669341185307895],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.4,"止":0.41}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.2622773330364128,1.830563198411356],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.41,"止":0.42}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.284662461215707,1.7927120137972588],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.42,"止":0.43}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.304626721911216,1.7535299460216092],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.43,"止":0.44}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.3220913253067783,1.713171628805333],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.44,"止":0.45}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.33698734659161,1.6717963379885215],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.45,"止":0.46}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.3492559979750443,1.6295673629414569],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.46,"止":0.47}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.3588488606950846,1.5866513621360654],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.47,"止":0.48}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.365728076105137,1.5432177054210714],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.48,"止":0.49}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.3698664950847927,1.4994378055965778],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.49,"止":0.5}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.3712477851850027,1.4554844419260582],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.5,"止":0.51}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.3698664950847927,1.4115310782555388],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.51,"止":0.52}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.365728076105137,1.3677511784310452],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.52,"止":0.53}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.3588488606950846,1.3243175217160508],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.53,"止":0.54}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.3492559979750443,1.28140152091066],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.54,"止":0.55}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.3369873465916102,1.2391725458635952],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.55,"止":0.56}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.3220913253067783,1.1977972550467837],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.56,"止":0.57}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.304626721911216,1.1574389378305077],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.57,"止":0.58}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.284662461215707,1.1182568700548574],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.58,"止":0.59}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.262277333036413,1.0804056854407607],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.59,"止":0.6}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.237559681247466,1.0440347653213273],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.6,"止":0.61}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.210607055128055,1.0092876491019755],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.61,"止":0.62}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.1815258243799907,0.9763014677759764],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.62,"止":0.63}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.1504307593350847,0.9452064027310701],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.63,"止":0.64}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.117444578009085,0.9161251719830057],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.64,"止":0.65}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.0826974617897336,0.8891725458635951],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.65,"止":0.66}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.0463265416703,0.8644548940746475],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.66,"止":0.67}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-2.008475357056203,0.8420697658953538],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.67,"止":0.68}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.969293289280553,0.8221055051998444],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.68,"止":0.69}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.928934972064277,0.8046409018042822],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.69,"止":0.7}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.8875596812474658,0.7897448805194508],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.7,"止":0.71}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.8453307062004005,0.7774762291360164],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.71,"止":0.72}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.8024147053950097,0.7678833664159761],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.72,"止":0.73}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.7589810486800157,0.7610041510059238],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.73,"止":0.74}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.7152011488555217,0.7568657320262682],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.74,"止":0.75}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.6712477851850027,0.7554844419260582],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.75,"止":0.76}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.6272944215144836,0.7568657320262682],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.76,"止":0.77}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.5835145216899895,0.7610041510059237],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.77,"止":0.78}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.5400808649749955,0.7678833664159761],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.78,"止":0.79}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.497164864169604,0.7774762291360164],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.79,"止":0.8}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.4549358891225395,0.7897448805194507],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.8,"止":0.81}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.4135605983057284,0.8046409018042822],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.81,"止":0.82}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.3732022810894522,0.8221055051998443],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.82,"止":0.83}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.3340202133138015,0.8420697658953539],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.83,"止":0.84}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.2961690286997047,0.8644548940746477],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.84,"止":0.85}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.2597981085802714,0.889172545863595],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.85,"止":0.86}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.22505099236092,0.9161251719830055],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.86,"止":0.87}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.192064811034921,0.9452064027310697],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.87,"止":0.88}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.1609697459900148,0.976301467775976],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.88,"止":0.89}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.13188851524195,1.0092876491019755],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.89,"止":0.9}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.1049358891225394,1.0440347653213269],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.9,"止":0.91}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.0802182373335922,1.0804056854407602],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.91,"止":0.92}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.0578331091542983,1.118256870054857],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.92,"止":0.93}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.037868848458789,1.157438937830507],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.93,"止":0.94}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.0204042450632265,1.1977972550467837],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.94,"止":0.95}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-1.0055082237783952,1.2391725458635947],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.95,"止":0.96}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-0.9932395723949609,1.2814015209106595],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.96,"止":0.97}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-0.9836467096749204,1.324317521716051],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.97,"止":0.98}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-0.9767674942648681,1.367751178431045],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.98,"止":0.99}},{"类型":"箭头","起点":[-1.6712477851850025,1.4554844419260582],"终点":[-0.9726290752852125,1.4115310782555388],"样式":{"色":"ok","宽":1.8},"出现":{"起":0.99,"止":1.0}}],"面板":[{"标题":"FONC 判定","行":[{"标签":"x₁ 满足 FONC","值":"False"},{"标签":"x₂ 满足 FONC","值":"True"},{"标签":"x₁ min⟨∇f,d⟩","值":"-1.0816"},{"标签":"x₂ min⟨∇f,d⟩","值":"-1.1e-16"},{"标签":"α（相切）","值":"0.5578"}]},{"标题":"独立核验","行":[{"标签":"边界点落在椭圆上","值":"1.1e-16"},{"标签":"x₁ 的可行下降方向","值":"-0.8760"},{"标签":"x₂ 的切向分量","值":"-1.1e-16"},{"标签":"x₂ 全可行锥非负","值":"-1.1e-16"},{"标签":"FONC 判定","值":"x₁=False，x₂=True"}]}],"过程":{"总步数":100,"标签":"0°","末标签":"360°","模式":"连续"},"副标题":"约束最优解常出现在边界上，此时 ∇f ≠ 0。判断 FONC 只需看：梯度与整个可行方向锥的夹角。","说明":[{"标题":"等高线与可行域边界","内容":"Ω 是椭圆可行域。三条虚线是 f=1,2,3 的等高线；青色是过 x₁ 的等高线，它横穿边界；金色是过 x₂ 的等高线，它与边界相切。"},{"标题":"在待判点画梯度","内容":"红色箭头 ∇f 垂直于过该点的等高线，并指向 f 增大的一侧。这里越往左上 f 越大。"},{"标题":"画可行方向锥","内容":"绿色半圆是边界点处的切锥：所有朝内的可行方向。d₁ 落在锥内，是严格可行方向。"},{"标题":"比较梯度与整个锥","内容":"x₁ 的 d₁ 与 ∇f 成钝角（内积<0）⇒ 不满足 FONC，必非局部极小点；x₂ 的 ∇f 沿内法向，所有可行方向内积≥0 ⇒ 满足 FONC（仅说明“可能是”）。"}]}</script>
+
+<script type="application/json" id="scene-data">{
+  "schema_version": "1.0",
+  "type": "optimization_fonc_geometry",
+  "title": "6.3 几何演示：满足与不满足 FONC 的两种边界点",
+  "subtitle": "约束最优解常出现在边界上，此时 ∇f ≠ 0。判断 FONC 只需看：梯度与整个可行方向锥的夹角。",
+  "theme": "dark",
+  "region": {
+    "a": 2.6,
+    "b": 1.9,
+    "center": [
+      0.0,
+      0.0
+    ],
+    "label": "Ω",
+    "formula": "Ω = {(x, y) : x²/a² + y²/b² ≤ 1}"
+  },
+  "objective": {
+    "alpha": 0.5578077466918969,
+    "beta": -0.1,
+    "formula": "f(x, y) = −x + αy + (β/2)y²",
+    "gradient_formula": "∇f = (−1, α + βy)",
+    "alpha_from_tangency": true
+  },
+  "contours": [
+    1.0,
+    2.0,
+    3.0
+  ],
+  "points": [
+    {
+      "theta_deg": 130.0,
+      "position": [
+        -1.6712477851850025,
+        1.4554844419260582
+      ],
+      "gradient": [
+        -1.0,
+        0.4122593024992911
+      ],
+      "normal_out": [
+        -0.5227386407904935,
+        0.8524929990472107
+      ],
+      "normal_in": [
+        0.5227386407904935,
+        -0.8524929990472107
+      ],
+      "tangent": [
+        0.8524929990472107,
+        0.5227386407904935
+      ],
+      "g_dot_out": 0.8741868099632254,
+      "g_dot_in": -0.8741868099632254,
+      "g_tangent": -0.6369891316054943,
+      "psi_deg": 72.0,
+      "d": [
+        0.9723041454605714,
+        0.2337191663518164
+      ],
+      "d_feasible": true,
+      "dot_d": -0.8759512449596558,
+      "angle_deg": 144.07950504137222,
+      "min_dot": -1.0816458261570565,
+      "min_psi_deg": 36.089999999999996,
+      "fonc": false,
+      "boundary_error": 0.0,
+      "tangency_cross": -0.6025201319929879,
+      "f_value": 2.3772065340464494,
+      "name": "x1",
+      "label": "x₁"
+    },
+    {
+      "theta_deg": -25.0,
+      "position": [
+        2.3564002462952898,
+        -0.802974697307329
+      ],
+      "gradient": [
+        -1.0,
+        0.6381052164226299
+      ],
+      "normal_out": [
+        0.8429958573490929,
+        -0.5379200539971232
+      ],
+      "normal_in": [
+        -0.8429958573490929,
+        0.5379200539971232
+      ],
+      "tangent": [
+        -0.5379200539971232,
+        -0.8429958573490929
+      ],
+      "g_dot_out": -1.186245449823,
+      "g_dot_in": 1.186245449823,
+      "g_tangent": -1.1102230246251565e-16,
+      "psi_deg": 0.0,
+      "d": [
+        -0.8429958573490929,
+        0.5379200539971232
+      ],
+      "d_feasible": true,
+      "dot_d": 1.186245449823,
+      "angle_deg": 0.0,
+      "min_dot": -1.1102230246251565e-16,
+      "min_psi_deg": 90.0,
+      "fonc": true,
+      "boundary_error": 1.1102230246251565e-16,
+      "tangency_cross": -5.551115123125783e-17,
+      "f_value": -2.8365441710766888,
+      "name": "x2",
+      "label": "x₂"
+    }
+  ],
+  "expected": {
+    "x1": {
+      "fonc": false,
+      "min_dot": -1.0816458261570565,
+      "dot_d1": -0.8759512449596558
+    },
+    "x2": {
+      "fonc": true,
+      "min_dot": -1.1102230246251565e-16,
+      "tangency_cross": -5.551115123125783e-17
+    }
+  },
+  "checks": [
+    {
+      "name": "边界点落在椭圆上",
+      "expression": "x²/a² + y²/b² = 1",
+      "value": "1.1e-16",
+      "status": "已核验",
+      "note": "两个待判点都由椭圆参数方程生成，误差在机器精度内。"
+    },
+    {
+      "name": "x₁ 的可行下降方向",
+      "expression": "⟨∇f(x₁), d₁⟩ < 0",
+      "value": "-0.8760",
+      "status": "已核验",
+      "note": "d₁ 落在切锥内部（n·d₁ < 0），沿它走一小步仍在 Ω 内，且 f 下降。"
+    },
+    {
+      "name": "x₂ 的切向分量",
+      "expression": "⟨∇f(x₂), t⟩ = 0",
+      "value": "-1.1e-16",
+      "status": "已核验",
+      "note": "∇f(x₂) 与内法向平行；等高线在 x₂ 与边界相切。"
+    },
+    {
+      "name": "x₂ 全可行锥非负",
+      "expression": "min_{d∈T} ⟨∇f(x₂), d⟩ ≥ 0",
+      "value": "-1.1e-16",
+      "status": "已核验",
+      "note": "扫描整个半平面切锥（含切向端点），内积最小值为 0。"
+    },
+    {
+      "name": "FONC 判定",
+      "expression": "x₁ 不满足，x₂ 满足",
+      "value": "x₁=False，x₂=True",
+      "status": "已核验",
+      "note": "FONC 是局部极小点的必要条件；x₂ 满足只说明“可能是”。"
+    }
+  ],
+  "steps": [
+    {
+      "title": "等高线与可行域边界",
+      "body": "Ω 是椭圆可行域。三条虚线是 f=1,2,3 的等高线；青色是过 x₁ 的等高线，它横穿边界；艳紫色是过 x₂ 的等高线，它与边界相切。"
+    },
+    {
+      "title": "在待判点画梯度",
+      "body": "红色箭头 ∇f 垂直于过该点的等高线，并指向 f 增大的一侧。这里越往左上 f 越大。"
+    },
+    {
+      "title": "画可行方向锥",
+      "body": "青绿色半圆是边界点处的切锥：所有朝内的可行方向。d₁ 落在锥内，是严格可行方向。"
+    },
+    {
+      "title": "比较梯度与整个锥",
+      "body": "x₁ 的 d₁ 与 ∇f 成钝角（内积<0）⇒ 不满足 FONC，必非局部极小点；x₂ 的 ∇f 沿内法向，所有可行方向内积≥0 ⇒ 满足 FONC（仅说明“可能是”）。"
+    }
+  ],
+  "insight": "x₂ 的 ∇f 并不是“随便朝内”，而是恰好沿内法向——这等价于过 x₂ 的等高线与边界相切。把 x₂ 拖离切点，红色下降方向立刻出现，FONC 就失效了。",
+  "notes": "场景由技能编译，数值由独立核验器复算；拖拽与扫描只改变几何参数，不改变数学判定规则。",
+  "输出名": "index.html",
+  "场景名": "场景.json"
+}</script>
 <script>
-/* ===== 渲染公共层 ===== */
+(function(){
+"use strict";
+const scene = JSON.parse(document.getElementById("scene-data").textContent);
 const $ = (id) => document.getElementById(id);
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const fmt = (x, n = 4) => (Math.abs(x) < 5e-16 ? 0 : x).toFixed(n);
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+const fmt = (x, n = 3) => (Math.abs(x) < 5e-16 ? 0 : x).toFixed(n);
 const V = {
-  add: (a, b) => [a[0] + b[0], a[1] + b[1]],
-  sub: (a, b) => [a[0] - b[0], a[1] - b[1]],
-  mul: (a, s) => [a[0] * s, a[1] * s],
-  dot: (a, b) => a[0] * b[0] + a[1] * b[1],
-  len: (a) => Math.hypot(a[0], a[1]),
-  unit: (a) => { const n = Math.hypot(a[0], a[1]) || 1; return [a[0] / n, a[1] / n]; }
+  add:(a,b)=>[a[0]+b[0], a[1]+b[1]],
+  sub:(a,b)=>[a[0]-b[0], a[1]-b[1]],
+  mul:(a,s)=>[a[0]*s, a[1]*s],
+  dot:(a,b)=>a[0]*b[0] + a[1]*b[1],
+  len:(a)=>Math.hypot(a[0], a[1]),
+  unit:(a)=>{ const n = Math.hypot(a[0], a[1]) || 1; return [a[0]/n, a[1]/n]; }
 };
 
-/* 主题光晕色缓存：切换主题时由 应用主题 清空 */
-let __光晕缓存 = null;
-function 光晕色() {
-  if (__光晕缓存 === null) {
-    __光晕缓存 = getComputedStyle(document.documentElement).getPropertyValue("--halo").trim() || "#080c12";
+const a = scene.region.a, b = scene.region.b;
+const alpha = scene.objective.alpha, beta = scene.objective.beta;
+const pointsMeta = scene.points;
+const initTheta = [pointsMeta[0].theta_deg * D2R, pointsMeta[1].theta_deg * D2R];
+const initPsi1 = pointsMeta[0].psi_deg;
+const tol = 1e-7;
+
+const S = {
+  theta: [initTheta[0], initTheta[1]],
+  psi1: initPsi1,
+  sweep: initPsi1,
+  selected: 0,
+  sweeping: false,
+  step: 0,
+  drag: -1,
+  lastT: 0,
+  dir: 1,
+  theme: scene.theme || "dark",
+  raf: 0
+};
+
+/* ---------- geometry ---------- */
+function pointAt(th){ return [a*Math.cos(th), b*Math.sin(th)]; }
+function gradAt(p){ return [-1, alpha + beta*p[1]]; }
+function fAt(p){ return -p[0] + alpha*p[1] + 0.5*beta*p[1]*p[1]; }
+function normalOutAt(p){ return V.unit([p[0]/(a*a), p[1]/(b*b)]); }
+function tangentAt(th){ return V.unit([a*Math.sin(th), -b*Math.cos(th)]); }
+function dirAt(th, psi){
+  const p = pointAt(th);
+  const nIn = V.mul(normalOutAt(p), -1);
+  const t = tangentAt(th);
+  return V.add(V.mul(nIn, Math.cos(psi)), V.mul(t, Math.sin(psi)));
+}
+function angleBetween(u, v){
+  const d = V.dot(u, v) / ((V.len(u)||1) * (V.len(v)||1));
+  return Math.acos(clamp(d, -1, 1)) * R2D;
+}
+function analyze(i){
+  const th = S.theta[i];
+  const p = pointAt(th);
+  const g = gradAt(p);
+  const nOut = normalOutAt(p);
+  const nIn = V.mul(nOut, -1);
+  const t = tangentAt(th);
+  const gnOut = V.dot(g, nOut);
+  const gt = V.dot(g, t);
+  const fonc = Math.abs(gt) < tol && gnOut < 0;
+
+  let minDot = Infinity, minPsi = 0;
+  const N = 720;
+  for (let k=0; k<=N; k++){
+    const psi = -Math.PI/2 + Math.PI*k/N;
+    const d = dirAt(th, psi);
+    const dot = V.dot(g, d);
+    if (dot < minDot){ minDot = dot; minPsi = psi; }
   }
-  return __光晕缓存;
+
+  let curPsiDeg;
+  if (i === 0) curPsiDeg = (S.selected === 0 ? S.sweep : S.psi1);
+  else curPsiDeg = (S.selected === 1 ? S.sweep : 0);
+  const d = dirAt(th, curPsiDeg*D2R);
+  const dot = V.dot(g, d);
+  const feasible = V.dot(nOut, d) < 0;
+
+  const wIt = Math.abs(gt) > tol ? (gt < 0 ? 1 : -1) : 0;
+  const witnessPsi = wIt !== 0 ? wIt*89*D2R : 0;
+  const witness = dirAt(th, witnessPsi);
+
+  return {
+    i, th, p, g, nOut, nIn, t,
+    gnOut, gnIn: -gnOut, gt, fonc,
+    minDot, minPsi: minPsi*R2D,
+    curPsiDeg, d, dot, feasible,
+    angle: angleBetween(g, d),
+    witness, witnessDot: V.dot(g, witness),
+    fval: fAt(p)
+  };
 }
 
-/* 颜色插值：两个 RGB 数组之间线性混合 */
-function mix(a, b, t) {
-  return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+/* ---------- svg helpers ---------- */
+const W = 760, H = 620, CX = 385, CY = 305, SCALE = 105;
+const sx = (p) => [CX + p[0]*SCALE, CY - p[1]*SCALE];
+const fmtPt = (p) => "(" + fmt(p[0]) + ", " + fmt(p[1]) + ")";
+function el(tag, attrs, inner){
+  let s = "<" + tag;
+  for (const k in attrs) s += " " + k + '="' + attrs[k] + '"';
+  return s + ">" + (inner || "") + "</" + tag + ">";
+}
+function line(p, q, color, width, dash, opacity){
+  const A = sx(p), B = sx(q);
+  return el("line", {
+    x1:A[0].toFixed(2), y1:A[1].toFixed(2), x2:B[0].toFixed(2), y2:B[1].toFixed(2),
+    stroke:color, "stroke-width":width, "stroke-linecap":"round",
+    "stroke-dasharray":dash || "none", opacity:(opacity === undefined ? 1 : opacity)
+  });
+}
+function arrow(p, q, color, width, dash, opacity){
+  const A = sx(p), B = sx(q);
+  const dx = B[0]-A[0], dy = B[1]-A[1];
+  const L = Math.hypot(dx, dy);
+  if (L < 1.5) return "";
+  const ux = dx/L, uy = dy/L;
+  const head = Math.min(11, L*0.42);
+  const bx = B[0]-ux*head, by = B[1]-uy*head;
+  const nx = -uy, ny = ux;
+  const poly = B[0].toFixed(2)+","+B[1].toFixed(2)+" "+
+    (bx+nx*head*0.5).toFixed(2)+","+(by+ny*head*0.5).toFixed(2)+" "+
+    (bx-nx*head*0.5).toFixed(2)+","+(by-ny*head*0.5).toFixed(2);
+  return el("line", {
+    x1:A[0].toFixed(2), y1:A[1].toFixed(2), x2:bx.toFixed(2), y2:by.toFixed(2),
+    stroke:color, "stroke-width":width, "stroke-linecap":"round",
+    "stroke-dasharray":dash || "none", opacity:(opacity === undefined ? 1 : opacity)
+  }) + el("polygon", {points:poly, fill:color, opacity:(opacity === undefined ? 1 : opacity)});
+}
+function label(p, text, color, dx, dy, anchor, size, weight){
+  const A = sx(p);
+  return el("text", {
+    x:(A[0]+(dx||0)).toFixed(2), y:(A[1]+(dy||0)).toFixed(2),
+    fill:color, "text-anchor":anchor || "middle",
+    "font-size":size || 13, "font-weight":weight || 500,
+    "font-family":'"Cambria Math","STIX Two Math","Noto Serif SC",serif',
+    class:"svg-label"
+  }, text);
+}
+function opacityFor(layer){
+  if (S.step === 0) return 1;
+  const table = {
+    1:{contours:1, cone:.10, grad:.10, dir:.04, angle:0, verdict:.10},
+    2:{contours:.85, cone:.16, grad:1, dir:.12, angle:0, verdict:.12},
+    3:{contours:.66, cone:1, grad:.82, dir:1, angle:.12, verdict:.25},
+    4:{contours:.78, cone:.92, grad:1, dir:1, angle:1, verdict:1}
+  };
+  return (table[S.step] || table[1])[layer];
 }
 
-/* 带描边的画布文字：保证在深浅背景上都可读 */
-function txt(ctx, s, x, y, color, size, align, weight) {
-  ctx.save();
-  ctx.font = (weight || 600) + " " + (size || 12) + 'px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.textAlign = align || "left";
-  ctx.textBaseline = "middle";
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 光晕色();
-  ctx.strokeText(s, x, y);
-  ctx.fillStyle = color;
-  ctx.fillText(s, x, y);
-  ctx.restore();
-}
+/* ---------- main scene drawing ---------- */
+function drawScene(data){
+  const x1 = data[0], x2 = data[1];
+  const parts = [];
 
-/* 二维箭头：从 a 画到 b，head 为箭头长度上限 */
-function arrow(ctx, a, b, color, width, head) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
-  if (L < 1) return;
-  const ux = dx / L, uy = dy / L, h = Math.min(head || 10, L * .45);
-  const bx = b[0] - ux * h, by = b[1] - uy * h, nx = -uy, ny = ux;
-  ctx.save();
-  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(bx, by); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(b[0], b[1]); ctx.lineTo(bx + nx * h * .5, by + ny * h * .5); ctx.lineTo(bx - nx * h * .5, by - ny * h * .5);
-  ctx.closePath(); ctx.fill();
-  ctx.restore();
-}
+  parts.push('<defs>');
+  parts.push('<radialGradient id="omegaFill" cx="42%" cy="38%" r="70%">'
+    + '<stop offset="0%" stop-color="var(--omega)" stop-opacity=".13"/>'
+    + '<stop offset="100%" stop-color="var(--omega)" stop-opacity=".025"/></radialGradient>');
+  parts.push('<clipPath id="plotClip"><rect x="0" y="0" width="760" height="620"/></clipPath>');
+  parts.push('</defs>');
 
-/* 实心圆点；halo 为可选的描边色 */
-function dot(ctx, P, r, color, halo) {
-  ctx.save();
-  ctx.beginPath(); ctx.arc(P[0], P[1], r, 0, Math.PI * 2);
-  ctx.fillStyle = color; ctx.fill();
-  if (halo) { ctx.strokeStyle = halo; ctx.lineWidth = 2; ctx.stroke(); }
-  ctx.restore();
-}
-
-/* 折线路径：toS 把数据坐标转成屏幕坐标 */
-function path2D(ctx, pts, toS, close) {
-  ctx.beginPath();
-  for (let i = 0; i < pts.length; i++) {
-    const P = toS(pts[i][0], pts[i][1]);
-    if (i === 0) ctx.moveTo(P[0], P[1]); else ctx.lineTo(P[0], P[1]);
+  /* ellipse + subtle rings */
+  parts.push('<g clip-path="url(#plotClip)">');
+  for (let k=1; k<=2; k++){
+    parts.push(el("ellipse", {
+      cx:CX, cy:CY, rx:(a*SCALE*k/3).toFixed(1), ry:(b*SCALE*k/3).toFixed(1),
+      fill:"none", stroke:"var(--line)", "stroke-width":.7, "stroke-dasharray":"2 7"
+    }));
   }
-  if (close) ctx.closePath();
-}
+  parts.push(el("ellipse", {
+    cx:CX, cy:CY, rx:(a*SCALE).toFixed(1), ry:(b*SCALE).toFixed(1),
+    fill:"url(#omegaFill)", stroke:"var(--omega)", "stroke-width":2.4
+  }));
 
-/* 直角标记：以 origin 为顶点，u、v 为两条单位边方向 */
-function drawRight(c, origin, u, v, color) {
-  const s = 12;
-  const A = [origin[0] + u[0] * s, origin[1] + u[1] * s];
-  const B = [origin[0] + (u[0] + v[0]) * s, origin[1] + (u[1] + v[1]) * s];
-  const C = [origin[0] + v[0] * s, origin[1] + v[1] * s];
-  c.save();
-  c.strokeStyle = color; c.lineWidth = 1.2; c.globalAlpha = .85;
-  c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.lineTo(C[0], C[1]); c.stroke();
-  c.restore();
-}
-
-/* 上标数字：0 → ⁰ */
-function sup(n) {
-  const map = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
-  return String(n).split("").map(ch => map[ch] || ch).join("");
-}
-
-/* 三维相机：视角 {yaw,pitch,zF}；范围 [[xmin,xmax],[ymin,ymax],[zmin,zmax]] */
-function 三维相机(W, H, 视角, 范围, 选项) {
-  const o = 选项 || {};
-  const cy = Math.cos(视角.yaw), sy = Math.sin(视角.yaw);
-  const cp = Math.cos(视角.pitch), sp = Math.sin(视角.pitch);
-  const zf = 视角.zF;
-  const xs = [], ys = [];
-  for (const x of 范围[0]) for (const y of 范围[1]) for (const z of 范围[2]) {
-    const xr = x * cy - y * sy, yr = x * sy + y * cy;
-    xs.push(xr); ys.push(yr * sp - z * zf * cp);
-  }
-  const minX = Math.min(...xs), maxX = Math.max(...xs);
-  const minY = Math.min(...ys), maxY = Math.max(...ys);
-  const 边距 = o.边距 || [100, 90], 最小跨度 = o.最小跨度 || 0.5;
-  const scale = Math.min((W - 边距[0]) / (maxX - minX + 最小跨度), (H - 边距[1]) / (maxY - minY + 最小跨度));
-  return { scale, cx: W / 2 - (minX + maxX) / 2 * scale, cyS: H / 2 - (minY + maxY) / 2 * scale, cy, sy, cp, sp, zf };
-}
-
-/* 三维点投影到屏幕 */
-function 三维投影(x, y, z, c) {
-  const xr = x * c.cy - y * c.sy, yr = x * c.sy + y * c.cy;
-  return [c.cx + xr * c.scale, c.cyS + (yr * c.sp - z * c.zf * c.cp) * c.scale];
-}
-
-/* 三维深度：画家算法排序用，越大越远 */
-function 三维深度(x, y, z, c) {
-  const yr = x * c.sy + y * c.cy;
-  return yr * c.cp + z * c.zf * c.sp;
-}
-
-/* 曲面网格求值：XS/YS 为坐标数组，求值(x,y) 返回 z；返回 {ZS, 最大值} */
-function 曲面网格(XS, YS, 求值) {
-  const ZS = [];
-  let 最大值 = -Infinity;
-  for (let j = 0; j < YS.length; j++) {
-    const row = [];
-    for (let i = 0; i < XS.length; i++) {
-      const z = 求值(XS[i], YS[j]);
-      row.push(z);
-      if (z > 最大值) 最大值 = z;
+  /* contours */
+  parts.push('<g opacity="'+opacityFor("contours")+'">');
+  const yMin = -2.35, yMax = 2.35, steps = 120;
+  scene.contours.forEach((c, idx) => {
+    let d = "";
+    for (let k=0; k<=steps; k++){
+      const y = yMin + (yMax-yMin)*k/steps;
+      const x = alpha*y + 0.5*beta*y*y - c;
+      const P = sx([x, y]);
+      d += (k ? "L" : "M") + P[0].toFixed(1) + " " + P[1].toFixed(1) + " ";
     }
-    ZS.push(row);
-  }
-  return { ZS, 最大值 };
-}
+    parts.push(el("path", {
+      d:d, fill:"none", stroke:"var(--contour)", "stroke-width":1.15,
+      "stroke-dasharray":"5 6", opacity:.9
+    }));
+    const ly = .2, lx = alpha*ly + 0.5*beta*ly*ly - c;
+    parts.push(label([lx, ly], "f="+c, "var(--dim)", 0, -6, "middle", 11.5, 500));
+  });
 
-/* 曲面四边形：按重心深度从远到近排序，供画家算法使用 */
-function 曲面四边形(XS, YS, ZS, c, 颜色) {
-  const quads = [];
-  for (let i = 0; i < XS.length - 1; i++) {
-    for (let j = 0; j < YS.length - 1; j++) {
-      const z = (ZS[j][i] + ZS[j][i + 1] + ZS[j + 1][i] + ZS[j + 1][i + 1]) / 4;
-      const xm = (XS[i] + XS[i + 1]) / 2, ym = (YS[j] + YS[j + 1]) / 2;
-      const P = [
-        三维投影(XS[i], YS[j], ZS[j][i], c),
-        三维投影(XS[i + 1], YS[j], ZS[j][i + 1], c),
-        三维投影(XS[i + 1], YS[j + 1], ZS[j + 1][i + 1], c),
-        三维投影(XS[i], YS[j + 1], ZS[j + 1][i], c)
-      ];
-      quads.push({ P, d: 三维深度(xm, ym, z, c), color: 颜色(z) });
+  /* highlighted contours through x1 and x2 */
+  [x1, x2].forEach((pt, idx) => {
+    const c = pt.fval;
+    let d = "";
+    for (let k=0; k<=steps; k++){
+      const y = yMin + (yMax-yMin)*k/steps;
+      const x = alpha*y + 0.5*beta*y*y - c;
+      const P = sx([x, y]);
+      d += (k ? "L" : "M") + P[0].toFixed(1) + " " + P[1].toFixed(1) + " ";
+    }
+    parts.push(el("path", {
+      d:d, fill:"none", stroke:(idx ? "var(--warn)" : "var(--omega)"),
+      "stroke-width":2.1, opacity:.8,
+      "stroke-dasharray":(idx ? "none" : "10 5")
+    }));
+    const ly = idx ? -1.8 : 0.0;
+    const lx = alpha*ly + 0.5*beta*ly*ly - c;
+    parts.push(label([lx, ly], idx ? "f=f(x₂)" : "f=f(x₁)",
+      idx ? "var(--warn)" : "var(--omega)", 0, idx ? 18 : -10, "middle", 10.5, 600));
+  });
+  parts.push('</g>');
+
+  /* omega label */
+  parts.push(label([-.62, -.72], "Ω", "var(--omega)", 0, 0, "middle", 25, 700, ));
+  parts.push(label([0, .95], "可行域", "var(--dim)", -20, 0, "middle", 11, 400));
+
+  /* feasible cones */
+  parts.push('<g opacity="'+opacityFor("cone")+'">');
+  data.forEach((pt, idx) => {
+    const r = .94, N = 44;
+    const pathPts = [];
+    for (let k=0; k<=N; k++){
+      const psi = -Math.PI/2 + Math.PI*k/N;
+      pathPts.push(sx(V.add(pt.p, V.mul(dirAt(pt.th, psi), r))));
+    }
+    let d = "M " + pathPts[0][0].toFixed(1) + " " + pathPts[0][1].toFixed(1) + " ";
+    for (let k=1; k<pathPts.length; k++) d += "L " + pathPts[k][0].toFixed(1) + " " + pathPts[k][1].toFixed(1) + " ";
+    d += "Z";
+    parts.push(el("path", {d:d, fill:"var(--cone)", stroke:"none"}));
+    /* tangent diameter */
+    const t = pt.t, p0 = V.add(pt.p, V.mul(t, -r)), p1 = V.add(pt.p, V.mul(t, r));
+    parts.push(line(p0, p1, "var(--cone-line)", 1.2, "5 5", .85));
+    /* right-angle mark at x2 (gradient ∥ normal) */
+    if (idx === 1){
+      const A = sx(V.add(pt.p, V.mul(pt.nIn, .17)));
+      const B = sx(V.add(pt.p, V.mul(pt.t, .17)));
+      const C = sx(V.add(V.add(pt.p, V.mul(pt.nIn, .17)), V.mul(pt.t, .17)));
+      parts.push(el("polyline", {
+        points:A[0].toFixed(1)+","+A[1].toFixed(1)+" "+C[0].toFixed(1)+","+C[1].toFixed(1)+" "+B[0].toFixed(1)+","+B[1].toFixed(1),
+        fill:"none", stroke:"var(--ok)", "stroke-width":1.2, opacity:.9
+      }));
+    }
+    const lp = V.add(V.add(pt.p, V.mul(pt.nIn, r*.55)), V.mul(pt.t, r*.55));
+    parts.push(label(lp, "可行锥", "var(--cone-line)", 0, 0, "middle", 11, 500));
+  });
+  parts.push('</g>');
+
+  /* inward normal at x1 + gradients */
+  parts.push('<g opacity="'+opacityFor("grad")+'">');
+  parts.push(line(x1.p, V.add(x1.p, V.mul(x1.nIn, .72)), "var(--tan)", 1.4, "2 5", .9));
+  parts.push(label(V.add(x1.p, V.mul(x1.nIn, .72)), "n_in", "var(--tan)", 10, 14, "start", 11.5, 500));
+  data.forEach((pt, idx) => {
+    const L = .96;
+    const tip = V.add(pt.p, V.mul(V.unit(pt.g), L));
+    parts.push(arrow(pt.p, tip, "var(--grad)", 2.6, null, 1));
+    if (idx === 0){
+      parts.push(label(tip, "∇f(x₁)", "var(--grad)", -14, -16, "middle", 14, 600));
+    } else {
+      parts.push(label(tip, "∇f(x₂) ∥ n_in", "var(--grad)", -10, -12, "middle", 13, 600));
+    }
+  });
+  parts.push('</g>');
+
+  /* current direction arrows */
+  parts.push('<g opacity="'+opacityFor("dir")+'">');
+  /* fixed d1 at x1 */
+  {
+    const d = dirAt(x1.th, S.psi1*D2R);
+    const tip = V.add(x1.p, V.mul(d, .97));
+    parts.push(arrow(x1.p, tip, "var(--dir)", 2.4, null, .95));
+    parts.push(label(tip, "d₁", "var(--dir)", 8, -8, "start", 14, 700));
+  }
+  /* sweep arrow at selected point */
+  {
+    const pt = data[S.selected];
+    const tip = V.add(pt.p, V.mul(pt.d, .97));
+    const showSweep = ((S.selected === 1) || Math.abs(S.sweep - S.psi1) > .8)
+      && pt.angle > 2.5;
+    if (showSweep){
+      parts.push(arrow(pt.p, tip, "var(--dir)", 2.2, "7 4", .95));
+      parts.push(label(tip, "d", "var(--dir)", 9, -8, "start", 13.5, 700));
     }
   }
-  quads.sort((a, b) => b.d - a.d);
-  return quads;
+  parts.push('</g>');
+
+  /* angle arcs */
+  parts.push('<g opacity="'+opacityFor("angle")+'">');
+  data.forEach((pt, idx) => {
+    if (pt.angle < 2) return;
+    const dot = pt.dot;
+    const color = dot < -1e-9 ? "var(--bad)" : "var(--ok)";
+    const r = .62;
+    const a1 = Math.atan2(pt.g[1], pt.g[0]);
+    let a2 = Math.atan2(pt.d[1], pt.d[0]);
+    let delta = a2 - a1;
+    while (delta > Math.PI) delta -= Math.PI*2;
+    while (delta < -Math.PI) delta += Math.PI*2;
+    let d = "";
+    const N = 26;
+    for (let k=0; k<=N; k++){
+      const ang = a1 + delta*k/N;
+      const P = sx([pt.p[0] + r*Math.cos(ang), pt.p[1] + r*Math.sin(ang)]);
+      d += (k ? "L" : "M") + P[0].toFixed(1) + " " + P[1].toFixed(1) + " ";
+    }
+    parts.push(el("path", {d:d, fill:"none", stroke:color, "stroke-width":2, opacity:.95}));
+    const mid = a1 + delta/2;
+    const lp = [pt.p[0] + (r+.13)*Math.cos(mid), pt.p[1] + (r+.13)*Math.sin(mid)];
+    parts.push(label(lp, "θ=" + pt.angle.toFixed(1) + "°", color, 0, 0, "middle", 11.5, 600));
+  });
+  parts.push('</g>');
+
+  /* points + live verdict chips */
+  parts.push('<g class="layer-points">');
+  data.forEach((pt, idx) => {
+    const P = sx(pt.p);
+    const col = idx ? "var(--x2)" : "var(--x1)";
+    parts.push(el("circle", {cx:P[0].toFixed(1), cy:P[1].toFixed(1), r:7.5,
+      fill:col, stroke:"var(--halo)", "stroke-width":2.5}));
+    parts.push(el("circle", {cx:P[0].toFixed(1), cy:P[1].toFixed(1), r:14,
+      fill:"none", stroke:col, "stroke-width":1, opacity:.35}));
+    parts.push(label(pt.p, idx ? "x₂" : "x₁", "var(--ink)", idx ? 15 : -16, 24, "middle", 16, 600));
+  });
+  parts.push('</g>');
+
+  parts.push('<g opacity="'+opacityFor("verdict")+'">');
+  data.forEach((pt, idx) => {
+    const P = sx(pt.p);
+    const ok = pt.fonc;
+    const text = ok ? "满足 FONC" : "不满足 FONC";
+    const col = ok ? "var(--ok)" : "var(--bad)";
+    const bx = idx ? P[0]-58 : P[0]-132;
+    const by = idx ? P[1]+42 : P[1]+66;
+    parts.push(el("rect", {x:bx, y:by, width:112, height:24, rx:12,
+      fill:"var(--panel)", stroke:col, "stroke-width":1, opacity:.94}));
+    parts.push(el("text", {x:(bx+56), y:(by+16), fill:col, "text-anchor":"middle",
+      "font-size":11.5, "font-weight":700, "font-family":"inherit"}, text));
+  });
+  parts.push('</g>');
+
+  parts.push('</g>'); /* clip */
+  return parts.join("");
 }
 
-/* 绘制四边形面片（已排序） */
-function 绘制四边形(ctx, quads) {
-  for (const q of quads) {
-    ctx.beginPath(); ctx.moveTo(q.P[0][0], q.P[0][1]);
-    for (let k = 1; k < 4; k++) ctx.lineTo(q.P[k][0], q.P[k][1]);
-    ctx.closePath(); ctx.fillStyle = q.color; ctx.fill();
+/* ---------- scan band ---------- */
+function drawBand(){
+  const data = analyze(S.selected);
+  const Wb = 600, x0 = 24, x1 = 576, top = 16, hgt = 22, N = 180;
+  let out = "";
+  for (let k=0; k<N; k++){
+    const psi = (-90 + 180*(k+0.5)/N) * D2R;
+    const d = dirAt(data.th, psi);
+    const dot = V.dot(data.g, d);
+    const col = dot < -1e-6 ? "var(--bad)" : (dot > 1e-6 ? "var(--ok)" : "var(--dim)");
+    const xa = x0 + (x1-x0)*k/N, xb = x0 + (x1-x0)*(k+1)/N;
+    out += el("rect", {x:xa.toFixed(2), y:top, width:(xb-xa+0.7).toFixed(2), height:hgt,
+      fill:col, opacity:.9});
   }
+  const cur = x0 + (x1-x0)*((S.sweep+90)/180);
+  out += el("line", {x1:cur.toFixed(1), y1:top-6, x2:cur.toFixed(1), y2:top+hgt+7,
+    stroke:"var(--ink)", "stroke-width":2});
+  out += el("polygon", {points:(cur-6).toFixed(1)+","+(top-7)+" "+(cur+6).toFixed(1)+","+(top-7)+" "+cur.toFixed(1)+","+(top-1),
+    fill:"var(--ink)"});
+  out += el("text", {x:x0, y:top+hgt+22, fill:"var(--dim)", "font-size":11, "text-anchor":"start",
+    "font-family":"inherit"}, "−90° 切向");
+  out += el("text", {x:(x0+x1)/2, y:top+hgt+22, fill:"var(--dim)", "font-size":11, "text-anchor":"middle",
+    "font-family":"inherit"}, "0°（内法向）");
+  out += el("text", {x:x1, y:top+hgt+22, fill:"var(--dim)", "font-size":11, "text-anchor":"end",
+    "font-family":"inherit"}, "+90° 切向");
+  const minTxt = "min ⟨∇f,d⟩ = " + fmt(data.minDot, 3);
+  out += el("text", {x:x0, y:12, fill:data.minDot < -1e-6 ? "var(--bad)" : "var(--ok)",
+    "font-size":11.5, "text-anchor":"start", "font-weight":600, "font-family":"inherit"}, minTxt);
+  out += el("text", {x:x1, y:12, fill:"var(--dim)", "font-size":11, "text-anchor":"end",
+    "font-family":"inherit"}, "ψ = " + S.sweep.toFixed(0) + "°");
+  $("band").innerHTML = out;
 }
 
-/* 二维网格与坐标轴：整数刻度、坐标轴、刻度数字、轴名 */
-function 绘制二维网格(ctx, o) {
-  const { W, H, toS, p, xMin, xMax, yMin, yMax } = o;
-  ctx.save();
-  ctx.strokeStyle = p.grid; ctx.lineWidth = .8;
-  for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
-    const A = toS(x, yMin), B = toS(x, yMax);
-    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
-  }
-  for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
-    const A = toS(xMin, y), B = toS(xMax, y);
-    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
-  }
-  ctx.strokeStyle = o.axis || p.axis || p.baseLine || p.grid; ctx.lineWidth = 1;
-  if (yMin <= 0 && 0 <= yMax) {
-    const A = toS(xMin, 0), B = toS(xMax, 0);
-    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
-  }
-  if (xMin <= 0 && 0 <= xMax) {
-    const A = toS(0, yMin), B = toS(0, yMax);
-    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
-  }
-  ctx.fillStyle = p.dim; ctx.font = '11px "Noto Sans SC",sans-serif'; ctx.textAlign = 'center';
-  for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
-    if (x === 0) continue;
-    const P = toS(x, 0);
-    ctx.fillText(String(x), P[0], P[1] + 16);
-  }
-  ctx.textAlign = 'right';
-  for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
-    if (y === 0) continue;
-    const P = toS(0, y);
-    ctx.fillText(String(y), P[0] - 6, P[1] + 4);
-  }
-  ctx.restore();
-  if (o.xLabel) txt(ctx, o.xLabel, o.xLabelPos[0], o.xLabelPos[1], p.muted, 12, "center", 600);
-  if (o.yLabel) txt(ctx, o.yLabel, o.yLabelPos[0], o.yLabelPos[1], p.muted, 12, "center", 600);
+/* ---------- panel ---------- */
+function renderVerdicts(data){
+  const cards = data.map((pt, idx) => {
+    const ok = pt.fonc;
+    const name = idx ? "x₂" : "x₁";
+    let text;
+    if (idx === 0){
+      text = ok
+        ? "当前 ∇f 恰好沿内法向，可行锥内所有方向的内积都 ≥ 0。FONC 通过，但这只是“候选”。"
+        : "<code>min⟨∇f,d⟩ = " + fmt(pt.minDot, 3) + " &lt; 0</code>。存在可行方向（如 d₁，内积 " +
+          fmt(pt.dot, 3) + "）使夹角为钝角；沿它走一小步，f 下降且仍在 Ω 内 ⇒ x₁ 必不是局部极小点。";
+    } else {
+      text = ok
+        ? "∇f 沿内法向，切向分量 |g·t| = " + Math.abs(pt.gt).toExponential(1) +
+          " ≈ 0；整个可行锥内积 ≥ 0。满足 FONC，只说明 x₂ <b>可能</b>是局部极小点。"
+        : "∇f 偏离内法向，|g·t| = " + Math.abs(pt.gt).toFixed(3) +
+          "；可行锥内已出现下降方向（最小值 " + fmt(pt.minDot, 3) + " &lt; 0），FONC 失效。把 x₂ 拖回切点可恢复。";
+    }
+    return '<div class="verdict ' + (ok ? "ok" : "bad") + '">'
+      + '<div class="vh"><span class="name">' + name + '</span>'
+      + '<span class="badge">' + (ok ? "满足 FONC" : "不满足 FONC") + '</span></div>'
+      + '<p>' + text + '</p></div>';
+  }).join("");
+  $("verdicts").innerHTML = cards;
 }
 
-/* 播放器：统一 tick / play / pause / toggle 的调度 */
-function 创建播放器(S, 每帧, 渲染) {
-  function tick(ts) {
-    if (!S.playing) return;
-    if (!S.last) S.last = ts;
-    const dt = Math.min(0.08, (ts - S.last) / 1000);
-    S.last = ts;
-    每帧(dt);
-    if (渲染) 渲染();
-    if (S.playing) S.raf = requestAnimationFrame(tick);
+function renderReadout(data){
+  const p = data;
+  const name = S.selected ? "x₂" : "x₁";
+  const signDot = p.dot < -1e-9 ? "neg" : "pos";
+  const signMin = p.minDot < -1e-6 ? "neg" : "pos";
+  const outward = p.gnOut > 0;
+  $("readout").innerHTML =
+    "<dt>选中点</dt><dd>" + name + "（θ = " + (p.th*R2D).toFixed(1) + "°）</dd>" +
+    "<dt>位置</dt><dd>" + fmtPt(p.p) + "</dd>" +
+    "<dt>f 值</dt><dd>" + fmt(p.fval, 4) + "</dd>" +
+    "<dt>∇f</dt><dd>" + fmtPt(p.g) + "</dd>" +
+    "<dt>内法向 n_in</dt><dd>" + fmtPt(p.nIn) + "</dd>" +
+    "<dt>g·n_in</dt><dd class=\"" + (outward ? "neg" : "pos") + "\">" + fmt(p.gnIn, 4) +
+      (outward ? "（梯度朝外）" : "（梯度朝内）") + "</dd>" +
+    "<dt>切向分量 g·t</dt><dd>" + fmt(p.gt, 4) + "</dd>" +
+    "<dt>当前方向 d</dt><dd>" + fmtPt(p.d) + "（ψ = " + p.curPsiDeg.toFixed(0) + "°）</dd>" +
+    "<dt>⟨∇f, d⟩</dt><dd class=\"" + signDot + "\">" + fmt(p.dot, 4) + "</dd>" +
+    "<dt>夹角</dt><dd class=\"" + signDot + "\">" + p.angle.toFixed(1) + "°</dd>" +
+    "<dt>可行锥最小值</dt><dd class=\"" + signMin + "\">" + fmt(p.minDot, 4) + "</dd>" +
+    "<dt>FONC</dt><dd class=\"" + (p.fonc ? "pos" : "neg") + "\">" + (p.fonc ? "满足（仅必要）" : "不满足") + "</dd>";
+}
+
+function renderStepList(){
+  document.querySelectorAll("#stepChips .step-chip").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.step) === S.step);
+  });
+  document.querySelectorAll("#stepList li").forEach((li, i) => {
+    li.classList.toggle("active", (i+1) === S.step);
+  });
+  let text;
+  if (S.step === 0){
+    text = "<b>全图。</b>拖动 x₁ / x₂ 沿椭圆边界移动；拖动下方扫描带或点“扫描可行方向”，观察整个锥内内积符号的变化。";
+  } else {
+    const st = scene.steps[S.step-1];
+    text = "<b>" + st.title + "。</b>" + st.body;
   }
-  function play() {
-    if (S.playing) return;
-    S.playing = true; S.last = 0;
-    if (渲染) 渲染();
+  $("caption").innerHTML = text;
+}
+
+function renderChecks(){
+  $("checks").innerHTML = scene.checks.map(c => (
+    '<li><div><div class="cn">' + c.name + '</div><div class="ce">' + c.expression + '</div></div>'
+    + '<span class="cs ' + c.status + '">' + c.status + '</span></li>'
+  )).join("");
+}
+
+function syncControls(data){
+  $("th1").value = Math.round(S.theta[0]*R2D);
+  $("th2").value = Math.round(S.theta[1]*R2D);
+  $("psi").value = Math.round(S.sweep);
+  $("th1v").textContent = (S.theta[0]*R2D).toFixed(0) + "°";
+  $("th2v").textContent = (S.theta[1]*R2D).toFixed(0) + "°";
+  $("psiv").textContent = S.sweep.toFixed(0) + "°";
+  document.querySelectorAll("#pointTabs button").forEach((b, i) => {
+    b.classList.toggle("active", i === S.selected);
+  });
+  const on = S.sweeping;
+  $("playBtn").textContent = on ? "❚❚ 暂停扫描" : "▶ 扫描可行方向";
+  $("playBtn2").textContent = on ? "❚❚ 暂停" : "▶ 扫描";
+}
+
+function renderAll(){
+  const data = [analyze(0), analyze(1)];
+  $("scene").innerHTML = drawScene(data);
+  $("band").innerHTML = "";
+  drawBand();
+  renderVerdicts(data);
+  renderReadout(data[S.selected]);
+  renderStepList();
+  syncControls(data);
+}
+
+/* ---------- interaction ---------- */
+function svgHit(evt){
+  const svg = $("scene");
+  const r = svg.getBoundingClientRect();
+  const x = (evt.clientX - r.left) * W / r.width;
+  const y = (evt.clientY - r.top) * H / r.height;
+  for (let i=0; i<2; i++){
+    const P = sx(pointAt(S.theta[i]));
+    if (Math.hypot(x-P[0], y-P[1]) < 24) return i;
+  }
+  return -1;
+}
+function pointerToMath(evt){
+  const svg = $("scene");
+  const r = svg.getBoundingClientRect();
+  const x = (evt.clientX - r.left) * W / r.width;
+  const y = (evt.clientY - r.top) * H / r.height;
+  return [(x-CX)/SCALE, (CY-y)/SCALE];
+}
+function stopSweep(){
+  S.sweeping = false;
+  if (S.raf){ cancelAnimationFrame(S.raf); S.raf = 0; }
+}
+function toggleSweep(){
+  if (S.sweeping){ stopSweep(); renderAll(); return; }
+  S.sweeping = true;
+  S.lastT = 0;
+  const tick = (t) => {
+    if (!S.sweeping) return;
+    if (!S.lastT) S.lastT = t;
+    if (t - S.lastT > 42){
+      S.sweep += S.dir * 2.1;
+      if (S.sweep > 89){ S.sweep = 89; S.dir = -1; }
+      if (S.sweep < -89){ S.sweep = -89; S.dir = 1; }
+      renderAll();
+      S.lastT = t;
+    }
     S.raf = requestAnimationFrame(tick);
-  }
-  function pause() {
-    S.playing = false;
-    if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
-    if (渲染) 渲染();
-  }
-  return { tick, play, pause, toggle: () => (S.playing ? pause() : play()) };
+  };
+  S.raf = requestAnimationFrame(tick);
 }
 
-/* 过程状态：二维/三维引擎共用；进度 0..1 */
-const 过程状态 = { 过程: null, 进度: 1, 播放中: false, raf: 0, last: 0, 已绑定: false };
-
-/* 初始化播放 / 暂停 / 进度条 / 空格键；仅当视图模型带“过程”时生效 */
-function 初始化过程(过程, 绘制) {
-  if (过程状态.已绑定) return;
-  过程状态.已绑定 = true;
-  过程状态.过程 = 过程 || null;
-  if (!过程) { 过程状态.进度 = 1; return; }
-  过程状态.进度 = 0;
-  const btn = $("playBtn"), bar = $("progress"), out = $("progressOut");
-  if (!btn || !bar || !out) return;
-  const N = Math.max(1, Number(过程.总步数) || 1);
-  function 更新() {
-    bar.value = String(过程状态.进度);
-    const k = Math.floor(过程状态.进度 * N + 1e-9);
-    out.textContent = (过程.模式 === "步进" ? "k = " : "t = ") + k + " / " + N;
-    btn.textContent = 过程状态.播放中 ? "❚❚ 暂停" : "▶ 播放";
-  }
-  function 帧(ts) {
-    if (!过程状态.播放中) return;
-    if (!过程状态.last) 过程状态.last = ts;
-    const dt = Math.min(0.08, (ts - 过程状态.last) / 1000);
-    过程状态.last = ts;
-    const 时长 = 过程.模式 === "步进" ? N * 0.6 : Math.max(6, Math.min(12, N * 0.06));
-    过程状态.进度 = Math.min(1, 过程状态.进度 + dt / 时长);
-    更新(); 绘制();
-    if (过程状态.进度 >= 1) { 过程状态.播放中 = false; 更新(); return; }
-    过程状态.raf = requestAnimationFrame(帧);
-  }
-  function 播放() {
-    if (过程状态.播放中) return;
-    if (过程状态.进度 >= 1) 过程状态.进度 = 0;
-    过程状态.播放中 = true; 过程状态.last = 0;
-    更新(); 过程状态.raf = requestAnimationFrame(帧);
-  }
-  function 暂停() {
-    过程状态.播放中 = false;
-    if (过程状态.raf) { cancelAnimationFrame(过程状态.raf); 过程状态.raf = 0; }
-    更新();
-  }
-  btn.addEventListener("click", () => (过程状态.播放中 ? 暂停() : 播放()));
-  bar.addEventListener("input", () => {
-    过程状态.进度 = Number(bar.value);
-    更新(); 绘制();
-  });
-  document.addEventListener("keydown", e => {
-    if (e.code === "Space" && !(e.target instanceof HTMLInputElement)) {
+function bind(){
+  const svg = $("scene");
+  svg.addEventListener("pointerdown", (e) => {
+    const i = svgHit(e);
+    if (i >= 0){
+      stopSweep();
+      S.drag = i;
+      S.selected = i;
+      S.sweep = i === 0 ? S.psi1 : 0;
+      svg.setPointerCapture && svg.setPointerCapture(e.pointerId);
+      renderAll();
       e.preventDefault();
-      过程状态.播放中 ? 暂停() : 播放();
     }
   });
-  更新();
-}
-
-/* 图元在进度 t 是否可见：缺省全程可见；带 止 时也用于“只显示当前帧” */
-function 图元可见(元) {
-  const a = 元.出现;
-  if (!a) return true;
-  const 起 = typeof a.起 === "number" ? a.起 : 0;
-  const 止 = typeof a.止 === "number" ? a.止 : 1;
-  return 过程状态.进度 + 1e-9 >= 起 && 过程状态.进度 - 1e-9 <= 止;
-}
-
-/* 折线按比例裁剪：ratio=0 返回空，ratio=1 返回全量 */
-function 裁剪折线(pts, ratio) {
-  if (ratio <= 0) return [];
-  if (ratio >= 1) return pts;
-  let 总长 = 0;
-  const 段 = [];
-  for (let i = 1; i < pts.length; i++) {
-    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    段.push(L); 总长 += L;
-  }
-  if (总长 <= 1e-12) return pts.slice(0, 1);
-  let 目标 = 总长 * ratio, 已走 = 0;
-  const out = [pts[0]];
-  for (let i = 1; i < pts.length; i++) {
-    if (已走 + 段[i - 1] >= 目标) {
-      const f = (目标 - 已走) / (段[i - 1] || 1);
-      out.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f,
-                pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]);
-      break;
-    }
-    已走 += 段[i - 1];
-    out.push(pts[i]);
-  }
-  return out;
-}
-
-/* 三维坐标架：在 (x,y) 处画 x₁/x₂/z 三个方向 */
-function 绘制坐标架(ctx, x, y, c, p) {
-  const o = [x, y];
-  const axes = [[1, 0, 0, "x₁"], [0, 1, 0, "x₂"], [0, 0, 1, "z"]];
-  const scale = 26;
-  ctx.save();
-  ctx.lineWidth = 1.6; ctx.font = '600 11px "Noto Sans SC",sans-serif';
-  for (const [ax, ay, az, label] of axes) {
-    const XR = ax * c.cy - ay * c.sy, YR = ax * c.sy + ay * c.cy;
-    const dx = XR * scale, dy = (YR * c.sp - az * c.zf * c.cp) * scale * 0.9;
-    ctx.strokeStyle = label === "z" ? p.saddle : p.muted;
-    ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(o[0] + dx, o[1] + dy); ctx.stroke();
-    ctx.fillStyle = label === "z" ? p.saddle : p.muted;
-    ctx.fillText(label, o[0] + dx * 1.18 - 4, o[1] + dy * 1.18 + 3);
-  }
-  ctx.restore();
-}
-
-/* 自适应当前容器尺寸，返回 [宽, 高, dpr] */
-function 公共画布(canvas, ctx, aspect) {
-  const rect = canvas.getBoundingClientRect();
-  const w = Math.max(320, rect.width || canvas.parentElement.clientWidth || 900);
-  const h = Math.max(200, rect.height || w * aspect);
-  const dpr = Math.min(2.5, window.devicePixelRatio || 1);
-  canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return [w, h, dpr];
-}
-
-/* 拖拽旋转：视角对象需有 yaw / pitch；变化() 负责重绘 */
-function 绑定拖拽旋转(canvas, 视角, 变化, 选项) {
-  const o = 选项 || {};
-  const sx = o.灵敏度X || 0.008, sy = o.灵敏度Y || 0.006;
-  const minP = o.最小仰角 !== undefined ? o.最小仰角 : 0.14;
-  const maxP = o.最大仰角 !== undefined ? o.最大仰角 : 1.22;
-  let drag = null;
-  canvas.addEventListener("pointerdown", e => {
-    drag = { x: e.clientX, y: e.clientY };
-    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
-    canvas.style.cursor = "grabbing";
+  svg.addEventListener("pointermove", (e) => {
+    if (S.drag < 0) return;
+    const [mx, my] = pointerToMath(e);
+    S.theta[S.drag] = Math.atan2(my / b, mx / a);
+    if (S.drag === 0 && S.theta[0] > Math.PI) S.theta[0] -= Math.PI*2;
+    renderAll();
     e.preventDefault();
   });
-  canvas.addEventListener("pointermove", e => {
-    if (!drag) return;
-    视角.yaw += (e.clientX - drag.x) * sx;
-    视角.pitch = clamp(视角.pitch + (e.clientY - drag.y) * sy, minP, maxP);
-    drag = { x: e.clientX, y: e.clientY };
-    变化();
+  const end = (e) => { S.drag = -1; };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+
+  $("th1").addEventListener("input", (e) => {
+    stopSweep();
+    S.theta[0] = Number(e.target.value) * D2R;
+    renderAll();
   });
-  const end = () => { drag = null; canvas.style.cursor = "grab"; };
-  canvas.addEventListener("pointerup", end);
-  canvas.addEventListener("pointercancel", end);
-}
+  $("th2").addEventListener("input", (e) => {
+    stopSweep();
+    S.theta[1] = Number(e.target.value) * D2R;
+    renderAll();
+  });
+  $("psi").addEventListener("input", (e) => {
+    stopSweep();
+    S.sweep = Number(e.target.value);
+    renderAll();
+  });
 
-/* 窗口缩放：去抖后调用回调 */
-function 绑定窗口缩放(回调) {
-  let t = 0;
-  window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(回调, 160); });
-}
+  $("playBtn").addEventListener("click", toggleSweep);
+  $("playBtn2").addEventListener("click", toggleSweep);
+  $("resetBtn").addEventListener("click", () => {
+    stopSweep();
+    S.theta = [initTheta[0], initTheta[1]];
+    S.sweep = initPsi1;
+    S.psi1 = initPsi1;
+    S.selected = 0;
+    S.step = 0;
+    S.dir = 1;
+    renderAll();
+  });
+  $("tangentBtn").addEventListener("click", () => {
+    stopSweep();
+    S.theta[1] = pointsMeta[1].theta_deg * D2R;
+    S.selected = 1;
+    S.sweep = 0;
+    renderAll();
+  });
 
-/* 应用主题：改 data-theme、按钮文案，并清空光晕缓存 */
-function 应用主题(S, btn) {
-  document.documentElement.dataset.theme = S.theme;
-  __光晕缓存 = null;
-  if (btn) btn.textContent = S.theme === "dark" ? "☀ 亮色" : "☾ 暗色";
-}
+  document.querySelectorAll("#stepChips .step-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      S.step = Number(btn.dataset.step);
+      renderAll();
+    });
+  });
 
-/* 绑定主题按钮；重绘() 负责重画所有画布 */
-function 绑定主题(btn, S, 重绘) {
-  if (!btn) return;
-  btn.addEventListener("click", () => {
+  const band = $("band");
+  const setFromBand = (e) => {
+    const r = band.getBoundingClientRect();
+    const x = (e.clientX - r.left) * 600 / r.width;
+    const frac = clamp((x-24)/(576-24), 0, 1);
+    stopSweep();
+    S.sweep = -90 + 180*frac;
+    renderAll();
+  };
+  band.addEventListener("pointerdown", (e) => {
+    band.setPointerCapture && band.setPointerCapture(e.pointerId);
+    setFromBand(e);
+    e.preventDefault();
+  });
+  band.addEventListener("pointermove", (e) => {
+    if (e.buttons) setFromBand(e);
+  });
+
+  $("themeBtn").addEventListener("click", () => {
     S.theme = S.theme === "dark" ? "light" : "dark";
-    应用主题(S, btn);
-    重绘();
+    document.documentElement.dataset.theme = S.theme;
+    updateThemeBtn();
+    renderAll();
   });
-}
 
-/* 绑定 Scene JSON 下载 */
-function 绑定下载(btn, scene, 文件名) {
-  if (!btn) return;
-  btn.addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(scene, null, 2)], { type: "application/json" });
+  $("downloadBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(scene, null, 2)], {type:"application/json"});
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = 文件名 || "场景.json"; a.click();
+    const aEl = document.createElement("a");
+    aEl.href = url;
+    aEl.download = "FONC场景.json";
+    aEl.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   });
 }
 
-/* 填充通用面板：副标题、核验列表、步骤列表、Scene JSON 预览 */
-function 填充通用面板(scene, 步骤字段) {
-  const steps = scene[步骤字段 || "steps"] || scene.steps || [];
-  const sub = $("subtitle"); if (sub && scene.subtitle) sub.textContent = scene.subtitle;
-  if ($("checks")) $("checks").innerHTML = (scene.checks || []).map(c =>
-    '<li><div><div class="cn">' + c.name + '</div><div class="ce">' + (c.expression || "") + '</div></div>' +
-    '<span class="cs ' + c.status + '">' + c.status + '</span></li>').join("");
-  if ($("stepList")) $("stepList").innerHTML = steps.map(s => '<li><b>' + s.title + '</b>' + s.body + '</li>').join("");
-  if ($("sceneJson")) $("sceneJson").textContent = JSON.stringify(scene, null, 2);
-}
-</script>
-<script>
-(function(){
-"use strict";
-const SCENE = JSON.parse(document.getElementById("scene-data").textContent);
-const vm = SCENE;
-const cv = document.getElementById("view2d"), ctx = cv.getContext("2d");
-let W = 900, H = 560, dpr = 1;
-const 视图 = { 缩放: 1, 平移x: 0, 平移y: 0 };
-let 颜色缓存 = {};
-
-function 取色(变量, 默认) {
-  if (颜色缓存[变量] !== undefined) return 颜色缓存[变量];
-  let v = getComputedStyle(document.documentElement).getPropertyValue(变量).trim();
-  if (!v) v = 默认;
-  颜色缓存[变量] = v;
-  return v;
-}
-function 色(名, 默认) {
-  if (!名) return 默认 || 取色("--accent", "#ffb454");
-  if (/^#|^rgb|^hsl/.test(名)) return 名;
-  const 映射 = {
-    accent: "--accent", teal: "--teal", amber: "--amber", grad: "--grad",
-    tan: "--tan", cyan: "--cyan", red: "--red", ink: "--ink", muted: "--muted",
-    dim: "--dim", ok: "--ok", bad: "--bad", line: "--line", halo: "--halo",
-    region: "--accent", level: "--muted", path: "--accent", point: "--accent"
-  };
-  return 取色(映射[名] || "--accent", 默认);
-}
-function 清缓存() { 颜色缓存 = {}; }
-function 样式(元) { return 元.样式 || {}; }
-function 线宽(元, 默认) { const w = 样式(元).宽; return typeof w === "number" ? w : 默认; }
-function 透明度(元, 默认) { const a = 样式(元).透明度; return typeof a === "number" ? a : 默认; }
-function 设虚线(元) {
-  const d = 样式(元).虚线;
-  ctx.setLineDash(d ? (Array.isArray(d) ? d : [5, 5]) : []);
+function updateThemeBtn(){
+  $("themeBtn").textContent = S.theme === "dark" ? "☀ 亮色" : "☾ 暗色";
 }
 
-/* ---------- 坐标映射 ---------- */
-let 映射 = { sx: 1, sy: 1, cx: 0, cy: 0, xMid: 0, yMid: 0 };
-function 建立映射() {
-  const 坐标 = vm.坐标 || {};
-  const xr = 坐标.x || [-1, 1], yr = 坐标.y || [-1, 1];
-  const 左 = 62, 右 = 34, 上 = 34, 下 = 50;
-  const 可用W = Math.max(50, W - 左 - 右);
-  const 可用H = Math.max(50, H - 上 - 下);
-  let sx = 可用W / (xr[1] - xr[0]);
-  let sy = 可用H / (yr[1] - yr[0]);
-  if (坐标.等比例 !== false) { const s = Math.min(sx, sy); sx = sy = s; }
-  sx *= 视图.缩放; sy *= 视图.缩放;
-  映射 = {
-    sx, sy,
-    cx: 左 + 可用W / 2 + 视图.平移x,
-    cy: 上 + 可用H / 2 + 视图.平移y,
-    xMid: (xr[0] + xr[1]) / 2,
-    yMid: (yr[0] + yr[1]) / 2
-  };
-}
-function x2px(x) { return 映射.cx + (x - 映射.xMid) * 映射.sx; }
-function y2px(y) { return 映射.cy - (y - 映射.yMid) * 映射.sy; }
-
-/* ---------- 网格与坐标轴 ---------- */
-function 步长(a, b) {
-  const span = Math.abs(b - a) || 1;
-  const raw = span / 8;
-  const p = Math.pow(10, Math.floor(Math.log10(raw)));
-  const n = raw / p;
-  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
-}
-function 画网格() {
-  const 坐标 = vm.坐标 || {};
-  const 网格 = 坐标.网格 || {};
-  if (网格.主 === false) return;
-  const xr = 坐标.x || [-1, 1], yr = 坐标.y || [-1, 1];
-  const step = 步长(xr[0], xr[1]);
-  ctx.save();
-  ctx.strokeStyle = 色("line", "rgba(148,163,184,.16)");
-  ctx.lineWidth = .8;
-  for (let x = Math.ceil(xr[0] / step) * step; x <= xr[1] + 1e-9; x += step) {
-    ctx.beginPath(); ctx.moveTo(x2px(x), y2px(yr[0])); ctx.lineTo(x2px(x), y2px(yr[1])); ctx.stroke();
-  }
-  for (let y = Math.ceil(yr[0] / step) * step; y <= yr[1] + 1e-9; y += step) {
-    ctx.beginPath(); ctx.moveTo(x2px(xr[0]), y2px(y)); ctx.lineTo(x2px(xr[1]), y2px(y)); ctx.stroke();
-  }
-  if (网格.次) {
-    ctx.globalAlpha = .45;
-    const half = step / 2;
-    for (let x = Math.ceil(xr[0] / half) * half; x <= xr[1] + 1e-9; x += half) {
-      if (Math.abs(x / step - Math.round(x / step)) < 1e-9) continue;
-      ctx.beginPath(); ctx.moveTo(x2px(x), y2px(yr[0])); ctx.lineTo(x2px(x), y2px(yr[1])); ctx.stroke();
-    }
-    for (let y = Math.ceil(yr[0] / half) * half; y <= yr[1] + 1e-9; y += half) {
-      if (Math.abs(y / step - Math.round(y / step)) < 1e-9) continue;
-      ctx.beginPath(); ctx.moveTo(x2px(xr[0]), y2px(y)); ctx.lineTo(x2px(xr[1]), y2px(y)); ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
-function 画坐标轴() {
-  const 坐标 = vm.坐标 || {};
-  const xr = 坐标.x || [-1, 1], yr = 坐标.y || [-1, 1];
-  const step = 步长(xr[0], xr[1]);
-  ctx.save();
-  ctx.strokeStyle = 取色("--muted", "#93a4b8");
-  ctx.lineWidth = 1.2;
-  if (yr[0] <= 0 && 0 <= yr[1]) {
-    ctx.beginPath(); ctx.moveTo(x2px(xr[0]), y2px(0)); ctx.lineTo(x2px(xr[1]), y2px(0)); ctx.stroke();
-  }
-  if (xr[0] <= 0 && 0 <= xr[1]) {
-    ctx.beginPath(); ctx.moveTo(x2px(0), y2px(yr[0])); ctx.lineTo(x2px(0), y2px(yr[1])); ctx.stroke();
-  }
-  ctx.fillStyle = 色("dim", "#6b7c91");
-  ctx.font = '11px "Noto Sans SC",sans-serif';
-  ctx.textAlign = "center";
-  if (yr[0] <= 0 && 0 <= yr[1]) {
-    for (let x = Math.ceil(xr[0] / step) * step; x <= xr[1] + 1e-9; x += step) {
-      if (Math.abs(x) < 1e-9) continue;
-      ctx.fillText(String(+x.toFixed(6)), x2px(x), y2px(0) + 16);
-    }
-  }
-  ctx.textAlign = "right";
-  if (xr[0] <= 0 && 0 <= xr[1]) {
-    for (let y = Math.ceil(yr[0] / step) * step; y <= yr[1] + 1e-9; y += step) {
-      if (Math.abs(y) < 1e-9) continue;
-      ctx.fillText(String(+y.toFixed(6)), x2px(0) - 6, y2px(y) + 4);
-    }
-  }
-  ctx.restore();
-}
-
-/* ---------- 图元 ---------- */
-function 绘制曲线(元) {
-  let pts = 元.数据 || [];
-  if (元.渐进) {
-    const a = 元.出现 || { 起: 0, 止: 1 };
-    const 起 = typeof a.起 === "number" ? a.起 : 0;
-    const 止 = typeof a.止 === "number" ? a.止 : 1;
-    const ratio = clamp((过程状态.进度 - 起) / Math.max(1e-9, 止 - 起), 0, 1);
-    pts = 裁剪折线(pts, ratio);
-  }
-  if (pts.length < 2) return;
-  ctx.save();
-  ctx.beginPath();
-  for (let i = 0; i < pts.length; i++) {
-    const P = [x2px(pts[i][0]), y2px(pts[i][1])];
-    i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
-  }
-  const st = 样式(元);
-  if (st.填充) { ctx.fillStyle = 色(st.填充, "rgba(255,180,84,.10)"); ctx.fill(); }
-  ctx.globalAlpha = 透明度(元, 1);
-  ctx.strokeStyle = 色(st.色, 取色("--accent"));
-  ctx.lineWidth = 线宽(元, 2);
-  ctx.lineJoin = "round"; ctx.lineCap = "round";
-  设虚线(元); ctx.stroke(); ctx.restore();
-}
-function 绘制等高线(元) {
-  for (const 层 of 元.层级 || []) {
-    if (!层.点 || 层.点.length < 2) continue;
-    ctx.save();
-    ctx.beginPath();
-    for (let i = 0; i < 层.点.length; i++) {
-      const P = [x2px(层.点[i][0]), y2px(层.点[i][1])];
-      i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
-    }
-    ctx.globalAlpha = typeof 层.透明度 === "number" ? 层.透明度 : 透明度(元, 1);
-    ctx.strokeStyle = 色(层.色 || 样式(元).色, 取色("--muted"));
-    ctx.lineWidth = typeof 层.宽 === "number" ? 层.宽 : 线宽(元, 1.2);
-    const 虚 = 层.虚线 !== undefined ? 层.虚线 : 样式(元).虚线;
-    ctx.setLineDash(虚 ? (Array.isArray(虚) ? 虚 : [5, 5]) : []);
-    ctx.stroke();
-    if (层.标签) {
-      const p = 层.标签位置 || 层.点[Math.floor(层.点.length * .25)];
-      txt(ctx, 层.标签, x2px(p[0]) + 6, y2px(p[1]) - 8, 色(层.色 || 样式(元).色, 取色("--muted")), 11, "left", 600);
-    }
-    ctx.restore();
-  }
-}
-function 绘制散点(元) {
-  for (const p of 元.点 || []) {
-    const x = x2px(p.x), y = y2px(p.y);
-    const r = typeof p.半径 === "number" ? p.半径 : 5;
-    const c = 色(p.色 || 样式(元).色, 取色("--accent"));
-    dot(ctx, [x, y], r, c, 取色("--halo", "#080c12"));
-    if (p.标签) txt(ctx, p.标签, x + 10, y - 10, 色("ink", "#e9f0f8"), 12.5, "left", 700);
-  }
-}
-function 绘制箭头(元) {
-  const a = 元.起点, b = 元.终点;
-  if (!a || !b) return;
-  const st = 样式(元);
-  arrow(ctx, [x2px(a[0]), y2px(a[1])], [x2px(b[0]), y2px(b[1])],
-    色(st.色, 取色("--grad")), 线宽(元, 1.8), st.头 || 9);
-}
-function 绘制直角标记(元) {
-  const v = 元.顶点, u = 元.边1, w = 元.边2;
-  if (!v || !u || !w) return;
-  const P = [x2px(v[0]), y2px(v[1])];
-  const eps = 1e-4;
-  function 屏幕方向(d) {
-    const Q = [x2px(v[0] + d[0] * eps), y2px(v[1] + d[1] * eps)];
-    const dx = Q[0] - P[0], dy = Q[1] - P[1];
-    const n = Math.hypot(dx, dy) || 1;
-    return [dx / n, dy / n];
-  }
-  drawRight(ctx, P, 屏幕方向(u), 屏幕方向(w), 色(样式(元).色, 取色("--muted")));
-}
-function 绘制多边形(元) {
-  const pts = 元.顶点 || [];
-  if (pts.length < 3) return;
-  const st = 样式(元);
-  ctx.save();
-  ctx.beginPath();
-  for (let i = 0; i < pts.length; i++) {
-    const P = [x2px(pts[i][0]), y2px(pts[i][1])];
-    i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
-  }
-  if (st.闭合 !== false) ctx.closePath();
-  if (st.填充) { ctx.fillStyle = 色(st.填充, "rgba(255,180,84,.12)"); ctx.fill(); }
-  if (st.描边 !== false) {
-    ctx.globalAlpha = 透明度(元, 1);
-    ctx.strokeStyle = 色(st.描边, 取色("--accent"));
-    ctx.lineWidth = 线宽(元, 1.5);
-    设虚线(元); ctx.stroke();
-  }
-  ctx.restore();
-}
-function 绘制文字(元) {
-  const p = 元.位置;
-  if (!p) return;
-  const st = 样式(元);
-  ctx.save();
-  ctx.globalAlpha = 透明度(元, 1);
-  txt(ctx, String(元.内容 || ""), x2px(p[0]), y2px(p[1]),
-    色(st.色, 取色("--ink")), st.大小 || 12, st.对齐 || "left", st.粗 || 600);
-  ctx.restore();
-}
-function 绘制色带(元) {
-  for (const 条 of 元.带 || []) {
-    const pts = 条.点 || [];
-    if (pts.length < 3) continue;
-    ctx.save();
-    ctx.beginPath();
-    for (let i = 0; i < pts.length; i++) {
-      const P = [x2px(pts[i][0]), y2px(pts[i][1])];
-      i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
-    }
-    ctx.closePath();
-    ctx.fillStyle = 色(条.色, "rgba(255,180,84,.08)");
-    ctx.fill();
-    ctx.restore();
-  }
-}
-const 图元表 = {
-  曲线: 绘制曲线, 等高线: 绘制等高线, 散点: 绘制散点, 箭头: 绘制箭头,
-  直角标记: 绘制直角标记, 多边形: 绘制多边形, 文字标注: 绘制文字,
-  色带: 绘制色带, 网格: 画网格, 坐标轴: 画坐标轴
-};
-
-/* ---------- 主绘制 ---------- */
-function 绘制() {
-  const r = 公共画布(cv, ctx, (vm.canvas && vm.canvas.高 || 560) / (vm.canvas && vm.canvas.宽 || 900));
-  W = r[0]; H = r[1]; dpr = r[2];
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = 取色("--panel-2", "#0c141d");
-  ctx.fillRect(0, 0, W, H);
-  建立映射();
-  const 坐标 = vm.坐标 || {};
-  const 网格 = 坐标.网格 || {};
-  if (网格.主 !== false) 画网格();
-  if (网格.轴 !== false) 画坐标轴();
-  for (const 元 of vm.图元 || []) {
-    if (!图元可见(元)) continue;
-    const f = 图元表[元.类型];
-    if (!f) { console.warn("未知图元", 元.类型); continue; }
-    ctx.save(); f(元); ctx.restore();
-  }
-}
-
-/* ---------- 交互 ---------- */
-function 绑定交互() {
-  cv.addEventListener("wheel", e => {
-    e.preventDefault();
-    const f = Math.exp(-e.deltaY * 0.0012);
-    视图.缩放 = clamp(视图.缩放 * f, 0.35, 8);
-    绘制();
-  }, { passive: false });
-
-  let drag = null;
-  cv.addEventListener("pointerdown", e => {
-    drag = { x: e.clientX, y: e.clientY };
-    cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
-    cv.style.cursor = "grabbing";
-    e.preventDefault();
+function buildStaticUI(){
+  const chips = ['<button class="step-chip active" data-step="0"><b>全</b>全图</button>'];
+  scene.steps.forEach((s, i) => {
+    chips.push('<button class="step-chip" data-step="' + (i+1) + '"><b>' + (i+1) + '</b>' + s.title + '</button>');
   });
-  cv.addEventListener("pointermove", e => {
-    if (!drag) return;
-    视图.平移x += e.clientX - drag.x;
-    视图.平移y += e.clientY - drag.y;
-    drag = { x: e.clientX, y: e.clientY };
-    绘制();
+  $("stepChips").innerHTML = chips.join("");
+  $("stepList").innerHTML = scene.steps.map(s =>
+    '<li><b>' + s.title + '</b>' + s.body + '</li>').join("");
+  $("pointTabs").innerHTML =
+    '<button class="active" data-point="0">x₁</button><button data-point="1">x₂</button>';
+  document.querySelectorAll("#pointTabs button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      stopSweep();
+      S.selected = Number(btn.dataset.point);
+      S.sweep = S.selected === 0 ? S.psi1 : 0;
+      renderAll();
+    });
   });
-  const end = () => { drag = null; cv.style.cursor = "grab"; };
-  cv.addEventListener("pointerup", end);
-  cv.addEventListener("pointercancel", end);
-  cv.addEventListener("dblclick", () => { 视图.缩放 = 1; 视图.平移x = 0; 视图.平移y = 0; 绘制(); });
-  const reset = $("resetViewBtn");
-  if (reset) reset.addEventListener("click", () => { 视图.缩放 = 1; 视图.平移x = 0; 视图.平移y = 0; 绘制(); });
-  绑定窗口缩放(() => 绘制());
-  
-  const S = { theme: "dark" };
-  应用主题(S, $("themeBtn"));
-  绑定主题($("themeBtn"), S, () => { 清缓存(); 绘制(); });
-
+  $("insight").innerHTML = scene.insight;
+  $("subtitle").textContent = scene.subtitle;
+  $("sceneJson").textContent = JSON.stringify(scene, null, 2);
+  renderChecks();
 }
 
-function 启动() {
-  初始化过程(vm.过程 || null, 绘制);
-  绘制();
-  绑定交互();
-}
-document.addEventListener("DOMContentLoaded", 启动);
-if (document.readyState !== "loading") 启动();
+/* ---------- start ---------- */
+document.documentElement.dataset.theme = S.theme;
+updateThemeBtn();
+buildStaticUI();
+bind();
+renderAll();
 })();
 </script>
 </body>
