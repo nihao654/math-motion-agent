@@ -41,11 +41,10 @@
   }
   .nav-inner{height:68px; display:flex; align-items:center; justify-content:space-between}
   .brand{display:flex; align-items:center; gap:14px}
-  /* 品牌标记：旋转的渐变方块 + 衬线字标，不再使用应用图标底板 */
-  .brand-dot{
-    width:16px; height:16px; border-radius:3.5px; transform:rotate(45deg);
-    background:linear-gradient(135deg,#6c4df6,#3aa0ff);
-    box-shadow:0 4px 12px rgba(108,77,246,.25);
+  /* 品牌标记：渐变菱形内嵌白色 M，与衬线字标组合 */
+  .brand-badge{
+    width:32px; height:32px; display:block;
+    filter:drop-shadow(0 4px 10px rgba(108,77,246,.22));
   }
   .brand-text{display:flex; flex-direction:column; line-height:1.05}
   .brand-text strong{font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:18px; letter-spacing:.10em; font-weight:700}
@@ -144,7 +143,18 @@
 <header class="site-nav">
   <div class="wrap nav-inner">
     <div class="brand">
-      <span class="brand-dot" aria-hidden="true"></span>
+      <svg class="brand-badge" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#6c4df6"/><stop offset="1" stop-color="#3aa0ff"/>
+          </linearGradient>
+        </defs>
+        <rect x="6.5" y="6.5" width="19" height="19" rx="4"
+              transform="rotate(45 16 16)" fill="url(#brandGrad)"/>
+        <text x="16" y="21.6" text-anchor="middle"
+              font-family="Georgia,'Times New Roman',serif" font-size="15.5"
+              font-weight="700" fill="#ffffff">M</text>
+      </svg>
       <div class="brand-text"><strong>看见<span>变换</span></strong><small>MATH MOTION</small></div>
     </div>
     <nav class="nav-links">
