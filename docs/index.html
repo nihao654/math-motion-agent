@@ -43,7 +43,7 @@
   .brand{display:flex; align-items:center; gap:14px}
   /* 品牌标记：加大的渐变菱形内嵌白色积分号，与衬线字标组合 */
   .brand-badge{
-    width:40px; height:40px; display:block;
+    width:44px; height:44px; display:block;
     filter:drop-shadow(0 5px 12px rgba(108,77,246,.22));
   }
   .brand-text{display:flex; flex-direction:column; line-height:1.05}
@@ -143,17 +143,17 @@
 <header class="site-nav">
   <div class="wrap nav-inner">
     <div class="brand">
-      <svg class="brand-badge" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true">
+      <svg class="brand-badge" viewBox="0 0 32 32" width="44" height="44" aria-hidden="true">
         <defs>
           <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
             <stop stop-color="#6c4df6"/><stop offset="1" stop-color="#3aa0ff"/>
           </linearGradient>
         </defs>
-        <rect x="6.5" y="6.5" width="19" height="19" rx="4"
+        <rect x="5" y="5" width="22" height="22" rx="4.6"
               transform="rotate(45 16 16)" fill="url(#brandGrad)"/>
-        <text x="16" y="16.4" text-anchor="middle" dominant-baseline="central"
+        <text x="16" y="15.2" text-anchor="middle" dominant-baseline="central"
               font-family="'Segoe UI Symbol','Cambria Math','Times New Roman',serif"
-              font-size="26" fill="#ffffff">∫</text>
+              font-size="18" fill="#ffffff">∫</text>
       </svg>
       <div class="brand-text"><strong>看见<span>变换</span></strong><small>MATH MOTION</small></div>
     </div>
