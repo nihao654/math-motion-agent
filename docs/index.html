@@ -95,24 +95,13 @@
   .card.hide{display:none}
   .thumb{
     position:relative; aspect-ratio:16/10; overflow:hidden;
-    background:
-      radial-gradient(240px 160px at 72% 22%, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%),
-      linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px),
-      #0a1018;
-    background-size:auto, 28px 28px, 28px 28px, auto;
-    border-bottom:1px solid var(--line);
+    background:#0a1018; border-bottom:1px solid var(--line);
   }
-  .sym{
-    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-    font-family:"Cambria Math","STIX Two Math",Georgia,serif; font-size:clamp(34px,4vw,56px);
-    color:var(--c); text-shadow:0 0 28px color-mix(in srgb, var(--c) 45%, transparent);
+  .thumb img{
+    width:100%; height:100%; object-fit:cover; object-position:top center;
+    display:block; transition:transform .55s ease;
   }
-  .tag{
-    position:absolute; left:12px; top:12px; padding:4px 9px; border-radius:999px;
-    border:1px solid color-mix(in srgb, var(--c) 40%, transparent);
-    color:var(--c); background:rgba(8,12,18,.55); font-size:10.5px; letter-spacing:.06em;
-  }
+  .card:hover .thumb img{transform:scale(1.035)}
   .body{padding:15px 16px 16px; display:flex; flex-direction:column; gap:6px; flex:1}
   .body h3{margin:0; font-size:16px; font-weight:650; letter-spacing:.01em}
   .body p{margin:0; color:var(--muted); font-size:12.5px; line-height:1.7; flex:1}
@@ -221,10 +210,7 @@
     <div class="filters" id="filters"><button class="filter active" data-filter="all">全部</button><button class="filter" data-filter="analysis">数学分析</button><button class="filter" data-filter="algebra">高等代数</button><button class="filter" data-filter="optimization">最优化</button><button class="filter" data-filter="geometry">几何</button><button class="filter" data-filter="sets">集合论</button></div>
     <div class="grid" id="grid">
       <a class="card" href="demo/导数切线.html?v=4" data-cat="analysis">
-        <div class="thumb" style="--c:#59e3ff">
-          <span class="sym">f′(x)</span>
-          <span class="tag">数学分析</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_导数切线.webp" alt="导数切线演示截图" loading="lazy"></div>
         <div class="body">
           <h3>导数切线</h3>
           <p>割线随 h→0 逼近切线，差商变成导数。</p>
@@ -232,10 +218,7 @@
         </div>
       </a>
       <a class="card" href="demo/向量场.html?v=4" data-cat="analysis">
-        <div class="thumb" style="--c:#59e3ff">
-          <span class="sym">dx/dt</span>
-          <span class="tag">数学分析</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_向量场.webp" alt="向量场演示截图" loading="lazy"></div>
         <div class="body">
           <h3>向量场</h3>
           <p>向量场、RK4 相轨线与稳定性分类。</p>
@@ -243,10 +226,7 @@
         </div>
       </a>
       <a class="card" href="demo/保角映射.html?v=4" data-cat="analysis">
-        <div class="thumb" style="--c:#59e3ff">
-          <span class="sym">z²</span>
-          <span class="tag">数学分析</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_保角映射.webp" alt="保角映射演示截图" loading="lazy"></div>
         <div class="body">
           <h3>保角映射</h3>
           <p>角度翻倍，直角仍然是直角；临界点附近失效。</p>
@@ -254,10 +234,7 @@
         </div>
       </a>
       <a class="card" href="demo/中心极限.html?v=4" data-cat="analysis">
-        <div class="thumb" style="--c:#59e3ff">
-          <span class="sym">N(0,1)</span>
-          <span class="tag">数学分析</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_中心极限.webp" alt="中心极限演示截图" loading="lazy"></div>
         <div class="body">
           <h3>中心极限</h3>
           <p>标准化和的直方图随 n 增大收敛到正态。</p>
@@ -265,10 +242,7 @@
         </div>
       </a>
       <a class="card" href="demo/线性变换.html?v=4" data-cat="algebra">
-        <div class="thumb" style="--c:#49e0c2">
-          <span class="sym">A·x</span>
-          <span class="tag">高等代数</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_线性变换.webp" alt="线性变换演示截图" loading="lazy"></div>
         <div class="body">
           <h3>线性变换</h3>
           <p>2×2 矩阵如何拉伸、旋转、翻转平面。</p>
@@ -276,10 +250,7 @@
         </div>
       </a>
       <a class="card" href="demo/特征向量.html?v=4" data-cat="algebra">
-        <div class="thumb" style="--c:#49e0c2">
-          <span class="sym">λv</span>
-          <span class="tag">高等代数</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_特征向量.webp" alt="特征向量演示截图" loading="lazy"></div>
         <div class="body">
           <h3>特征向量</h3>
           <p>单位圆变椭圆；特征方向只拉伸、不转向。</p>
@@ -287,10 +258,7 @@
         </div>
       </a>
       <a class="card" href="demo/Burnside引理.html?v=4" data-cat="algebra">
-        <div class="thumb" style="--c:#49e0c2">
-          <span class="sym">|X/G|</span>
-          <span class="tag">近世代数</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_Burnside引理.webp" alt="Burnside 引理演示截图" loading="lazy"></div>
         <div class="body">
           <h3>Burnside 引理</h3>
           <p>平面 D₄ 与立体 A₄ 的着色计数对比。</p>
@@ -298,10 +266,7 @@
         </div>
       </a>
       <a class="card" href="demo/最速下降.html?v=4" data-cat="optimization">
-        <div class="thumb" style="--c:#c400ff">
-          <span class="sym">−∇f</span>
-          <span class="tag">最优化</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_最速下降.webp" alt="最速下降演示截图" loading="lazy"></div>
         <div class="body">
           <h3>最速下降</h3>
           <p>等高线上的锯齿路径；相邻两段严格正交。</p>
@@ -309,10 +274,7 @@
         </div>
       </a>
       <a class="card" href="demo/水平集.html?v=4" data-cat="optimization">
-        <div class="thumb" style="--c:#c400ff">
-          <span class="sym">S_C</span>
-          <span class="tag">最优化</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_水平集.webp" alt="水平集演示截图" loading="lazy"></div>
         <div class="body">
           <h3>水平集</h3>
           <p>曲面被水平面切片，截线投影成等高线。</p>
@@ -320,10 +282,7 @@
         </div>
       </a>
       <a class="card" href="demo/牛顿法.html?v=4" data-cat="optimization">
-        <div class="thumb" style="--c:#c400ff">
-          <span class="sym">−Q⁻¹g</span>
-          <span class="tag">最优化</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_牛顿法.webp" alt="牛顿法演示截图" loading="lazy"></div>
         <div class="body">
           <h3>牛顿法</h3>
           <p>牛顿方向与最速下降方向的曲率对比。</p>
@@ -331,10 +290,7 @@
         </div>
       </a>
       <a class="card" href="demo/FONC.html?v=4" data-cat="optimization">
-        <div class="thumb" style="--c:#c400ff">
-          <span class="sym">∇f·d</span>
-          <span class="tag">最优化</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_FONC.webp" alt="FONC 边界点演示截图" loading="lazy"></div>
         <div class="body">
           <h3>FONC 边界点</h3>
           <p>可行方向锥与梯度夹角；边界最优的几何。</p>
@@ -342,10 +298,7 @@
         </div>
       </a>
       <a class="card" href="demo/拓扑曲面.html?v=4" data-cat="geometry">
-        <div class="thumb" style="--c:#8fc7ff">
-          <span class="sym">Klein</span>
-          <span class="tag">几何</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_拓扑曲面.webp" alt="拓扑曲面演示截图" loading="lazy"></div>
         <div class="body">
           <h3>拓扑曲面</h3>
           <p>Möbius 带、Klein 瓶、环面、球面。</p>
@@ -353,10 +306,7 @@
         </div>
       </a>
       <a class="card" href="demo/微分几何.html?v=4" data-cat="geometry">
-        <div class="thumb" style="--c:#8fc7ff">
-          <span class="sym">H=0</span>
-          <span class="tag">几何</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_微分几何.webp" alt="微分几何演示截图" loading="lazy"></div>
         <div class="body">
           <h3>微分几何</h3>
           <p>螺旋面 ↔ 悬链面：等距变形与极小曲面。</p>
@@ -364,10 +314,7 @@
         </div>
       </a>
       <a class="card" href="demo/黎曼几何.html?v=4" data-cat="geometry">
-        <div class="thumb" style="--c:#8fc7ff">
-          <span class="sym">Holonomy</span>
-          <span class="tag">几何</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_黎曼几何.webp" alt="黎曼几何演示截图" loading="lazy"></div>
         <div class="body">
           <h3>黎曼几何</h3>
           <p>球面纬线上的平行移动与 holonomy。</p>
@@ -375,10 +322,7 @@
         </div>
       </a>
       <a class="card" href="demo/集合可视化.html?v=4" data-cat="sets">
-        <div class="thumb" style="--c:#ffffff">
-          <span class="sym">A∩B</span>
-          <span class="tag">集合论</span>
-        </div>
+        <div class="thumb"><img src="截图/画廊_集合可视化.webp" alt="集合可视化演示截图" loading="lazy"></div>
         <div class="body">
           <h3>集合可视化</h3>
           <p>Venn、幂集 Hasse 图、笛卡尔积、关系图。</p>

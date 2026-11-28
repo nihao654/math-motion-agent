@@ -4,7 +4,7 @@
 
 把数学结构编译成可交互的 HTML。
 
-<a href="https://nihao654.github.io/math-motion-agent/?v=5"><b>▶ 打开在线画廊</b></a>
+<a href="https://nihao654.github.io/math-motion-agent/?v=6"><b>▶ 打开在线画廊</b></a>
 
 <a href="https://github.com/nihao654/math-motion-agent/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/nihao654/math-motion-agent/tests.yml?style=flat-square&label=tests" alt="tests"></a>
 <img src="https://img.shields.io/badge/license-MIT-6c4df6?style=flat-square" alt="MIT">
@@ -63,7 +63,7 @@ python3 测试文件/运行测试.py
 
 ## 图型一览
 
-15 类图型，按课程归类。每张图都可以在[在线画廊](https://nihao654.github.io/math-motion-agent/?v=5)里直接玩。
+15 类图型，按课程归类。每张图都可以在[在线画廊](https://nihao654.github.io/math-motion-agent/?v=6)里直接玩。
 
 | 课程 | 图型 | 看什么 |
 |---|---|---|
