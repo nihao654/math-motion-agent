@@ -153,6 +153,18 @@ html[data-theme="dark"]{
 html[data-theme="dark"] .theme-btn,
 html[data-theme="dark"] #themeBtn{display:none!important}
 </style>
+
+<style id="统一导览">
+body.dark{
+  --bg:#080c12; --panel:#101923; --panel2:#0c141d; --line:rgba(148,163,184,.16);
+  --text:#e9f0f8; --muted:#93a4b8; --ink:#e9f0f8; --blue:#59e3ff;
+  --teal:#49e0c2; --gold:#c400ff; --green:#49e0c2; --red:#ff6b6b;
+  --purple:#c400ff; --shadow:0 20px 55px rgba(0,0,0,.42);
+}
+body.dark .hero{background:linear-gradient(130deg,#0b1520,#102a3a 55%,#1a1030)!important;}
+body.dark .hero-actions a.primary{background:#ffffff;color:#071018;border-color:#ffffff;}
+#themeToggle{display:none!important}
+</style>
 </head>
 <body>
 <div class="page">
@@ -412,5 +424,6 @@ if (保存主题 === "dark") {
   localStorage.setItem("mm-set-guide-theme", 现在是暗色 ? "dark" : "light");
 });
 </script>
+<script>document.body.classList.add('dark');</script>
 </body>
 </html>
