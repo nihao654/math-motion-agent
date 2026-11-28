@@ -41,7 +41,7 @@
   }
   .nav-inner{height:68px; display:flex; align-items:center; justify-content:space-between}
   .brand{display:flex; align-items:center; gap:12px}
-  /* 品牌标记：等高线之眼——三层等值线聚焦到临界点，表示"看见变换" */
+  /* 品牌标记：螺旋——连续旋转、向外扩展，表示结构在变换中生长 */
   .brand-mark{
     width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
     background:linear-gradient(135deg,var(--cyan),var(--teal));
@@ -145,12 +145,8 @@
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="23" height="23" fill="none">
-          <g transform="rotate(-12 16 16)" stroke="#ffffff" stroke-width="1.8">
-            <ellipse cx="16" cy="16" rx="11.5" ry="6.6" stroke-opacity=".45"/>
-            <ellipse cx="16" cy="16" rx="7.6" ry="4.4" stroke-opacity=".72"/>
-            <ellipse cx="16" cy="16" rx="3.8" ry="2.2"/>
-          </g>
-          <circle cx="16" cy="16" r="1.8" fill="#ffffff"/>
+          <path d="M17.2 16.0L17.3 16.2L17.4 16.5L17.4 16.8L17.4 17.2L17.3 17.5L17.1 17.8L16.8 18.1L16.4 18.4L16.0 18.6L15.5 18.7L15.0 18.7L14.5 18.6L14.0 18.4L13.4 18.1L13.0 17.7L12.6 17.2L12.3 16.7L12.1 16.0L12.0 15.3L12.0 14.5L12.2 13.8L12.5 13.1L13.0 12.4L13.6 11.8L14.3 11.3L15.1 10.9L16.0 10.7L17.0 10.6L17.9 10.7L18.9 11.0L19.8 11.5L20.7 12.1L21.4 12.9L22.0 13.8L22.4 14.9L22.7 16.0L22.7 17.2L22.6 18.4L22.2 19.6L21.6 20.7L20.8 21.7L19.8 22.6L18.7 23.3L17.4 23.8L16.0 24.1L14.6 24.1L13.1 23.9L11.7 23.4L10.4 22.7L9.2 21.7L8.2 20.5L7.4 19.1L6.8 17.6L6.6 16.0L6.5 14.3L6.8 12.7L7.4 11.0L8.3 9.5L9.4 8.2L10.8 7.0L12.4 6.1L14.1 5.5L16.0 5.2L17.9 5.2L19.8 5.5L21.6 6.2L23.4 7.2L24.9 8.6L26.2 10.1L27.2 11.9L27.9 13.9L28.2 16.0"
+                stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
       <div class="brand-text"><strong>看见变换</strong><small>MATH MOTION</small></div>
