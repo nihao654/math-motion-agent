@@ -182,7 +182,7 @@ const THEMES = {
     axis:"#8fa2ba", wire:"rgba(50,90,140,.16)", curve:"#c03d8a",
     curveGlow:"#c03d8a", tanU:"#a96d13", tanV:"#167c80", text:"#263449", point:"#16243a"}
 };
-let theme = new URLSearchParams(location.search).get("theme") || SCENE.theme || localStorage.getItem("mm-theme") || "light";
+let theme = new URLSearchParams(location.search).get("theme") || SCENE.theme || localStorage.getItem("mm-theme") || "dark";
 let W=0,H=0,dpr=1,baseScale=100;
 let t=0, playing=false, duration=5200, lastTs=0, raf=null;
 let autoRotate=true, dragging=false, showTangents=false;

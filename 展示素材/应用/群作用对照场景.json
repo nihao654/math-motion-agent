@@ -1,7 +1,7 @@
 {
   "type": "group_action_contrast",
   "title": "近世代数 · Burnside 引理：平面 D4 vs 立体 A4",
-  "theme": "light",
+  "theme": "dark",
   "plane": {
     "group": "dihedral",
     "n": 4,

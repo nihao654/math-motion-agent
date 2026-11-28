@@ -1,7 +1,7 @@
 {
   "type": "derivative_tangent",
   "title": "导数：割线趋于切线",
-  "theme": "light",
+  "theme": "dark",
   "function": {
     "kind": "cubic",
     "a": 1.0,

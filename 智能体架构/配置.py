@@ -43,7 +43,7 @@ from pathlib import Path
     "浅色": "light",
 }
 
-默认主题 = "light"
+默认主题 = "dark"
 最大修复次数 = 2
 
 

@@ -1,7 +1,7 @@
 {
   "type": "eigen_directions",
   "title": "特征值与特征向量：只拉伸、不转向的方向",
-  "theme": "light",
+  "theme": "dark",
   "matrix": [[2.0, 1.0], [1.0, 2.0]],
   "circleSegments": 160,
   "expected": {

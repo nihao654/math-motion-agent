@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-mode="精致">
+<html lang="zh-CN" data-theme="dark" data-mode="精致">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -304,7 +304,7 @@ html[data-mode="简略"], html[data-mode="简略"] body{
       <h1>近世代数 · Burnside 引理：平面 D4 vs 立体 A4</h1>
       <p class="sub" id="subtitle">D4 与 A4 都作用在 4 个顶点上；右侧点击每个群元素，观察着色被怎样置换，并用 Burnside 求和。</p>
     </div>
-    <div class="top-actions"><a class="nav-btn" href="../index.html">返回画廊 →</a><button class="theme-btn 主题按钮" id="themeBtn" type="button">☾ 暗色</button></div>
+    <div class="top-actions"><a class="nav-btn" href="../index.html">返回画廊 →</a><button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button></div>
   </header>
 <main class="伯恩赛德页">
     <section class="画布卡">
@@ -997,7 +997,7 @@ rc.addEventListener("pointermove", e => {
 const end = () => { rc._drag = null; };
 rc.addEventListener("pointerup", end); rc.addEventListener("pointercancel", end);
 rc.addEventListener("wheel", e => { e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * .0012), .55, 2.2); 画(); }, {passive:false});
-const S = { theme: "light" };
+const S = { theme: "dark" };
 应用主题(S, document.getElementById("themeBtn"));
 绑定主题(document.getElementById("themeBtn"), S, () => { 颜色缓存 = {}; 画(); });
 建步骤按钮();

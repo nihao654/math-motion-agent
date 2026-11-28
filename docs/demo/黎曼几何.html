@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-mode="精致">
+<html lang="zh-CN" data-theme="dark" data-mode="精致">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -274,7 +274,7 @@ html[data-mode="简略"], html[data-mode="简略"] body{
       <h1>黎曼几何：平行移动与 Holonomy</h1>
       <p class="sub" id="subtitle">球面上沿纬线平行移动切向量；绕一圈后，向量旋转角等于曲率积分 ∫ K dA = 2π(1−cosθ)。</p>
     </div>
-    <div class="top-actions"><a class="nav-btn" href="../index.html">返回画廊 →</a><button class="theme-btn 主题按钮" id="themeBtn" type="button">☾ 暗色</button></div>
+    <div class="top-actions"><a class="nav-btn" href="../index.html">返回画廊 →</a><button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button></div>
   </header>
 <main class="app">
     <div class="left-col">
@@ -906,7 +906,7 @@ function 绑定交互() {
   });
   绑定窗口缩放(() => 绘制());
   
-  const S = { theme: "light" };
+  const S = { theme: "dark" };
   应用主题(S, $("themeBtn"));
   绑定主题($("themeBtn"), S, () => { 清缓存(); 绘制(); });
 

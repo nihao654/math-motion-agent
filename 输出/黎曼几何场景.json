@@ -6,7 +6,7 @@
   "autoplay": true,
   "latitude_deg": 45.0,
   "radius": 1.0,
-  "theme": "light",
+  "theme": "dark",
   "expected": {
     "area": 1.84030236902122,
     "curvature": 1.0,

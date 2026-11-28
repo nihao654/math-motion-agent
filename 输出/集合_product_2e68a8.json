@@ -90,7 +90,7 @@
       "body": "结果有 4 个有序对。"
     }
   ],
-  "theme": "light",
+  "theme": "dark",
   "notes": "集合图由通用集合解析器和渲染器生成；不是为每个例题单独写的页面。",
   "输出名": "集合_product_2e68a8.html",
   "场景名": "集合_product_2e68a8.json"

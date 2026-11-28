@@ -22,7 +22,7 @@ def render_newton_html(scene: dict[str, Any]) -> str:
 
 
 _模板 = r"""<!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -204,7 +204,7 @@ footer a{color:var(--muted)}
       <a class="theme-btn" href="水平集.html">水平集 →</a>
       <a class="theme-btn" href="最速下降.html">最速下降 →</a>
       <a class="theme-btn" href="index.html">FONC →</a>
-      <button class="theme-btn" id="themeBtn" type="button">☾ 暗色</button>
+      <button class="theme-btn" id="themeBtn" type="button">☀ 亮色</button>
     </div>
   </header>
 
@@ -388,7 +388,7 @@ const S = {
   showTangent: true,
   showAxes: true,
   showAngle: true,
-  theme: scene.theme || "light",
+  theme: scene.theme || "dark",
   raf: 0,
   last: 0,
   tAcc: 0

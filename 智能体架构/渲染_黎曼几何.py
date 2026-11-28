@@ -179,7 +179,7 @@ const THEMES = {
     rim:"rgba(15,118,110,.30)", vector:"#c2413b", ghost:"rgba(60,80,110,.35)", text:"#263449", muted:"#617087"
   }
 };
-let theme = new URLSearchParams(location.search).get("theme") || SCENE.theme || "light";
+let theme = new URLSearchParams(location.search).get("theme") || SCENE.theme || "dark";
 let thetaDeg = SCENE.latitude_deg || 45;
 let theta = thetaDeg * Math.PI / 180;
 let t = 0, playing = false, lastTs = 0, duration = 8000;

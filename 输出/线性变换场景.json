@@ -4,7 +4,7 @@
   "title": "线性变换：矩阵把平面拉成什么样",
   "subtitle": "拖动进度或点播放。观察网格、单位正方形、基向量和特征方向如何一起变化。",
   "autoplay": true,
-  "theme": "light",
+  "theme": "dark",
   "matrix": [
     [
       1.4,

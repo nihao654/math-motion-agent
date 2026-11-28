@@ -21,7 +21,7 @@ def render_fonc_html(scene: dict[str, Any]) -> str:
 
 
 _模板 = r"""<!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -220,7 +220,7 @@ footer{margin-top:26px; color:var(--dim); font-size:11.5px; line-height:1.8; tex
       <a class="theme-btn" href="水平集.html">水平集演示 →</a>
       <a class="theme-btn" href="最速下降.html">最速下降 →</a>
       <a class="theme-btn" href="牛顿法.html">牛顿法 →</a>
-      <button class="theme-btn" id="themeBtn" type="button">☾ 暗色</button>
+      <button class="theme-btn" id="themeBtn" type="button">☀ 亮色</button>
     </div>
   </header>
 
@@ -344,7 +344,7 @@ const S = {
   drag: -1,
   lastT: 0,
   dir: 1,
-  theme: scene.theme || "light",
+  theme: scene.theme || "dark",
   raf: 0
 };
 

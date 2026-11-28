@@ -26,7 +26,7 @@ def render_level_html(scene: dict[str, Any], 档位: str = "精致") -> str:
             '<a class="nav-btn" href="index.html">FONC 边界点 →</a>'
             '<a class="nav-btn" href="最速下降.html">最速下降 →</a>'
             '<a class="nav-btn" href="牛顿法.html">牛顿法 →</a>'
-            '<button class="theme-btn 主题按钮" id="themeBtn" type="button">☾ 暗色</button>'
+            '<button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button>'
         ),
         主体HTML=_主体.replace("__通用侧栏__", 通用侧栏HTML(说明="独立核验")),
         附加CSS=_附加CSS,
@@ -345,7 +345,7 @@ const S = {
   showProj: true,
   showRef: true,
   showSaddle: true,
-  theme: scene.theme || "light",
+  theme: scene.theme || "dark",
   comps: [],
   refComps: [],
   raf: 0,

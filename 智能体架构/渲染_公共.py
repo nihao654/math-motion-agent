@@ -311,7 +311,7 @@ def 页面骨架(
     脚 = f"<footer>{页脚}</footer>" if 页脚 else ""
     return (
         '<!DOCTYPE html>\n'
-        f'<html lang="zh-CN" data-theme="light" data-mode="{_html.escape(档位)}">\n'
+        f'<html lang="zh-CN" data-theme="dark" data-mode="{_html.escape(档位)}">\n'
         "<head>\n"
         '<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
@@ -400,7 +400,7 @@ const V = {
 let __光晕缓存 = null;
 function 光晕色() {
   if (__光晕缓存 === null) {
-    __光晕缓存 = getComputedStyle(document.documentElement).getPropertyValue("--halo").trim() || "#f5f1e7";
+    __光晕缓存 = getComputedStyle(document.documentElement).getPropertyValue("--halo").trim() || "#080c12";
   }
   return __光晕缓存;
 }
