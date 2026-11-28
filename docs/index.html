@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>看见变换 · 在线画廊 | Math Motion</title>
-<meta name="description" content="15 类可交互数学演示，统一荧光蓝 + 艳紫暗色设计，零依赖、可离线运行。">
+<meta name="description" content="15 类可交互数学演示，统一荧光蓝 + 艳紫角色配色，零依赖、可离线运行。">
 <style>
   :root{
-    --bg:#080c12; --bg2:#0c141d; --panel:#101923;
-    --line:rgba(148,163,184,.16); --line-soft:rgba(148,163,184,.10);
-    --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91;
-    --cyan:#59e3ff; --teal:#49e0c2; --purple:#c400ff; --blue:#8fc7ff;
+    --bg:#fffaf3; --bg2:#fdf4e8; --panel:#ffffff;
+    --line:#ece6f7; --line-soft:rgba(236,230,247,.9);
+    --ink:#1f1b3a; --muted:#625e80; --dim:#7a7597;
+    --cyan:#6c4df6; --teal:#3aa0ff; --purple:#3aa0ff; --blue:#3aa0ff;
     --red:#ff6b6b; --white:#ffffff;
     --radius:18px; --wrap:1240px;
   }
@@ -19,15 +19,15 @@
   body{
     margin:0; color:var(--ink); min-height:100vh;
     background:
-      radial-gradient(1100px 600px at 78% -12%, rgba(73,224,194,.10), transparent 62%),
-      radial-gradient(900px 560px at 4% 18%, rgba(196,0,255,.08), transparent 64%),
-      var(--bg);
+      radial-gradient(1000px 560px at 78% -12%, rgba(108,77,246,.10), transparent 62%),
+      radial-gradient(760px 440px at 4% 18%, rgba(58,160,255,.08), transparent 64%),
+      linear-gradient(180deg,#fffaf3 0%,#fdf4e8 52%,#fffaf3 100%);
     font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
     font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased;
   }
   body::before{
-    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.28;
-    background-image:radial-gradient(rgba(148,163,184,.16) .6px, transparent .6px);
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5;
+    background-image:radial-gradient(rgba(31,27,58,.10) .6px, transparent .6px);
     background-size:26px 26px;
     -webkit-mask-image:linear-gradient(to bottom,#000,transparent 78%);
     mask-image:linear-gradient(to bottom,#000,transparent 78%);
@@ -36,7 +36,7 @@
   .wrap{width:min(var(--wrap),calc(100% - 48px)); margin:0 auto}
   .site-nav{
     position:sticky; top:0; z-index:30;
-    background:rgba(8,12,18,.78); border-bottom:1px solid var(--line);
+    background:rgba(255,250,243,.82); border-bottom:1px solid var(--line);
     backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
   }
   .nav-inner{height:68px; display:flex; align-items:center; justify-content:space-between}
@@ -44,8 +44,8 @@
   .brand-mark{
     width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
     font-family:Georgia,"Times New Roman",serif; font-style:italic; font-size:23px;
-    color:#071018; background:linear-gradient(135deg,var(--cyan),var(--teal));
-    box-shadow:0 8px 22px rgba(89,227,255,.20);
+    color:#ffffff; background:linear-gradient(135deg,var(--cyan),var(--teal));
+    box-shadow:0 8px 22px rgba(108,77,246,.22);
   }
   .brand-text{display:flex; flex-direction:column; line-height:1.05}
   .brand-text strong{font-size:15px; letter-spacing:.12em}
@@ -63,7 +63,7 @@
   .hero-actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
   .btn{display:inline-flex; align-items:center; gap:10px; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:650; border:1px solid transparent; transition:.2s}
   .btn:hover{transform:translateY(-2px)}
-  .btn-primary{color:#071018; background:linear-gradient(120deg,var(--cyan),var(--teal)); box-shadow:0 12px 30px rgba(89,227,255,.18)}
+  .btn-primary{color:#ffffff; background:linear-gradient(120deg,var(--cyan),var(--teal)); box-shadow:0 12px 30px rgba(108,77,246,.22)}
   .btn-ghost{color:var(--ink); border-color:var(--line); background:var(--panel)}
   .btn-ghost:hover{border-color:var(--cyan)}
   .stats{display:flex; flex-wrap:wrap; gap:26px; margin-top:34px}
@@ -71,7 +71,7 @@
   .stat span{font-size:11px; letter-spacing:.14em; color:var(--dim)}
   .hero-art{
     border:1px solid var(--line); border-radius:20px; background:linear-gradient(180deg,var(--panel),var(--bg2));
-    padding:18px; box-shadow:0 30px 70px rgba(0,0,0,.42); position:relative; overflow:hidden;
+    padding:18px; box-shadow:0 30px 70px rgba(31,27,58,.12); position:relative; overflow:hidden;
   }
   .hero-art::before{
     content:""; position:absolute; inset:0;
@@ -85,13 +85,13 @@
   .filters{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px}
   .filter{border:1px solid var(--line); background:var(--panel); color:var(--muted); border-radius:999px; padding:7px 13px; font-size:12.5px; cursor:pointer; transition:.2s}
   .filter:hover{border-color:var(--cyan); color:var(--ink)}
-  .filter.active{color:#071018; border-color:transparent; background:linear-gradient(120deg,var(--cyan),var(--teal)); font-weight:700}
+  .filter.active{color:#ffffff; border-color:transparent; background:linear-gradient(120deg,var(--cyan),var(--teal)); font-weight:700}
   .grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px}
   .card{
     display:flex; flex-direction:column; border:1px solid var(--line); border-radius:16px; overflow:hidden;
     background:linear-gradient(180deg,var(--panel),var(--bg2)); transition:.2s;
   }
-  .card:hover{border-color:var(--cyan); transform:translateY(-3px); box-shadow:0 18px 42px rgba(0,0,0,.34)}
+  .card:hover{border-color:var(--cyan); transform:translateY(-3px); box-shadow:0 18px 42px rgba(31,27,58,.12)}
   .card.hide{display:none}
   .thumb{
     position:relative; aspect-ratio:16/10; overflow:hidden;
@@ -123,15 +123,15 @@
   .card-block p{margin:0; color:var(--muted); font-size:13px; line-height:1.8}
   .swatches{display:flex; flex-wrap:wrap; gap:9px 18px; margin:14px 0 0; color:var(--muted); font-size:12px}
   .sw{display:inline-flex; align-items:center; gap:7px}
-  .sw i{width:16px; height:5px; border-radius:3px; display:inline-block}
+  .sw i{width:16px; height:5px; border-radius:3px; display:inline-block; border:1px solid rgba(31,27,58,.10)}
   .rules{margin:8px 0 0; padding:0; list-style:none; display:grid; gap:6px; color:var(--muted); font-size:12.5px; line-height:1.7}
   .rules li{padding-left:15px; position:relative}
   .rules li::before{content:""; position:absolute; left:0; top:.65em; width:6px; height:6px; border-radius:50%; background:var(--cyan)}
   .rules b{color:var(--ink)}
   .code{margin-top:18px; border:1px solid var(--line); border-radius:14px; background:#070b10; overflow:hidden}
-  .code-head{display:flex; justify-content:space-between; gap:12px; padding:9px 13px; border-bottom:1px solid var(--line); color:var(--dim); font-size:11px; font-family:"SFMono-Regular",Consolas,monospace}
-  .code pre{margin:0; padding:14px; overflow:auto; color:var(--muted); font-size:12px; line-height:1.8; font-family:"SFMono-Regular",Consolas,monospace}
-  .code b{color:var(--cyan); font-weight:500}
+  .code-head{display:flex; justify-content:space-between; gap:12px; padding:9px 13px; border-bottom:1px solid rgba(148,163,184,.16); color:#93a4b8; font-size:11px; font-family:"SFMono-Regular",Consolas,monospace}
+  .code pre{margin:0; padding:14px; overflow:auto; color:#c3cfdd; font-size:12px; line-height:1.8; font-family:"SFMono-Regular",Consolas,monospace}
+  .code b{color:#59e3ff; font-weight:500}
   footer{margin-top:44px; border-top:1px solid var(--line); padding:20px 0 34px; color:var(--dim); font-size:11.5px; line-height:1.8; display:flex; justify-content:space-between; gap:18px; flex-wrap:wrap}
   footer a{color:var(--muted)}
   footer a:hover{color:var(--cyan)}
@@ -216,7 +216,7 @@
   <section id="gallery">
     <div class="section-head">
       <h2>在线画廊</h2>
-      <p>15 张图，一套暗色角色配色 · 点击卡片打开</p>
+      <p>15 张图，一套角色配色 · 点击卡片打开</p>
     </div>
     <div class="filters" id="filters"><button class="filter active" data-filter="all">全部</button><button class="filter" data-filter="analysis">数学分析</button><button class="filter" data-filter="algebra">高等代数</button><button class="filter" data-filter="optimization">最优化</button><button class="filter" data-filter="geometry">几何</button><button class="filter" data-filter="sets">集合论</button></div>
     <div class="grid" id="grid">
@@ -400,7 +400,7 @@
           平面是白色玻璃面；红色只给梯度。
         </p>
         <div class="swatches">
-          <span class="sw"><i style="background:#080c12"></i>背景</span>
+          <span class="sw"><i style="background:#080c12"></i>演示背景</span>
           <span class="sw"><i style="background:#59e3ff"></i>荧光蓝 · 主数据</span>
           <span class="sw"><i style="background:#49e0c2"></i>青绿 · 次数据</span>
           <span class="sw"><i style="background:#8fc7ff"></i>浅蓝 · 方向</span>
@@ -419,7 +419,7 @@
           <li><b>梯度 / 下降 / 错误</b> = 红，只给这三类。</li>
         </ul>
         <p style="margin-top:10px">
-          规则全文：<a href="https://github.com/nihao654/math-motion-agent/blob/main/智能体架构/设计系统_配色.md" target="_blank" rel="noopener" style="color:#59e3ff">设计系统_配色.md ↗</a>
+          规则全文：<a href="https://github.com/nihao654/math-motion-agent/blob/main/智能体架构/设计系统_配色.md" target="_blank" rel="noopener" style="color:var(--cyan)">设计系统_配色.md ↗</a>
         </p>
       </div>
     </div>
