@@ -1,0 +1,10 @@
+* text=auto
+
+*.bat text eol=crlf
+*.py  text eol=lf
+*.md  text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+
+# 中文文件名在 diff 中显示原文，而不是转义
+*.py diff

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "type": "riemannian_holonomy",
+  "title": "黎曼几何：平行移动与 Holonomy",
+  "subtitle": "球面上沿纬线平行移动切向量；绕一圈后，向量旋转角等于曲率积分 ∫ K dA = 2π(1−cosθ)。",
+  "autoplay": true,
+  "latitude_deg": 45.0,
+  "radius": 1.0,
+  "theme": "dark",
+  "expected": {
+    "area": 1.84030236902122,
+    "curvature": 1.0,
+    "holonomy_rad": 1.84030236902122,
+    "holonomy_deg": 105.44155877284288
+  },
+  "steps": [
+    {
+      "title": "取切向量",
+      "body": "在纬线上一点取单位切向量 v(0)。"
+    },
+    {
+      "title": "平行移动",
+      "body": "沿纬线移动，v 保持长度与切向，但相对局部标架旋转。"
+    },
+    {
+      "title": "绕一圈",
+      "body": "回到起点，v 相对 v(0) 旋转 2π(1−cosθ)。"
+    },
+    {
+      "title": "Gauss–Bonnet",
+      "body": "旋转角 = ∫K dA；球面 K=1/R²，球冠面积 2πR²(1−cosθ)。"
+    }
+  ],
+  "notes": "动画展示平行移动的几何直觉；角度由解析公式与数值积分独立核验。"
+}

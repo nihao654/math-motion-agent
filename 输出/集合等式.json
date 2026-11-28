@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "type": "set_theory_visualization",
+  "title": "集合可视化：(A∩B)^c = A^c∪B^c",
+  "subtitle": "输入任意有限集合题，自动解析运算并选择图形；结果由独立核验器复算。",
+  "autoplay": false,
+  "expression": "(A∩B)^c = A^c∪B^c",
+  "operation": "equality",
+  "sets": [
+    {
+      "name": "A",
+      "elements": [
+        "1",
+        "2"
+      ],
+      "color": "#3157a4"
+    },
+    {
+      "name": "B",
+      "elements": [
+        "2",
+        "3"
+      ],
+      "color": "#167c80"
+    }
+  ],
+  "universe": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "result": true,
+  "result_display": "真",
+  "result_type": "truth",
+  "diagram": "elements",
+  "relation": [],
+  "from_set": "",
+  "to_set": "",
+  "base_set": "",
+  "checks": [
+    {
+      "name": "等式验证",
+      "value": "(A∩B)^c = A^c∪B^c",
+      "status": "已核验"
+    }
+  ],
+  "steps": [
+    {
+      "title": "分别计算两边",
+      "body": "左边 (A∩B)^c；右边 A^c∪B^c"
+    },
+    {
+      "title": "比较结果",
+      "body": "两边相等"
+    }
+  ],
+  "theme": "dark",
+  "notes": "集合图由通用集合解析器和渲染器生成；不是为每个例题单独写的页面。",
+  "输出名": "集合等式.html",
+  "场景名": "集合等式.json"
+}

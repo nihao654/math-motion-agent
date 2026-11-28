@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看见变换 · 在线画廊 | Math Motion</title>
+<meta name="description" content="看见变换智能体：把数学结构编译成可交互 HTML。15 类图型、159 项测试、零第三方依赖、全离线。">
+<meta property="og:title" content="看见变换 · 在线画廊">
+<meta property="og:description" content="15 类可交互数学演示，全部零依赖、可离线运行。">
+<meta property="og:image" content="https://nihao654.github.io/math-motion-agent/文档/截图/黎曼几何.webp">
+<style>
+  :root {
+    --bg: #040912;
+    --bg-2: #071425;
+    --panel: #0a1728;
+    --line: #18314a;
+    --line-soft: rgba(24, 49, 74, .62);
+    --text: #e8f2ff;
+    --muted: #8aa0b8;
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --violet: #a78bfa;
+    --radius: 18px;
+    --wrap: 1240px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    background:
+      radial-gradient(1000px 560px at 78% -12%, rgba(34, 211, 238, .16), transparent 62%),
+      radial-gradient(760px 440px at 4% 18%, rgba(251, 191, 36, .07), transparent 64%),
+      linear-gradient(180deg, #040912 0%, #071425 52%, #040912 100%);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  .wrap { width: min(var(--wrap), calc(100% - 48px)); margin: 0 auto; }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(30, 58, 95, .32) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30, 58, 95, .32) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: .55;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 72%);
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 72%);
+  }
+
+  /* nav */
+  .site-nav {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(4, 9, 18, .72);
+    border-bottom: 1px solid rgba(24, 49, 74, .55);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .nav-inner { height: 68px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: grid; place-items: center;
+    font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 23px;
+    color: #04121c;
+    background: linear-gradient(135deg, var(--cyan), var(--green) 62%, var(--amber));
+    box-shadow: 0 8px 22px rgba(34, 211, 238, .24);
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+  .brand-text strong { font-size: 15px; letter-spacing: .12em; }
+  .brand-text small { margin-top: 6px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 9px; letter-spacing: .24em; color: var(--muted); }
+  .nav-links { display: flex; align-items: center; gap: 28px; font-size: 13px; color: #b6c7da; }
+  .nav-links a { transition: color .2s; }
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-gh {
+    padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px;
+    color: var(--text) !important; background: rgba(10, 23, 40, .7);
+  }
+  .nav-gh span { color: var(--cyan); }
+
+  /* hero */
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(320px, .78fr);
+    gap: 54px; align-items: center; padding-top: 92px; padding-bottom: 78px;
+  }
+  .eyebrow {
+    margin: 0 0 14px; font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 11px; letter-spacing: .26em; color: var(--cyan); text-transform: uppercase;
+  }
+  h1 {
+    margin: 0; font-size: clamp(46px, 6.1vw, 78px); line-height: 1.06;
+    letter-spacing: -.035em; font-weight: 800;
+    text-wrap: balance;
+  }
+  h1 span {
+    background: linear-gradient(92deg, #cffafe 0%, #67e8f9 34%, #34d399 68%, #fbbf24 110%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede { max-width: 610px; margin: 22px 0 0; color: #a7b8ca; font-size: 16px; line-height: 1.8; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 20px; border-radius: 999px; font-size: 14px; font-weight: 650;
+    border: 1px solid transparent; transition: transform .2s, box-shadow .2s, border-color .2s, background .2s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary {
+    color: #04121c; background: linear-gradient(120deg, #67e8f9, #34d399 62%, #a7f3d0);
+    box-shadow: 0 12px 30px rgba(34, 211, 238, .22);
+  }
+  .btn-primary:hover { box-shadow: 0 16px 38px rgba(34, 211, 238, .32); }
+  .btn-ghost { color: var(--text); border-color: var(--line); background: rgba(10, 23, 40, .62); }
+  .btn-ghost:hover { border-color: rgba(34, 211, 238, .55); background: rgba(10, 30, 48, .8); }
+
+  .stats { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 40px; }
+  .stats div { display: flex; flex-direction: column; min-width: 78px; padding-right: 24px; border-right: 1px solid var(--line-soft); }
+  .stats div:last-child { border-right: 0; padding-right: 0; }
+  .stats b { font-size: 28px; line-height: 1; font-weight: 750; letter-spacing: -.02em; }
+  .stats span { margin-top: 7px; font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+
+  .hero-art { position: relative; min-height: 390px; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(2px); }
+  .orb-a {
+    width: 280px; height: 280px; right: 10px; top: 12px;
+    background: radial-gradient(circle at 36% 30%, rgba(34, 211, 238, .34), rgba(8, 29, 45, .12) 58%, transparent 70%);
+    border: 1px solid rgba(34, 211, 238, .25);
+    box-shadow: inset 0 0 80px rgba(34, 211, 238, .12), 0 0 80px rgba(34, 211, 238, .12);
+  }
+  .orb-b {
+    width: 180px; height: 180px; left: 20px; bottom: 20px;
+    background: radial-gradient(circle at 40% 35%, rgba(251, 191, 36, .24), rgba(251, 191, 36, .02) 62%, transparent 72%);
+    border: 1px solid rgba(251, 191, 36, .18);
+  }
+  .formula {
+    position: absolute; right: 20px; top: 30px; z-index: 2;
+    font-family: Georgia, "Times New Roman", serif; font-style: italic;
+    font-size: 20px; color: rgba(207, 250, 254, .72); letter-spacing: .04em;
+  }
+  .art-card {
+    position: absolute; left: 0; top: 100px; width: min(330px, 88%); z-index: 3;
+    padding: 20px 21px 18px; border-radius: 18px;
+    background: linear-gradient(145deg, rgba(11, 32, 51, .96), rgba(6, 18, 30, .94));
+    border: 1px solid rgba(34, 211, 238, .26);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, .34);
+  }
+  .art-k { font-family: "SFMono-Regular", Consolas, monospace; font-size: 9.5px; letter-spacing: .2em; color: var(--cyan); }
+  .art-row { display: flex; align-items: center; gap: 8px; margin: 18px 0 15px; font-family: "SFMono-Regular", Consolas, monospace; font-size: 10.5px; color: #c7d7e6; }
+  .art-row b { font-weight: 600; }
+  .art-row i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(34, 211, 238, .1), rgba(34, 211, 238, .7), rgba(34, 211, 238, .1)); }
+  .art-bar { height: 5px; border-radius: 99px; background: #0d2639; overflow: hidden; }
+  .art-bar span { display: block; width: 74%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--green)); box-shadow: 0 0 14px rgba(52, 211, 153, .6); }
+  .art-card p { margin: 14px 0 0; font-size: 11px; color: var(--muted); }
+
+  /* gallery */
+  .gallery { padding: 28px 0 84px; }
+  .section-head { display: flex; align-items: end; justify-content: space-between; gap: 36px; margin-bottom: 24px; }
+  .section-head h2, .local h2 { margin: 0; font-size: clamp(30px, 3.6vw, 42px); letter-spacing: -.025em; line-height: 1.15; }
+  .section-head > p { max-width: 440px; margin: 0; color: var(--muted); font-size: 13.5px; text-align: right; }
+  .filters { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 24px; }
+  .filter {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); color: #b6c7da; background: rgba(9, 21, 37, .6);
+    font: inherit; font-size: 12.5px; transition: .2s;
+  }
+  .filter span { color: var(--muted); font-family: "SFMono-Regular", Consolas, monospace; font-size: 10.5px; }
+  .filter:hover { border-color: rgba(34, 211, 238, .45); color: var(--text); }
+  .filter.active { color: #04121c; border-color: transparent; background: linear-gradient(120deg, #67e8f9, #34d399); font-weight: 700; }
+  .filter.active span { color: rgba(4, 18, 28, .66); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(276px, 1fr)); gap: 20px; }
+  .card {
+    display: flex; flex-direction: column; overflow: hidden;
+    border-radius: var(--radius); border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(13, 30, 50, .84), rgba(7, 18, 32, .94));
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .card:hover {
+    transform: translateY(-5px); border-color: rgba(34, 211, 238, .5);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, .36), 0 0 0 1px rgba(34, 211, 238, .1);
+  }
+  .thumb { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #071425; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform .55s ease; }
+  .card:hover .thumb img { transform: scale(1.035); }
+  .thumb::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 52%, rgba(4, 9, 18, .52) 100%);
+    pointer-events: none;
+  }
+  .badge {
+    position: absolute; left: 12px; top: 12px; z-index: 2;
+    padding: 4px 9px; border-radius: 999px;
+    font-size: 10.5px; letter-spacing: .04em; color: #d9f7ff;
+    background: rgba(4, 14, 24, .72); border: 1px solid rgba(103, 232, 249, .28);
+    backdrop-filter: blur(8px);
+  }
+  .open {
+    position: absolute; right: 12px; bottom: 12px; z-index: 2;
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 11px; color: #04121c; background: linear-gradient(120deg, #67e8f9, #34d399);
+    opacity: 0; transform: translateY(4px); transition: .22s;
+  }
+  .card:hover .open { opacity: 1; transform: translateY(0); }
+  .card-body { padding: 16px 18px 18px; }
+  .card-body h3 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
+  .card-body p { min-height: 44px; margin: 7px 0 13px; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span {
+    padding: 3px 8px; border-radius: 6px; font-size: 10.5px;
+    color: #9fd8e6; background: rgba(34, 211, 238, .07);
+    border: 1px solid rgba(34, 211, 238, .14);
+  }
+  .tags span:nth-child(2) { color: #a7e8c8; background: rgba(52, 211, 153, .06); border-color: rgba(52, 211, 153, .14); }
+  [hidden] { display: none !important; }
+
+  /* local */
+  .local {
+    display: grid; grid-template-columns: 1fr minmax(380px, .92fr); gap: 52px; align-items: center;
+    padding: 58px 0 92px; border-top: 1px solid var(--line-soft);
+  }
+  .local-copy p:not(.eyebrow) { max-width: 520px; color: var(--muted); font-size: 14px; }
+  .local-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .local-meta span { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line); color: #b6c7da; font-size: 11px; background: rgba(9, 21, 37, .6); }
+  .code-card {
+    overflow: hidden; border-radius: 16px; border: 1px solid var(--line);
+    background: #06101d; box-shadow: 0 24px 50px rgba(0, 0, 0, .3);
+  }
+  .code-head { display: flex; align-items: center; justify-content: space-between; padding: 11px 15px; border-bottom: 1px solid var(--line-soft); }
+  .code-head span { font-family: "SFMono-Regular", Consolas, monospace; font-size: 10.5px; letter-spacing: .12em; color: var(--muted); }
+  .code-head button {
+    padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    font: inherit; font-size: 11px; color: #b6c7da;
+    background: rgba(34, 211, 238, .07); border: 1px solid rgba(34, 211, 238, .2);
+  }
+  .code-head button:hover { color: var(--cyan); }
+  .code-card pre { margin: 0; padding: 18px 18px 8px; overflow-x: auto; }
+  .code-card code { font-family: "SFMono-Regular", Consolas, "Cascadia Code", monospace; font-size: 12px; line-height: 1.8; color: #cfe8f5; }
+  .code-note { margin: 0; padding: 0 18px 18px; font-size: 11px; color: var(--muted); }
+  .code-note code { padding: 2px 5px; border-radius: 4px; background: rgba(34, 211, 238, .08); color: #9fd8e6; font-size: 10.5px; }
+
+  /* footer */
+  .site-footer { border-top: 1px solid var(--line-soft); padding: 28px 0 38px; }
+  .footer-inner { display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 11.5px; }
+  .footer-inner p { margin: 0; }
+  .footer-inner a { color: #b6c7da; }
+  .footer-inner a:hover { color: var(--cyan); }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 62px; padding-bottom: 52px; }
+    .hero-art { min-height: 300px; order: 2; }
+    .art-card { top: 50px; }
+    .orb-a { width: 230px; height: 230px; right: 4%; }
+    .section-head { align-items: start; flex-direction: column; gap: 12px; }
+    .section-head > p { text-align: left; }
+    .local { grid-template-columns: 1fr; gap: 28px; padding-bottom: 64px; }
+  }
+  @media (max-width: 640px) {
+    .wrap { width: calc(100% - 32px); }
+    .nav-links a:not(.nav-gh) { display: none; }
+    .hero { padding-top: 44px; }
+    h1 { font-size: 42px; }
+    .stats { gap: 16px; }
+    .stats div { padding-right: 14px; min-width: 62px; }
+    .stats b { font-size: 23px; }
+    .hero-art { display: none; }
+    .grid { grid-template-columns: 1fr; }
+    .footer-inner { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="https://github.com/nihao654/math-motion-agent">
+      <span class="brand-mark">∫</span>
+      <span class="brand-text"><strong>看见变换</strong><small>MATH MOTION</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#gallery">画廊</a>
+      <a href="#local">本地运行</a>
+      <a class="nav-gh" href="https://github.com/nihao654/math-motion-agent" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">ONLINE GALLERY · 15 INTERACTIVE DEMOS</p>
+      <h1>把数学结构<br><span>变成可以玩的东西</span></h1>
+      <p class="lede">拖拽、滑杆、播放、逐帧读数。每一张图都由本地引擎渲染，数学结果由独立核验器复算；核验不过，就不出图。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#gallery">开始探索 <span>↓</span></a>
+        <a class="btn btn-ghost" href="https://github.com/nihao654/math-motion-agent" target="_blank" rel="noreferrer">查看源码 <span>↗</span></a>
+      </div>
+      <div class="stats" aria-label="项目数据">
+        <div><b>15</b><span>类图型</span></div>
+        <div><b>159</b><span>项测试</span></div>
+        <div><b>0</b><span>第三方依赖</span></div>
+        <div><b>0</b><span>API 成本</span></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+      <div class="formula">f : M → ℝ</div>
+      <div class="art-card">
+        <span class="art-k">VERIFIED PIPELINE</span>
+        <div class="art-row"><b>SCENE</b><i></i><b>VERIFY</b><i></i><b>CANVAS</b></div>
+        <div class="art-bar"><span></span></div>
+        <p>独立核验通过后才生成页面。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gallery wrap" id="gallery">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">THE GALLERY</p>
+        <h2>挑一张图，直接玩</h2>
+      </div>
+      <p>全部为单文件 HTML。点击卡片打开演示；页面内可拖拽、调参、播放。</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="按类别筛选">
+      <button class="filter active" data-filter="all">全部 <span>15</span></button>
+      <button class="filter" data-filter="algebra">集合与代数 <span>4</span></button>
+      <button class="filter" data-filter="analysis">分析与概率 <span>4</span></button>
+      <button class="filter" data-filter="optimization">最优化 <span>4</span></button>
+      <button class="filter" data-filter="geometry">几何与拓扑 <span>3</span></button>
+    </div>
+
+    <div class="grid" id="grid">
+      <a class="card" data-cat="algebra" href="demo/集合可视化.html">
+        <div class="thumb"><img src="../文档/截图/集合交集.webp" alt="集合可视化预览" loading="lazy"><span class="badge">集合论</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>集合可视化</h3><p>三集合维恩图、幂集 Hasse 图、笛卡尔积与关系图。</p><div class="tags"><span>2D</span><span>独立核验</span></div></div>
+      </a>
+      <a class="card" data-cat="algebra" href="demo/线性变换.html">
+        <div class="thumb"><img src="../文档/截图/线性变换.webp" alt="线性变换预览" loading="lazy"><span class="badge">线性代数</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>线性变换</h3><p>2×2 矩阵如何拉伸、旋转、翻转平面；基向量像与行列式同步读数。</p><div class="tags"><span>2D</span><span>拖拽调参</span></div></div>
+      </a>
+      <a class="card" data-cat="algebra" href="demo/特征向量.html">
+        <div class="thumb"><img src="../文档/截图/特征向量.webp" alt="特征向量预览" loading="lazy"><span class="badge">高等代数</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>特征向量</h3><p>单位圆变椭圆；特征方向只拉伸、不转向。</p><div class="tags"><span>2D</span><span>动画</span></div></div>
+      </a>
+      <a class="card" data-cat="algebra" href="demo/Burnside引理.html">
+        <div class="thumb"><img src="../文档/截图/Burnside.webp" alt="Burnside 引理预览" loading="lazy"><span class="badge">近世代数</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>Burnside 引理</h3><p>平面 D4 与立体 A4 的着色计数对比。</p><div class="tags"><span>3D</span><span>群作用</span></div></div>
+      </a>
+
+      <a class="card" data-cat="analysis" href="demo/导数切线.html">
+        <div class="thumb"><img src="../文档/截图/导数切线.webp" alt="导数切线预览" loading="lazy"><span class="badge">数学分析</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>导数切线</h3><p>割线随 h→0 逼近切线，把导数定义画成动画。</p><div class="tags"><span>2D</span><span>逐帧</span></div></div>
+      </a>
+      <a class="card" data-cat="analysis" href="demo/向量场.html">
+        <div class="thumb"><img src="../文档/截图/向量场.webp" alt="向量场预览" loading="lazy"><span class="badge">常微分方程</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>向量场</h3><p>线性系统的向量场、RK4 相轨线与稳定性。</p><div class="tags"><span>2D</span><span>RK4</span></div></div>
+      </a>
+      <a class="card" data-cat="analysis" href="demo/保角映射.html">
+        <div class="thumb"><img src="../文档/截图/保角映射.webp" alt="保角映射预览" loading="lazy"><span class="badge">复变函数</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>保角映射</h3><p>z^p 把角度放大 p 倍；临界点附近失效。</p><div class="tags"><span>2D</span><span>网格变形</span></div></div>
+      </a>
+      <a class="card" data-cat="analysis" href="demo/中心极限.html">
+        <div class="thumb"><img src="../文档/截图/中心极限.webp" alt="中心极限定理预览" loading="lazy"><span class="badge">概率统计</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>中心极限定理</h3><p>标准化和的直方图随 n 增大收敛到 N(0,1)。</p><div class="tags"><span>2D</span><span>播放</span></div></div>
+      </a>
+
+      <a class="card" data-cat="optimization" href="demo/最速下降.html">
+        <div class="thumb"><img src="../文档/截图/最速下降.webp" alt="最速下降预览" loading="lazy"><span class="badge">最优化</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>最速下降</h3><p>3D 抛物面 + 2D 等高线锯齿；精确线搜索与正交性。</p><div class="tags"><span>3D</span><span>可播放</span></div></div>
+      </a>
+      <a class="card" data-cat="optimization" href="demo/水平集.html">
+        <div class="thumb"><img src="../文档/截图/水平集.webp" alt="水平集预览" loading="lazy"><span class="badge">最优化</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>水平集</h3><p>曲面被水平面切片，截线投影成等高线。</p><div class="tags"><span>3D</span><span>切片</span></div></div>
+      </a>
+      <a class="card" data-cat="optimization" href="demo/牛顿法.html">
+        <div class="thumb"><img src="../文档/截图/牛顿法.webp" alt="牛顿法预览" loading="lazy"><span class="badge">最优化</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>牛顿法</h3><p>牛顿方向一步到最优点，最速下降只走锯齿。</p><div class="tags"><span>2D</span><span>方向对比</span></div></div>
+      </a>
+      <a class="card" data-cat="optimization" href="demo/FONC.html">
+        <div class="thumb"><img src="../文档/截图/FONC.webp" alt="FONC 预览" loading="lazy"><span class="badge">最优化</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>一阶必要条件</h3><p>椭圆可行域、梯度与可行方向锥的夹角判定。</p><div class="tags"><span>2D</span><span>可行方向锥</span></div></div>
+      </a>
+
+      <a class="card" data-cat="geometry" href="demo/拓扑曲面.html">
+        <div class="thumb"><img src="../文档/截图/拓扑曲面.webp" alt="拓扑曲面预览" loading="lazy"><span class="badge">拓扑</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>拓扑曲面</h3><p>Möbius 带、Klein 瓶、环面、球面；拖拽旋转、滚轮缩放。</p><div class="tags"><span>3D</span><span>拖拽旋转</span></div></div>
+      </a>
+      <a class="card" data-cat="geometry" href="demo/微分几何.html">
+        <div class="thumb"><img src="../文档/截图/微分几何.webp" alt="微分几何预览" loading="lazy"><span class="badge">微分几何</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>等距曲面族</h3><p>螺旋面 ↔ 悬链面的等距族，切一帧看弯曲。</p><div class="tags"><span>3D</span><span>等距</span></div></div>
+      </a>
+      <a class="card" data-cat="geometry" href="demo/黎曼几何.html">
+        <div class="thumb"><img src="../文档/截图/黎曼几何.webp" alt="黎曼几何预览" loading="lazy"><span class="badge">黎曼几何</span><span class="open">打开演示 ↗</span></div>
+        <div class="card-body"><h3>平行移动与 Holonomy</h3><p>球面纬线上的平行移动；绕一圈，向量转过的角度等于曲率积分。</p><div class="tags"><span>3D</span><span>Holonomy</span></div></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="local wrap" id="local">
+    <div class="local-copy">
+      <p class="eyebrow">RUN IT LOCALLY</p>
+      <h2>离线，零依赖</h2>
+      <p>只需要 Python 3.10+。不需要 pip install，不需要 API Key。克隆后直接跑，生成的 HTML 可以断网双击打开。</p>
+      <div class="local-meta"><span>Python 3.10+</span><span>单文件 HTML</span><span>MIT License</span></div>
+    </div>
+    <div class="code-card">
+      <div class="code-head"><span>bash</span><button data-copy>复制</button></div>
+      <pre><code id="code">git clone https://github.com/nihao654/math-motion-agent.git
+cd math-motion-agent
+py 智能体架构\运行智能体.py "A={1,2,3}, B={2,3,4}，求 A∩B"</code></pre>
+      <p class="code-note">输出写入 <code>输出/</code>，双击 HTML 即可离线打开。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>看见变换智能体 · Math Motion</p>
+    <p>MIT © 2026 Liu Zhanjun · <a href="https://github.com/nihao654/math-motion-agent">GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+  const filters = Array.from(document.querySelectorAll('.filter'));
+  const cards = Array.from(document.querySelectorAll('.card'));
+  filters.forEach((button) => {
+    button.addEventListener('click', () => {
+      filters.forEach((item) => item.classList.toggle('active', item === button));
+      const value = button.dataset.filter;
+      cards.forEach((card) => {
+        card.hidden = value !== 'all' && card.dataset.cat !== value;
+      });
+    });
+  });
+
+  const copyButton = document.querySelector('[data-copy]');
+  if (copyButton) {
+    copyButton.addEventListener('click', async () => {
+      const text = document.getElementById('code').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      copyButton.textContent = '已复制';
+      setTimeout(() => { copyButton.textContent = '复制'; }, 1600);
+    });
+  }
+</script>
+</body>
+</html>

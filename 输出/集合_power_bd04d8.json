@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "type": "set_theory_visualization",
+  "title": "集合可视化：P(A)",
+  "subtitle": "输入任意有限集合题，自动解析运算并选择图形；结果由独立核验器复算。",
+  "autoplay": false,
+  "expression": "P(A)",
+  "operation": "power",
+  "sets": [
+    {
+      "name": "A",
+      "elements": [
+        "1",
+        "2",
+        "3"
+      ],
+      "color": "#3157a4"
+    }
+  ],
+  "universe": [
+    "1",
+    "2",
+    "3"
+  ],
+  "result": [
+    "∅",
+    "{1}",
+    "{2}",
+    "{3}",
+    "{1, 2}",
+    "{1, 3}",
+    "{2, 3}",
+    "{1, 2, 3}"
+  ],
+  "result_display": "{∅, {1}, {2}, {3}, {1, 2}, {1, 3}, {2, 3}, {1, 2, 3}}",
+  "result_type": "power",
+  "diagram": "lattice",
+  "relation": [],
+  "from_set": "",
+  "to_set": "",
+  "base_set": "A",
+  "checks": [
+    {
+      "name": "|A|",
+      "value": 3,
+      "status": "已核验"
+    },
+    {
+      "name": "结果基数",
+      "value": 8,
+      "status": "已核验"
+    }
+  ],
+  "steps": [
+    {
+      "title": "写出集合",
+      "body": "A={1, 2, 3}"
+    },
+    {
+      "title": "执行集合运算",
+      "body": "P(A)"
+    },
+    {
+      "title": "得到结果",
+      "body": "{∅, {1}, {2}, {3}, {1, 2}, {1, 3}, {2, 3}, {1, 2, 3}}"
+    },
+    {
+      "title": "幂集",
+      "body": "P(A) 一共有 8 个子集。"
+    }
+  ],
+  "theme": "dark",
+  "notes": "集合图由通用集合解析器和渲染器生成；不是为每个例题单独写的页面。",
+  "输出名": "集合_power_bd04d8.html",
+  "场景名": "集合_power_bd04d8.json"
+}

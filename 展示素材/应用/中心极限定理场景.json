@@ -1,0 +1,16 @@
+{
+  "type": "central_limit_theorem",
+  "title": "中心极限定理：n 越大越像正态",
+  "theme": "dark",
+  "distribution": { "kind": "uniform", "a": 0.0, "b": 1.0 },
+  "nFrames": [1, 2, 3, 5, 8, 12, 20, 30],
+  "samples": 4000,
+  "bins": 24,
+  "seed": 20261124,
+  "expected": {
+    "mean": 0.5,
+    "std": 0.28867513459481287,
+    "varianceOfUniform": 0.08333333333333333,
+    "limiting": "N(0,1)"
+  }
+}

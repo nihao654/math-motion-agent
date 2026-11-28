@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 密钥与本地配置
+.env
+
+# 生成物（保留场景 JSON，它们是示例输入）
+输出/*
+!输出/*.json
+输出/_对比截图/
+输出/场景缓存/
+输出/运行记录.json
+
+# 演示目录里的运行日志与图片
+展示素材/应用/运行记录.json
+展示素材/**/*.png
+展示素材/**/*.jpg
+
+# 备份文件（即使出现也不入库）
+*.bak
+*.bak[0-9]
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-mode="精致">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>集合可视化：(A∪B)∩C</title>
+<style>
+
+:root, [data-theme="dark"]{
+  --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
+  --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
+  --accent:#ffb454; --accent-soft:rgba(255,180,84,.12);
+  --cyan:#59e3ff; --red:#ff6b6b; --ok:#34d399; --bad:#f87171;
+  --teal:#49e0c2; --teal-soft:rgba(73,224,194,.12);
+  --amber:#f3b34c; --amber-soft:rgba(243,179,76,.12);
+  --grad:#ff6b6b; --tan:#60a5fa;
+  --omega:#49c6ff; --x1:#f87171; --x2:#34d399;
+  --glow-1:rgba(255,180,84,.09); --glow-2:rgba(89,227,255,.07);
+  --canvas-glow:rgba(255,180,84,.05);
+  --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
+}
+[data-theme="light"]{
+  --bg:#f5f1e7; --panel:#fbf8f1; --panel-2:#f3eee3;
+  --ink:#1d2937; --muted:#5d6b7c; --dim:#7c8796; --line:rgba(47,63,80,.15);
+  --accent:#b45309; --accent-soft:rgba(180,83,9,.10);
+  --cyan:#0f6f9e; --red:#c0392b; --ok:#0e8a66; --bad:#c0392b;
+  --teal:#0e8a7a; --teal-soft:rgba(14,138,122,.10);
+  --amber:#a16207; --amber-soft:rgba(161,98,7,.10);
+  --grad:#c0392b; --tan:#2563eb;
+  --omega:#1f6f9e; --x1:#c0392b; --x2:#0e8a66;
+  --glow-1:rgba(180,83,9,.08); --glow-2:rgba(15,111,158,.06);
+  --canvas-glow:rgba(180,83,9,.04);
+  --halo:#f5f1e7; --shadow:0 24px 60px rgba(60,45,25,.12);
+}
+
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh; color:var(--ink);
+  background:
+    radial-gradient(1100px 600px at 8% -8%, var(--glow-1), transparent 60%),
+    radial-gradient(900px 560px at 94% 2%, var(--glow-2), transparent 62%),
+    var(--bg);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.32;
+  background-image:radial-gradient(var(--line) .6px, transparent .6px);
+  background-size:26px 26px; mask-image:linear-gradient(to bottom, #000, transparent 72%);
+}
+.wrap{max-width:1460px; margin:0 auto; padding:30px 26px 60px; position:relative}
+.top{display:flex; justify-content:space-between; gap:24px; align-items:flex-start; margin-bottom:22px}
+.kicker{font-size:12px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; margin-bottom:10px}
+h1{margin:0 0 10px; font-size:clamp(26px,3vw,40px); line-height:1.2;
+  font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-weight:700}
+h1 em{font-style:normal; color:var(--accent)}
+.sub{margin:0; max-width:920px; color:var(--muted); font-size:14.5px; line-height:1.8}
+.top-actions{display:flex; gap:9px; flex-wrap:wrap; justify-content:flex-end; align-items:flex-start}
+.theme-btn,.nav-btn{
+  flex:0 0 auto; border:1px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:999px; padding:10px 15px; font-size:13px; cursor:pointer; white-space:nowrap;
+  box-shadow:0 6px 20px rgba(0,0,0,.12); transition:.2s; text-decoration:none; display:inline-block;
+}
+.theme-btn:hover,.nav-btn:hover{border-color:var(--accent); transform:translateY(-1px)}
+.app{display:grid; grid-template-columns:minmax(0,1.42fr) minmax(350px,.78fr); gap:22px; align-items:start}
+.left-col{display:grid; gap:22px; align-content:start; min-width:0}
+.left-col > .card,.notes-grid > .card{min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel-2));
+  border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow)}
+.stage{padding:15px 16px 13px}
+.stagebar{display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:9px}
+.stage-title{font-size:12px; letter-spacing:.12em; color:var(--muted); text-transform:uppercase}
+.stage-actions{display:flex; gap:8px; flex-wrap:wrap}
+.btn{border:1px solid var(--line); background:rgba(148,163,184,.06); color:var(--ink);
+  border-radius:10px; padding:8px 12px; font-size:12.5px; cursor:pointer; transition:.18s;
+  display:inline-flex; align-items:center; gap:6px}
+.btn:hover{border-color:var(--accent); background:var(--accent-soft)}
+.btn.primary{border-color:var(--accent); background:var(--accent-soft)}
+.btn.primary:hover{filter:brightness(1.12)}
+.canvas-wrap{border-radius:16px; border:1px solid var(--line); overflow:hidden;
+  background:radial-gradient(520px 360px at 50% 45%, var(--canvas-glow), transparent 72%), var(--panel-2)}
+canvas{display:block; width:100%; height:auto; touch-action:none}
+.caption{margin:11px 4px 4px; color:var(--muted); font-size:13.5px; line-height:1.75; min-height:44px}
+.caption b{color:var(--ink); font-weight:600}
+.legend{display:flex; flex-wrap:wrap; gap:8px 16px; margin:7px 4px 0; color:var(--muted); font-size:12px}
+.legend span{display:inline-flex; align-items:center; gap:7px}
+.swatch{width:16px; height:4px; border-radius:2px; display:inline-block}
+.dot-sw{width:9px; height:9px; border-radius:50%; display:inline-block}
+.steps{display:flex; gap:6px; flex-wrap:wrap}
+.step-chip{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line);
+  background:transparent; color:var(--muted); border-radius:999px; padding:6px 11px 6px 7px;
+  font-size:12.5px; cursor:pointer; transition:.18s}
+.step-chip b{width:20px; height:20px; display:grid; place-items:center; border-radius:50%;
+  background:rgba(148,163,184,.14); color:var(--ink); font-size:11px; font-weight:700}
+.step-chip:hover{color:var(--ink); border-color:var(--accent)}
+.step-chip.active{color:var(--ink); border-color:var(--accent); background:var(--accent-soft)}
+.step-chip.active b{background:var(--accent); color:#041512}
+.steps-card{padding:17px 20px 15px}
+.steps-card h2{margin:0 0 13px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
+.steps-card ol.steps-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 26px; margin:0; padding:0; list-style:none; counter-reset:s}
+.steps-card ol.steps-list li{counter-increment:s; position:relative; padding:0 0 0 40px; font-size:12.8px; color:var(--muted); line-height:1.72}
+.steps-card ol.steps-list li::before{content:counter(s); position:absolute; left:0; top:0; width:25px; height:25px;
+  border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font-size:11.5px; color:var(--muted);
+  background:rgba(148,163,184,.05)}
+.steps-card ol.steps-list li.active::before{background:var(--accent); border-color:var(--accent); color:#041512}
+.steps-card b{display:block; color:var(--ink); font-weight:600; margin-bottom:2px}
+.tablecard{padding:14px 16px 12px; min-width:0}
+.tablehead{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:0 2px 8px}
+.tablehead h2{margin:0; font-size:14px; letter-spacing:.06em; color:var(--muted); font-weight:600}
+.tablehead span{font-size:11.5px; color:var(--dim)}
+.table-wrap{overflow:auto; max-width:100%; min-width:0}
+table.iter{width:100%; border-collapse:collapse; font-size:11.8px; font-variant-numeric:tabular-nums}
+table.iter th{color:var(--dim); font-weight:500; text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap}
+table.iter th:first-child,table.iter td:first-child{text-align:left}
+table.iter td{color:var(--muted); text-align:right; padding:6px 8px; border-bottom:1px dashed var(--line); white-space:nowrap}
+table.iter tr:last-child td{border-bottom:0}
+table.iter tbody tr{cursor:pointer; transition:.15s}
+table.iter tbody tr:hover td{color:var(--ink); background:rgba(148,163,184,.04)}
+table.iter tbody tr.active td{color:var(--ink); background:var(--accent-soft)}
+table.iter tbody tr.active td:first-child{color:var(--accent); font-weight:700}
+.mapcard{padding:15px 16px 12px}
+.maphead{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:0 4px 8px}
+.maphead h2{margin:0; font-size:14px; letter-spacing:.06em; color:var(--muted); font-weight:600}
+.maphead span{font-size:11.5px; color:var(--dim); text-align:right}
+.panel{display:grid; gap:16px}
+.panel .card{padding:17px 17px 16px}
+.panel h2{margin:0 0 12px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
+.control-row{display:grid; grid-template-columns:56px minmax(0,1fr) 64px; gap:9px; align-items:center; font-size:12.5px; color:var(--muted); margin-bottom:9px}
+.control-row output{text-align:right; color:var(--ink); font-variant-numeric:tabular-nums}
+input[type=range]{width:100%; accent-color:var(--accent); cursor:pointer}
+.presets{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 11px}
+.preset{border:1px solid var(--line); background:transparent; color:var(--muted); border-radius:999px;
+  padding:5px 10px; font-size:11.5px; cursor:pointer; transition:.18s}
+.preset:hover{color:var(--ink); border-color:var(--accent)}
+.preset.active{color:var(--ink); border-color:var(--accent); background:var(--accent-soft)}
+.row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.过程控件{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:12px 4px 0;
+  padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:rgba(148,163,184,.05)}
+.过程控件 input[type=range]{flex:1; min-width:180px}
+.过程标签{font-size:12px; color:var(--muted); white-space:nowrap}
+.过程读数{font-size:12px; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:10px; padding:3px; gap:3px; margin:2px 0 10px}
+.seg button{border:0; background:transparent; color:var(--muted); padding:6px 12px; border-radius:7px; font-size:12.5px; cursor:pointer}
+.seg button.active{background:var(--accent-soft); color:var(--ink)}
+.seg button:disabled{opacity:.35; cursor:default}
+.toggles{display:grid; gap:6px; margin:10px 0 12px; font-size:12.5px; color:var(--muted)}
+.toggles label{display:flex; align-items:center; gap:8px; cursor:pointer}
+.toggles input{accent-color:var(--accent)}
+.kv{display:grid; grid-template-columns:118px minmax(0,1fr); gap:5px 10px; font-size:12.5px; line-height:1.65}
+.kv dt{color:var(--dim)}
+.kv dd{margin:0; color:var(--ink); font-family:"Cambria Math","STIX Two Math",serif; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.kv dd .pos{color:var(--accent)}
+.kv dd .neg{color:var(--bad)}
+ul.checks{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+ul.checks li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding-bottom:9px; border-bottom:1px dashed var(--line)}
+ul.checks li:last-child{border-bottom:0; padding-bottom:0}
+ul.checks .cn{font-size:12.5px; color:var(--ink)}
+ul.checks .ce{font-size:11px; color:var(--dim); font-family:"Cambria Math","STIX Two Math",serif}
+ul.checks .cs{font-size:11px; align-self:start; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--accent)}
+ul.checks .cs.失败{color:var(--bad); border-color:rgba(248,113,113,.4)}
+.definition p,.explain p,.param p,.multi p,.linkcard p{margin:0; color:var(--muted); font-size:12.8px; line-height:1.8}
+.definition code,.explain code,.param code{
+  font-family:"Cambria Math","STIX Two Math",monospace; color:var(--ink);
+  background:rgba(148,163,184,.07); border:1px solid var(--line); border-radius:6px; padding:1px 5px;
+}
+.notes{margin-top:22px}
+.notes-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:start}
+.notes .card{padding:18px 20px 17px}
+.notes .param{grid-row:span 2}
+.notes h2{margin:0 0 11px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
+.notes p{margin:0; color:var(--muted); font-size:12.8px; line-height:1.8}
+.notes p b{color:var(--ink)}
+.formula{margin:9px 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+  background:rgba(0,0,0,.14); font-family:"Cambria Math","STIX Two Math",monospace;
+  color:var(--ink); font-size:12.5px; line-height:1.9; white-space:pre-wrap}
+.notes .tag,.multi .tag{display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line);
+  color:var(--accent); margin-right:6px; font-family:"Cambria Math","STIX Two Math",serif}
+.circle-box{display:grid; grid-template-columns:190px minmax(0,1fr); gap:12px; align-items:center; margin-top:10px}
+.circle-box svg{width:190px; height:auto; border:1px solid var(--line); border-radius:12px; background:rgba(148,163,184,.03)}
+.circle-box p{margin:0}
+.linkcard a{color:var(--accent); font-weight:600; text-decoration:none}
+.linkcard a:hover{text-decoration:underline}
+details.card{padding:13px 17px}
+details summary{cursor:pointer; color:var(--muted); font-size:13px; letter-spacing:.03em}
+details pre{margin:12px 0 8px; max-height:300px; overflow:auto; background:rgba(0,0,0,.18);
+  border:1px solid var(--line); border-radius:10px; padding:12px; font-size:11px; line-height:1.6;
+  color:var(--muted); font-family:ui-monospace,Consolas,monospace}
+footer{margin-top:26px; color:var(--dim); font-size:11.5px; line-height:1.8; text-align:center}
+footer a{color:var(--muted)}
+@media (max-width:1080px){
+  .app{grid-template-columns:1fr}
+  .wrap{padding:22px 16px 46px}
+  .top{flex-direction:column}
+  .notes-grid{grid-template-columns:1fr}
+  .notes .param{grid-row:auto}
+}
+@media (max-width:640px){
+  .kv{grid-template-columns:104px minmax(0,1fr)}
+  .steps-card ol.steps-list{grid-template-columns:1fr}
+  .stage-title{font-size:11px}
+  .step-chip{font-size:11.5px; padding:5px 8px 5px 6px}
+  .step-chip b{width:18px;height:18px}
+  .circle-box{grid-template-columns:1fr}
+  .circle-box svg{width:100%}
+}
+
+
+/* 简略档：一屏布局，禁止纵向滚动 */
+html[data-mode="简略"], html[data-mode="简略"] body{
+  height:100%; overflow:hidden;
+}
+[data-mode="简略"] body{min-height:0}
+[data-mode="简略"] .wrap{
+  height:100vh; max-width:none; padding:10px 14px 8px;
+  display:flex; flex-direction:column; gap:6px;
+}
+[data-mode="简略"] .top{
+  flex:0 0 auto; margin:0; align-items:center; gap:10px;
+}
+[data-mode="简略"] .kicker{display:none !important}
+[data-mode="简略"] h1{
+  font-size:clamp(18px,2.2vw,28px); line-height:1.15; margin:0 0 2px;
+}
+[data-mode="简略"] .sub{
+  font-size:12px; line-height:1.45; margin:0; max-width:none;
+  display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+[data-mode="简略"] .top-actions{gap:6px}
+[data-mode="简略"] .nav-btn{padding:6px 10px; font-size:11.5px}
+[data-mode="简略"] .app{
+  display:flex; flex:1 1 auto; min-height:0; gap:0; align-items:stretch;
+}
+[data-mode="简略"] .left-col{
+  flex:1 1 auto; min-height:0; height:100%; display:flex;
+  flex-direction:column; gap:0;
+}
+[data-mode="简略"] .stage{
+  flex:1 1 auto; min-height:0; height:100%; display:flex; flex-direction:column;
+  padding:8px 10px; border-radius:14px;
+}
+[data-mode="简略"] .stagebar{display:none !important}
+[data-mode="简略"] .canvas-wrap{
+  flex:1 1 auto; min-height:0; display:flex;
+  align-items:center; justify-content:center; border-radius:12px;
+}
+[data-mode="简略"] .canvas-wrap canvas{
+  width:100% !important; height:100% !important;
+  max-height:100%; aspect-ratio:auto !important;
+}
+[data-mode="简略"] .过程控件{
+  flex:0 0 auto; margin:8px 0 0; padding:8px 10px; gap:8px;
+}
+[data-mode="简略"] .过程控件 input[type=range]{min-width:120px}
+[data-mode="简略"] .caption,
+[data-mode="简略"] footer{display:none !important}
+[data-mode="简略"] .说明面板,
+[data-mode="简略"] .读数面板,
+[data-mode="简略"] .panel { display: none !important; }
+[data-mode="简略"] .参数控件,
+[data-mode="简略"] .高级控件,
+[data-mode="简略"] .主题按钮 { display: none !important; }
+
+#view2d{aspect-ratio:900/560;cursor:grab}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="kicker">看见变换智能体 · 通用二维引擎</div>
+      <h1>集合可视化：(A∪B)∩C</h1>
+      <p class="sub" id="subtitle">输入任意有限集合题，自动解析运算并选择图形；结果由独立核验器复算。</p>
+    </div>
+    <div class="top-actions"><a class="nav-btn" href="../index.html">返回画廊 →</a><button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button></div>
+  </header>
+<main class="app">
+    <div class="left-col">
+      <section class="card stage">
+        <div class="stagebar">
+          <div class="stage-title">通用二维视图</div>
+        </div>
+        <div class="canvas-wrap"><canvas id="view2d" width="900" height="560" aria-label="集合可视化：(A∪B)∩C"></canvas></div>
+        
+        <div class="caption">输入任意有限集合题，自动解析运算并选择图形；结果由独立核验器复算。</div>
+      </section>
+    </div>
+    <aside class="panel"><section class="card 读数面板"><h2>集合读数</h2><dl class="kv"><dt>运算</dt><dd>intersection</dd><dt>表达式</dt><dd>(A∪B)∩C</dd><dt>结果</dt><dd>{3}</dd></dl></section>
+<section class="card 读数面板"><h2>独立核验</h2><dl class="kv"><dt>|A|</dt><dd>2</dd><dt>|B|</dt><dd>2</dd><dt>|C|</dt><dd>2</dd><dt>结果基数</dt><dd>1</dd></dl></section>
+<section class="card 说明面板"><h2>写出集合</h2><p>A={1, 2}；B={2, 3}；C={3, 4}</p></section>
+<section class="card 说明面板"><h2>执行集合运算</h2><p>(A∪B)∩C</p></section>
+<section class="card 说明面板"><h2>得到结果</h2><p>{3}</p></section></aside>
+  </main>
+  <footer>由「看见变换智能体」通用二维引擎渲染：场景 → 视图模型 → 图元 → Canvas。</footer>
+</div>
+<script type="application/json" id="scene-data">{"type":"view_model","title":"集合可视化：(A∪B)∩C","canvas":{"宽":900,"高":560},"坐标":{"x":[0,900],"y":[0,560],"等比例":false,"网格":{"主":false}},"图元":[{"类型":"多边形","顶点":[[465.0,280.0],[464.8012825394132,287.58871365522685],[464.20567482839965,295.15662717380974],[463.214809386295,302.6829974308335],[461.8314021064018,310.1471951685751],[460.05924481191494,317.5287615398655],[457.90319486279725,324.80746418436735],[455.3691618420943,331.9633526840685],[452.46409135817714,338.976813245991],[449.19594600731335,345.8286224622343],[445.5736835487436,352.5],[441.6072323520865,358.97266007717894],[437.3074641843674,365.2288615824086],[432.68616441126073,371.25145670222645],[427.75599969422217,377.02393792203446],[422.5304832720494,382.53048327204937],[417.02393792203446,387.75599969422217],[411.25145670222645,392.6861644112608],[405.2288615824086,397.3074641843674],[398.97266007717894,401.6072323520865],[392.5,405.5736835487436],[385.8286224622343,409.1959460073133],[378.976813245991,412.46409135817714],[371.9633526840686,415.3691618420943],[364.8074641843674,417.90319486279725],[357.5287615398655,420.05924481191494],[350.1471951685751,421.8314021064018],[342.6829974308335,423.214809386295],[335.15662717380974,424.20567482839965],[327.58871365522685,424.8012825394132],[320.00000000000006,425.0],[312.4112863447732,424.8012825394132],[304.84337282619026,424.20567482839965],[297.31700256916656,423.214809386295],[289.8528048314249,421.8314021064018],[282.4712384601345,420.05924481191494],[275.19253581563265,417.90319486279725],[268.0366473159315,415.3691618420943],[261.023186754009,412.46409135817714],[254.17137753776572,409.19594600731335],[247.50000000000003,405.5736835487436],[241.0273399228211,401.6072323520865],[234.77113841759143,397.3074641843674],[228.7485432977736,392.6861644112608],[222.9760620779656,387.75599969422217],[217.46951672795063,382.5304832720494],[212.24400030577783,377.02393792203446],[207.3138355887392,371.2514567022264],[202.69253581563265,365.2288615824086],[198.39276764791353,358.97266007717894],[194.42631645125638,352.5],[190.80405399268668,345.8286224622343],[187.53590864182286,338.976813245991],[184.63083815790574,331.9633526840685],[182.09680513720275,324.8074641843674],[179.9407551880851,317.5287615398655],[178.1685978935982,310.1471951685751],[176.78519061370503,302.6829974308335],[175.79432517160035,295.15662717380974],[175.1987174605868,287.58871365522685],[175.0,280.00000000000006],[175.1987174605868,272.4112863447732],[175.79432517160035,264.8433728261903],[176.78519061370503,257.31700256916656],[178.1685978935982,249.85280483142495],[179.9407551880851,242.47123846013454],[182.09680513720272,235.19253581563265],[184.63083815790574,228.0366473159315],[187.53590864182289,221.02318675400898],[190.80405399268665,214.17137753776575],[194.42631645125635,207.50000000000006],[198.3927676479135,201.02733992282106],[202.69253581563262,194.77113841759143],[207.31383558873918,188.7485432977736],[212.24400030577783,182.97606207796554],[217.46951672795058,177.46951672795063],[222.97606207796554,172.24400030577786],[228.7485432977735,167.31383558873927],[234.77113841759137,162.69253581563265],[241.02733992282108,158.3927676479135],[247.49999999999994,154.4263164512564],[254.1713775377657,150.80405399268668],[261.02318675400886,147.5359086418229],[268.03664731593153,144.63083815790574],[275.1925358156326,142.09680513720275],[282.4712384601345,139.9407551880851],[289.8528048314248,138.1685978935982],[297.3170025691665,136.78519061370503],[304.84337282619015,135.79432517160038],[312.4112863447732,135.19871746058678],[320.0,135.0],[327.58871365522685,135.1987174605868],[335.1566271738097,135.79432517160035],[342.68299743083344,136.78519061370503],[350.14719516857514,138.1685978935982],[357.52876153986557,139.94075518808512],[364.80746418436735,142.09680513720272],[371.9633526840684,144.63083815790569],[378.97681324599097,147.53590864182283],[385.82862246223425,150.80405399268665],[392.5,154.4263164512564],[398.97266007717883,158.3927676479135],[405.22886158240857,162.6925358156326],[411.25145670222633,167.31383558873915],[417.02393792203446,172.24400030577786],[422.53048327204937,177.46951672795058],[427.75599969422217,182.97606207796557],[432.68616441126073,188.7485432977735],[437.30746418436735,194.77113841759137],[441.60723235208644,201.02733992282097],[445.57368354874365,207.50000000000006],[449.1959460073133,214.1713775377657],[452.46409135817714,221.02318675400898],[455.36916184209423,228.0366473159314],[457.90319486279725,235.1925358156326],[460.05924481191494,242.4712384601345],[461.8314021064018,249.85280483142495],[463.214809386295,257.3170025691665],[464.20567482839965,264.84337282619026],[464.8012825394132,272.4112863447731]],"样式":{"填充":"rgba(89,227,255,.06)","描边":"cyan","宽":1.8}},{"类型":"文字标注","位置":[193,157],"内容":"A","样式":{"色":"cyan","大小":14,"对齐":"left"}},{"类型":"散点","点":[{"x":399.75,"y":280.0,"标签":"1","色":"ink","半径":3.2}]},{"类型":"散点","点":[{"x":240.25,"y":280.0,"标签":"2","色":"ink","半径":3.2}]},{"类型":"多边形","顶点":[[705.0,280.0],[704.8012825394133,287.58871365522685],[704.2056748283997,295.15662717380974],[703.214809386295,302.6829974308335],[701.8314021064018,310.1471951685751],[700.0592448119149,317.5287615398655],[697.9031948627972,324.80746418436735],[695.3691618420943,331.9633526840685],[692.4640913581771,338.976813245991],[689.1959460073133,345.8286224622343],[685.5736835487436,352.5],[681.6072323520865,358.97266007717894],[677.3074641843674,365.2288615824086],[672.6861644112607,371.25145670222645],[667.7559996942222,377.02393792203446],[662.5304832720494,382.53048327204937],[657.0239379220344,387.75599969422217],[651.2514567022264,392.6861644112608],[645.2288615824086,397.3074641843674],[638.972660077179,401.6072323520865],[632.5,405.5736835487436],[625.8286224622343,409.1959460073133],[618.976813245991,412.46409135817714],[611.9633526840686,415.3691618420943],[604.8074641843674,417.90319486279725],[597.5287615398655,420.05924481191494],[590.1471951685751,421.8314021064018],[582.6829974308334,423.214809386295],[575.1566271738097,424.20567482839965],[567.5887136552268,424.8012825394132],[560.0,425.0],[552.4112863447732,424.8012825394132],[544.8433728261903,424.20567482839965],[537.3170025691666,423.214809386295],[529.8528048314249,421.8314021064018],[522.4712384601345,420.05924481191494],[515.1925358156326,417.90319486279725],[508.0366473159315,415.3691618420943],[501.023186754009,412.46409135817714],[494.1713775377657,409.19594600731335],[487.5,405.5736835487436],[481.0273399228211,401.6072323520865],[474.77113841759143,397.3074641843674],[468.7485432977736,392.6861644112608],[462.9760620779656,387.75599969422217],[457.46951672795063,382.5304832720494],[452.24400030577783,377.02393792203446],[447.3138355887392,371.2514567022264],[442.69253581563265,365.2288615824086],[438.3927676479135,358.97266007717894],[434.4263164512564,352.5],[430.8040539926867,345.8286224622343],[427.53590864182286,338.976813245991],[424.6308381579057,331.9633526840685],[422.09680513720275,324.8074641843674],[419.94075518808506,317.5287615398655],[418.1685978935982,310.1471951685751],[416.785190613705,302.6829974308335],[415.79432517160035,295.15662717380974],[415.1987174605868,287.58871365522685],[415.0,280.00000000000006],[415.1987174605868,272.4112863447732],[415.79432517160035,264.8433728261903],[416.785190613705,257.31700256916656],[418.1685978935982,249.85280483142495],[419.94075518808506,242.47123846013454],[422.09680513720275,235.19253581563265],[424.6308381579057,228.0366473159315],[427.53590864182286,221.02318675400898],[430.80405399268665,214.17137753776575],[434.42631645125635,207.50000000000006],[438.3927676479135,201.02733992282106],[442.6925358156326,194.77113841759143],[447.31383558873915,188.7485432977736],[452.24400030577783,182.97606207796554],[457.4695167279506,177.46951672795063],[462.97606207796554,172.24400030577786],[468.7485432977735,167.31383558873927],[474.7711384175914,162.69253581563265],[481.02733992282106,158.3927676479135],[487.49999999999994,154.4263164512564],[494.1713775377657,150.80405399268668],[501.02318675400886,147.5359086418229],[508.03664731593153,144.63083815790574],[515.1925358156326,142.09680513720275],[522.4712384601345,139.9407551880851],[529.8528048314248,138.1685978935982],[537.3170025691664,136.78519061370503],[544.8433728261901,135.79432517160038],[552.4112863447732,135.19871746058678],[560.0,135.0],[567.5887136552269,135.1987174605868],[575.1566271738097,135.79432517160035],[582.6829974308334,136.78519061370503],[590.1471951685751,138.1685978935982],[597.5287615398655,139.94075518808512],[604.8074641843673,142.09680513720272],[611.9633526840685,144.63083815790569],[618.976813245991,147.53590864182283],[625.8286224622343,150.80405399268665],[632.5,154.4263164512564],[638.9726600771788,158.3927676479135],[645.2288615824086,162.6925358156326],[651.2514567022263,167.31383558873915],[657.0239379220345,172.24400030577786],[662.5304832720494,177.46951672795058],[667.7559996942222,182.97606207796557],[672.6861644112607,188.7485432977735],[677.3074641843674,194.77113841759137],[681.6072323520864,201.02733992282097],[685.5736835487436,207.50000000000006],[689.1959460073133,214.1713775377657],[692.4640913581771,221.02318675400898],[695.3691618420942,228.0366473159314],[697.9031948627972,235.1925358156326],[700.0592448119149,242.4712384601345],[701.8314021064018,249.85280483142495],[703.214809386295,257.3170025691665],[704.2056748283997,264.84337282619026],[704.8012825394133,272.4112863447731]],"样式":{"填充":"rgba(89,227,255,.06)","描边":"cyan","宽":1.8}},{"类型":"文字标注","位置":[433,157],"内容":"B","样式":{"色":"cyan","大小":14,"对齐":"left"}},{"类型":"散点","点":[{"x":639.75,"y":280.0,"标签":"2","色":"ink","半径":3.2}]},{"类型":"散点","点":[{"x":480.25,"y":280.0,"标签":"3","色":"ink","半径":3.2}]},{"类型":"多边形","顶点":[[585.0,420.0],[584.8012825394133,427.58871365522685],[584.2056748283997,435.15662717380974],[583.214809386295,442.6829974308335],[581.8314021064018,450.1471951685751],[580.0592448119149,457.5287615398655],[577.9031948627972,464.80746418436735],[575.3691618420943,471.9633526840685],[572.4640913581771,478.976813245991],[569.1959460073133,485.8286224622343],[565.5736835487436,492.5],[561.6072323520865,498.97266007717894],[557.3074641843674,505.2288615824086],[552.6861644112607,511.25145670222645],[547.7559996942222,517.0239379220344],[542.5304832720494,522.5304832720494],[537.0239379220344,527.7559996942222],[531.2514567022264,532.6861644112607],[525.2288615824086,537.3074641843674],[518.972660077179,541.6072323520865],[512.5,545.5736835487436],[505.8286224622343,549.1959460073133],[498.976813245991,552.4640913581771],[491.9633526840686,555.3691618420943],[484.8074641843674,557.9031948627972],[477.5287615398655,560.0592448119149],[470.1471951685751,561.8314021064018],[462.6829974308335,563.214809386295],[455.15662717380974,564.2056748283997],[447.58871365522685,564.8012825394133],[440.00000000000006,565.0],[432.4112863447732,564.8012825394133],[424.84337282619026,564.2056748283997],[417.31700256916656,563.214809386295],[409.8528048314249,561.8314021064018],[402.4712384601345,560.0592448119149],[395.19253581563265,557.9031948627972],[388.0366473159315,555.3691618420943],[381.023186754009,552.4640913581771],[374.1713775377657,549.1959460073133],[367.5,545.5736835487436],[361.0273399228211,541.6072323520865],[354.77113841759143,537.3074641843674],[348.7485432977736,532.6861644112607],[342.9760620779656,527.7559996942222],[337.46951672795063,522.5304832720494],[332.24400030577783,517.0239379220345],[327.3138355887392,511.2514567022264],[322.69253581563265,505.2288615824086],[318.3927676479135,498.97266007717894],[314.4263164512564,492.5],[310.8040539926867,485.8286224622343],[307.53590864182286,478.976813245991],[304.6308381579057,471.9633526840685],[302.09680513720275,464.8074641843674],[299.94075518808506,457.5287615398655],[298.1685978935982,450.1471951685751],[296.785190613705,442.6829974308335],[295.79432517160035,435.15662717380974],[295.1987174605868,427.58871365522685],[295.0,420.00000000000006],[295.1987174605868,412.4112863447732],[295.79432517160035,404.8433728261903],[296.785190613705,397.31700256916656],[298.1685978935982,389.8528048314249],[299.94075518808506,382.47123846013454],[302.09680513720275,375.19253581563265],[304.6308381579057,368.03664731593153],[307.53590864182286,361.023186754009],[310.80405399268665,354.17137753776575],[314.42631645125635,347.50000000000006],[318.3927676479135,341.02733992282106],[322.6925358156326,334.77113841759143],[327.31383558873915,328.7485432977736],[332.24400030577783,322.97606207796554],[337.4695167279506,317.46951672795063],[342.97606207796554,312.24400030577783],[348.7485432977735,307.31383558873927],[354.7711384175914,302.69253581563265],[361.02733992282106,298.3927676479135],[367.49999999999994,294.4263164512564],[374.1713775377657,290.8040539926867],[381.02318675400886,287.5359086418229],[388.03664731593153,284.6308381579057],[395.1925358156326,282.09680513720275],[402.4712384601345,279.94075518808506],[409.8528048314248,278.1685978935982],[417.3170025691665,276.785190613705],[424.84337282619015,275.79432517160035],[432.4112863447732,275.19871746058675],[440.0,275.0],[447.58871365522685,275.1987174605868],[455.1566271738097,275.79432517160035],[462.68299743083344,276.785190613705],[470.14719516857514,278.1685978935982],[477.52876153986557,279.9407551880851],[484.80746418436735,282.09680513720275],[491.9633526840684,284.6308381579057],[498.97681324599097,287.53590864182286],[505.82862246223425,290.80405399268665],[512.5,294.4263164512564],[518.9726600771788,298.3927676479135],[525.2288615824086,302.6925358156326],[531.2514567022263,307.31383558873915],[537.0239379220345,312.24400030577783],[542.5304832720494,317.4695167279506],[547.7559996942222,322.9760620779656],[552.6861644112607,328.7485432977735],[557.3074641843674,334.7711384175914],[561.6072323520864,341.02733992282094],[565.5736835487436,347.50000000000006],[569.1959460073133,354.1713775377657],[572.4640913581771,361.023186754009],[575.3691618420942,368.0366473159314],[577.9031948627972,375.1925358156326],[580.0592448119149,382.4712384601345],[581.8314021064018,389.8528048314249],[583.214809386295,397.3170025691665],[584.2056748283997,404.84337282619026],[584.8012825394133,412.4112863447731]],"样式":{"填充":"rgba(89,227,255,.06)","描边":"cyan","宽":1.8}},{"类型":"文字标注","位置":[313,297],"内容":"C","样式":{"色":"cyan","大小":14,"对齐":"left"}},{"类型":"散点","点":[{"x":519.75,"y":420.0,"标签":"3","色":"ink","半径":3.2}]},{"类型":"散点","点":[{"x":360.25,"y":420.0,"标签":"4","色":"ink","半径":3.2}]},{"类型":"文字标注","位置":[450,55],"内容":"(A∪B)∩C","样式":{"色":"accent","大小":16,"对齐":"center"}},{"类型":"文字标注","位置":[450,520],"内容":"结果：{3}","样式":{"色":"ink","大小":13,"对齐":"center"}}],"面板":[{"标题":"集合读数","行":[{"标签":"运算","值":"intersection"},{"标签":"表达式","值":"(A∪B)∩C"},{"标签":"结果","值":"{3}"}]},{"标题":"独立核验","行":[{"标签":"|A|","值":"2"},{"标签":"|B|","值":"2"},{"标签":"|C|","值":"2"},{"标签":"结果基数","值":"1"}]}],"过程":null,"副标题":"输入任意有限集合题，自动解析运算并选择图形；结果由独立核验器复算。","说明":[{"标题":"写出集合","内容":"A={1, 2}；B={2, 3}；C={3, 4}"},{"标题":"执行集合运算","内容":"(A∪B)∩C"},{"标题":"得到结果","内容":"{3}"}]}</script>
+<script>
+/* ===== 渲染公共层 ===== */
+const $ = (id) => document.getElementById(id);
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const fmt = (x, n = 4) => (Math.abs(x) < 5e-16 ? 0 : x).toFixed(n);
+const V = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1]],
+  mul: (a, s) => [a[0] * s, a[1] * s],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1],
+  len: (a) => Math.hypot(a[0], a[1]),
+  unit: (a) => { const n = Math.hypot(a[0], a[1]) || 1; return [a[0] / n, a[1] / n]; }
+};
+
+/* 主题光晕色缓存：切换主题时由 应用主题 清空 */
+let __光晕缓存 = null;
+function 光晕色() {
+  if (__光晕缓存 === null) {
+    __光晕缓存 = getComputedStyle(document.documentElement).getPropertyValue("--halo").trim() || "#080c12";
+  }
+  return __光晕缓存;
+}
+
+/* 颜色插值：两个 RGB 数组之间线性混合 */
+function mix(a, b, t) {
+  return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+}
+
+/* 带描边的画布文字：保证在深浅背景上都可读 */
+function txt(ctx, s, x, y, color, size, align, weight) {
+  ctx.save();
+  ctx.font = (weight || 600) + " " + (size || 12) + 'px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = align || "left";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 光晕色();
+  ctx.strokeText(s, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+
+/* 二维箭头：从 a 画到 b，head 为箭头长度上限 */
+function arrow(ctx, a, b, color, width, head) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+  if (L < 1) return;
+  const ux = dx / L, uy = dy / L, h = Math.min(head || 10, L * .45);
+  const bx = b[0] - ux * h, by = b[1] - uy * h, nx = -uy, ny = ux;
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(bx, by); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(b[0], b[1]); ctx.lineTo(bx + nx * h * .5, by + ny * h * .5); ctx.lineTo(bx - nx * h * .5, by - ny * h * .5);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* 实心圆点；halo 为可选的描边色 */
+function dot(ctx, P, r, color, halo) {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(P[0], P[1], r, 0, Math.PI * 2);
+  ctx.fillStyle = color; ctx.fill();
+  if (halo) { ctx.strokeStyle = halo; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.restore();
+}
+
+/* 折线路径：toS 把数据坐标转成屏幕坐标 */
+function path2D(ctx, pts, toS, close) {
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const P = toS(pts[i][0], pts[i][1]);
+    if (i === 0) ctx.moveTo(P[0], P[1]); else ctx.lineTo(P[0], P[1]);
+  }
+  if (close) ctx.closePath();
+}
+
+/* 直角标记：以 origin 为顶点，u、v 为两条单位边方向 */
+function drawRight(c, origin, u, v, color) {
+  const s = 12;
+  const A = [origin[0] + u[0] * s, origin[1] + u[1] * s];
+  const B = [origin[0] + (u[0] + v[0]) * s, origin[1] + (u[1] + v[1]) * s];
+  const C = [origin[0] + v[0] * s, origin[1] + v[1] * s];
+  c.save();
+  c.strokeStyle = color; c.lineWidth = 1.2; c.globalAlpha = .85;
+  c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.lineTo(C[0], C[1]); c.stroke();
+  c.restore();
+}
+
+/* 上标数字：0 → ⁰ */
+function sup(n) {
+  const map = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  return String(n).split("").map(ch => map[ch] || ch).join("");
+}
+
+/* 三维相机：视角 {yaw,pitch,zF}；范围 [[xmin,xmax],[ymin,ymax],[zmin,zmax]] */
+function 三维相机(W, H, 视角, 范围, 选项) {
+  const o = 选项 || {};
+  const cy = Math.cos(视角.yaw), sy = Math.sin(视角.yaw);
+  const cp = Math.cos(视角.pitch), sp = Math.sin(视角.pitch);
+  const zf = 视角.zF;
+  const xs = [], ys = [];
+  for (const x of 范围[0]) for (const y of 范围[1]) for (const z of 范围[2]) {
+    const xr = x * cy - y * sy, yr = x * sy + y * cy;
+    xs.push(xr); ys.push(yr * sp - z * zf * cp);
+  }
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const 边距 = o.边距 || [100, 90], 最小跨度 = o.最小跨度 || 0.5;
+  const scale = Math.min((W - 边距[0]) / (maxX - minX + 最小跨度), (H - 边距[1]) / (maxY - minY + 最小跨度));
+  return { scale, cx: W / 2 - (minX + maxX) / 2 * scale, cyS: H / 2 - (minY + maxY) / 2 * scale, cy, sy, cp, sp, zf };
+}
+
+/* 三维点投影到屏幕 */
+function 三维投影(x, y, z, c) {
+  const xr = x * c.cy - y * c.sy, yr = x * c.sy + y * c.cy;
+  return [c.cx + xr * c.scale, c.cyS + (yr * c.sp - z * c.zf * c.cp) * c.scale];
+}
+
+/* 三维深度：画家算法排序用，越大越远 */
+function 三维深度(x, y, z, c) {
+  const yr = x * c.sy + y * c.cy;
+  return yr * c.cp + z * c.zf * c.sp;
+}
+
+/* 曲面网格求值：XS/YS 为坐标数组，求值(x,y) 返回 z；返回 {ZS, 最大值} */
+function 曲面网格(XS, YS, 求值) {
+  const ZS = [];
+  let 最大值 = -Infinity;
+  for (let j = 0; j < YS.length; j++) {
+    const row = [];
+    for (let i = 0; i < XS.length; i++) {
+      const z = 求值(XS[i], YS[j]);
+      row.push(z);
+      if (z > 最大值) 最大值 = z;
+    }
+    ZS.push(row);
+  }
+  return { ZS, 最大值 };
+}
+
+/* 曲面四边形：按重心深度从远到近排序，供画家算法使用 */
+function 曲面四边形(XS, YS, ZS, c, 颜色) {
+  const quads = [];
+  for (let i = 0; i < XS.length - 1; i++) {
+    for (let j = 0; j < YS.length - 1; j++) {
+      const z = (ZS[j][i] + ZS[j][i + 1] + ZS[j + 1][i] + ZS[j + 1][i + 1]) / 4;
+      const xm = (XS[i] + XS[i + 1]) / 2, ym = (YS[j] + YS[j + 1]) / 2;
+      const P = [
+        三维投影(XS[i], YS[j], ZS[j][i], c),
+        三维投影(XS[i + 1], YS[j], ZS[j][i + 1], c),
+        三维投影(XS[i + 1], YS[j + 1], ZS[j + 1][i + 1], c),
+        三维投影(XS[i], YS[j + 1], ZS[j + 1][i], c)
+      ];
+      quads.push({ P, d: 三维深度(xm, ym, z, c), color: 颜色(z) });
+    }
+  }
+  quads.sort((a, b) => b.d - a.d);
+  return quads;
+}
+
+/* 绘制四边形面片（已排序） */
+function 绘制四边形(ctx, quads) {
+  for (const q of quads) {
+    ctx.beginPath(); ctx.moveTo(q.P[0][0], q.P[0][1]);
+    for (let k = 1; k < 4; k++) ctx.lineTo(q.P[k][0], q.P[k][1]);
+    ctx.closePath(); ctx.fillStyle = q.color; ctx.fill();
+  }
+}
+
+/* 二维网格与坐标轴：整数刻度、坐标轴、刻度数字、轴名 */
+function 绘制二维网格(ctx, o) {
+  const { W, H, toS, p, xMin, xMax, yMin, yMax } = o;
+  ctx.save();
+  ctx.strokeStyle = p.grid; ctx.lineWidth = .8;
+  for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+    const A = toS(x, yMin), B = toS(x, yMax);
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+  for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+    const A = toS(xMin, y), B = toS(xMax, y);
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+  ctx.strokeStyle = o.axis || p.axis || p.baseLine || p.grid; ctx.lineWidth = 1;
+  if (yMin <= 0 && 0 <= yMax) {
+    const A = toS(xMin, 0), B = toS(xMax, 0);
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+  if (xMin <= 0 && 0 <= xMax) {
+    const A = toS(0, yMin), B = toS(0, yMax);
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+  ctx.fillStyle = p.dim; ctx.font = '11px "Noto Sans SC",sans-serif'; ctx.textAlign = 'center';
+  for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+    if (x === 0) continue;
+    const P = toS(x, 0);
+    ctx.fillText(String(x), P[0], P[1] + 16);
+  }
+  ctx.textAlign = 'right';
+  for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+    if (y === 0) continue;
+    const P = toS(0, y);
+    ctx.fillText(String(y), P[0] - 6, P[1] + 4);
+  }
+  ctx.restore();
+  if (o.xLabel) txt(ctx, o.xLabel, o.xLabelPos[0], o.xLabelPos[1], p.muted, 12, "center", 600);
+  if (o.yLabel) txt(ctx, o.yLabel, o.yLabelPos[0], o.yLabelPos[1], p.muted, 12, "center", 600);
+}
+
+/* 播放器：统一 tick / play / pause / toggle 的调度 */
+function 创建播放器(S, 每帧, 渲染) {
+  function tick(ts) {
+    if (!S.playing) return;
+    if (!S.last) S.last = ts;
+    const dt = Math.min(0.08, (ts - S.last) / 1000);
+    S.last = ts;
+    每帧(dt);
+    if (渲染) 渲染();
+    if (S.playing) S.raf = requestAnimationFrame(tick);
+  }
+  function play() {
+    if (S.playing) return;
+    S.playing = true; S.last = 0;
+    if (渲染) 渲染();
+    S.raf = requestAnimationFrame(tick);
+  }
+  function pause() {
+    S.playing = false;
+    if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+    if (渲染) 渲染();
+  }
+  return { tick, play, pause, toggle: () => (S.playing ? pause() : play()) };
+}
+
+/* 过程状态：二维/三维引擎共用；进度 0..1 */
+const 过程状态 = { 过程: null, 进度: 1, 播放中: false, raf: 0, last: 0, 已绑定: false };
+
+/* 初始化播放 / 暂停 / 进度条 / 空格键；仅当视图模型带“过程”时生效 */
+function 初始化过程(过程, 绘制) {
+  if (过程状态.已绑定) return;
+  过程状态.已绑定 = true;
+  过程状态.过程 = 过程 || null;
+  if (!过程) { 过程状态.进度 = 1; return; }
+  过程状态.进度 = 0;
+  const btn = $("playBtn"), bar = $("progress"), out = $("progressOut");
+  if (!btn || !bar || !out) return;
+  const N = Math.max(1, Number(过程.总步数) || 1);
+  function 更新() {
+    bar.value = String(过程状态.进度);
+    const k = Math.floor(过程状态.进度 * N + 1e-9);
+    out.textContent = (过程.模式 === "步进" ? "k = " : "t = ") + k + " / " + N;
+    btn.textContent = 过程状态.播放中 ? "❚❚ 暂停" : "▶ 播放";
+  }
+  function 帧(ts) {
+    if (!过程状态.播放中) return;
+    if (!过程状态.last) 过程状态.last = ts;
+    const dt = Math.min(0.08, (ts - 过程状态.last) / 1000);
+    过程状态.last = ts;
+    const 时长 = 过程.模式 === "步进" ? N * 0.6 : Math.max(6, Math.min(12, N * 0.06));
+    过程状态.进度 = Math.min(1, 过程状态.进度 + dt / 时长);
+    更新(); 绘制();
+    if (过程状态.进度 >= 1) { 过程状态.播放中 = false; 更新(); return; }
+    过程状态.raf = requestAnimationFrame(帧);
+  }
+  function 播放() {
+    if (过程状态.播放中) return;
+    if (过程状态.进度 >= 1) 过程状态.进度 = 0;
+    过程状态.播放中 = true; 过程状态.last = 0;
+    更新(); 过程状态.raf = requestAnimationFrame(帧);
+  }
+  function 暂停() {
+    过程状态.播放中 = false;
+    if (过程状态.raf) { cancelAnimationFrame(过程状态.raf); 过程状态.raf = 0; }
+    更新();
+  }
+  btn.addEventListener("click", () => (过程状态.播放中 ? 暂停() : 播放()));
+  bar.addEventListener("input", () => {
+    过程状态.进度 = Number(bar.value);
+    更新(); 绘制();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space" && !(e.target instanceof HTMLInputElement)) {
+      e.preventDefault();
+      过程状态.播放中 ? 暂停() : 播放();
+    }
+  });
+  更新();
+}
+
+/* 图元在进度 t 是否可见：缺省全程可见；带 止 时也用于“只显示当前帧” */
+function 图元可见(元) {
+  const a = 元.出现;
+  if (!a) return true;
+  const 起 = typeof a.起 === "number" ? a.起 : 0;
+  const 止 = typeof a.止 === "number" ? a.止 : 1;
+  return 过程状态.进度 + 1e-9 >= 起 && 过程状态.进度 - 1e-9 <= 止;
+}
+
+/* 折线按比例裁剪：ratio=0 返回空，ratio=1 返回全量 */
+function 裁剪折线(pts, ratio) {
+  if (ratio <= 0) return [];
+  if (ratio >= 1) return pts;
+  let 总长 = 0;
+  const 段 = [];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    段.push(L); 总长 += L;
+  }
+  if (总长 <= 1e-12) return pts.slice(0, 1);
+  let 目标 = 总长 * ratio, 已走 = 0;
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    if (已走 + 段[i - 1] >= 目标) {
+      const f = (目标 - 已走) / (段[i - 1] || 1);
+      out.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f,
+                pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]);
+      break;
+    }
+    已走 += 段[i - 1];
+    out.push(pts[i]);
+  }
+  return out;
+}
+
+/* 三维坐标架：在 (x,y) 处画 x₁/x₂/z 三个方向 */
+function 绘制坐标架(ctx, x, y, c, p) {
+  const o = [x, y];
+  const axes = [[1, 0, 0, "x₁"], [0, 1, 0, "x₂"], [0, 0, 1, "z"]];
+  const scale = 26;
+  ctx.save();
+  ctx.lineWidth = 1.6; ctx.font = '600 11px "Noto Sans SC",sans-serif';
+  for (const [ax, ay, az, label] of axes) {
+    const XR = ax * c.cy - ay * c.sy, YR = ax * c.sy + ay * c.cy;
+    const dx = XR * scale, dy = (YR * c.sp - az * c.zf * c.cp) * scale * 0.9;
+    ctx.strokeStyle = label === "z" ? p.saddle : p.muted;
+    ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(o[0] + dx, o[1] + dy); ctx.stroke();
+    ctx.fillStyle = label === "z" ? p.saddle : p.muted;
+    ctx.fillText(label, o[0] + dx * 1.18 - 4, o[1] + dy * 1.18 + 3);
+  }
+  ctx.restore();
+}
+
+/* 自适应当前容器尺寸，返回 [宽, 高, dpr] */
+function 公共画布(canvas, ctx, aspect) {
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(320, rect.width || canvas.parentElement.clientWidth || 900);
+  const h = Math.max(200, rect.height || w * aspect);
+  const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return [w, h, dpr];
+}
+
+/* 拖拽旋转：视角对象需有 yaw / pitch；变化() 负责重绘 */
+function 绑定拖拽旋转(canvas, 视角, 变化, 选项) {
+  const o = 选项 || {};
+  const sx = o.灵敏度X || 0.008, sy = o.灵敏度Y || 0.006;
+  const minP = o.最小仰角 !== undefined ? o.最小仰角 : 0.14;
+  const maxP = o.最大仰角 !== undefined ? o.最大仰角 : 1.22;
+  let drag = null;
+  canvas.addEventListener("pointerdown", e => {
+    drag = { x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = "grabbing";
+    e.preventDefault();
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!drag) return;
+    视角.yaw += (e.clientX - drag.x) * sx;
+    视角.pitch = clamp(视角.pitch + (e.clientY - drag.y) * sy, minP, maxP);
+    drag = { x: e.clientX, y: e.clientY };
+    变化();
+  });
+  const end = () => { drag = null; canvas.style.cursor = "grab"; };
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", end);
+}
+
+/* 窗口缩放：去抖后调用回调 */
+function 绑定窗口缩放(回调) {
+  let t = 0;
+  window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(回调, 160); });
+}
+
+/* 应用主题：改 data-theme、按钮文案，并清空光晕缓存 */
+function 应用主题(S, btn) {
+  document.documentElement.dataset.theme = S.theme;
+  __光晕缓存 = null;
+  if (btn) btn.textContent = S.theme === "dark" ? "☀ 亮色" : "☾ 暗色";
+}
+
+/* 绑定主题按钮；重绘() 负责重画所有画布 */
+function 绑定主题(btn, S, 重绘) {
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    S.theme = S.theme === "dark" ? "light" : "dark";
+    应用主题(S, btn);
+    重绘();
+  });
+}
+
+/* 绑定 Scene JSON 下载 */
+function 绑定下载(btn, scene, 文件名) {
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(scene, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = 文件名 || "场景.json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  });
+}
+
+/* 填充通用面板：副标题、核验列表、步骤列表、Scene JSON 预览 */
+function 填充通用面板(scene, 步骤字段) {
+  const steps = scene[步骤字段 || "steps"] || scene.steps || [];
+  const sub = $("subtitle"); if (sub && scene.subtitle) sub.textContent = scene.subtitle;
+  if ($("checks")) $("checks").innerHTML = (scene.checks || []).map(c =>
+    '<li><div><div class="cn">' + c.name + '</div><div class="ce">' + (c.expression || "") + '</div></div>' +
+    '<span class="cs ' + c.status + '">' + c.status + '</span></li>').join("");
+  if ($("stepList")) $("stepList").innerHTML = steps.map(s => '<li><b>' + s.title + '</b>' + s.body + '</li>').join("");
+  if ($("sceneJson")) $("sceneJson").textContent = JSON.stringify(scene, null, 2);
+}
+</script>
+<script>
+(function(){
+"use strict";
+const SCENE = JSON.parse(document.getElementById("scene-data").textContent);
+const vm = SCENE;
+const cv = document.getElementById("view2d"), ctx = cv.getContext("2d");
+let W = 900, H = 560, dpr = 1;
+const 视图 = { 缩放: 1, 平移x: 0, 平移y: 0 };
+let 颜色缓存 = {};
+
+function 取色(变量, 默认) {
+  if (颜色缓存[变量] !== undefined) return 颜色缓存[变量];
+  let v = getComputedStyle(document.documentElement).getPropertyValue(变量).trim();
+  if (!v) v = 默认;
+  颜色缓存[变量] = v;
+  return v;
+}
+function 色(名, 默认) {
+  if (!名) return 默认 || 取色("--accent", "#ffb454");
+  if (/^#|^rgb|^hsl/.test(名)) return 名;
+  const 映射 = {
+    accent: "--accent", teal: "--teal", amber: "--amber", grad: "--grad",
+    tan: "--tan", cyan: "--cyan", red: "--red", ink: "--ink", muted: "--muted",
+    dim: "--dim", ok: "--ok", bad: "--bad", line: "--line", halo: "--halo",
+    region: "--accent", level: "--muted", path: "--accent", point: "--accent"
+  };
+  return 取色(映射[名] || "--accent", 默认);
+}
+function 清缓存() { 颜色缓存 = {}; }
+function 样式(元) { return 元.样式 || {}; }
+function 线宽(元, 默认) { const w = 样式(元).宽; return typeof w === "number" ? w : 默认; }
+function 透明度(元, 默认) { const a = 样式(元).透明度; return typeof a === "number" ? a : 默认; }
+function 设虚线(元) {
+  const d = 样式(元).虚线;
+  ctx.setLineDash(d ? (Array.isArray(d) ? d : [5, 5]) : []);
+}
+
+/* ---------- 坐标映射 ---------- */
+let 映射 = { sx: 1, sy: 1, cx: 0, cy: 0, xMid: 0, yMid: 0 };
+function 建立映射() {
+  const 坐标 = vm.坐标 || {};
+  const xr = 坐标.x || [-1, 1], yr = 坐标.y || [-1, 1];
+  const 左 = 62, 右 = 34, 上 = 34, 下 = 50;
+  const 可用W = Math.max(50, W - 左 - 右);
+  const 可用H = Math.max(50, H - 上 - 下);
+  let sx = 可用W / (xr[1] - xr[0]);
+  let sy = 可用H / (yr[1] - yr[0]);
+  if (坐标.等比例 !== false) { const s = Math.min(sx, sy); sx = sy = s; }
+  sx *= 视图.缩放; sy *= 视图.缩放;
+  映射 = {
+    sx, sy,
+    cx: 左 + 可用W / 2 + 视图.平移x,
+    cy: 上 + 可用H / 2 + 视图.平移y,
+    xMid: (xr[0] + xr[1]) / 2,
+    yMid: (yr[0] + yr[1]) / 2
+  };
+}
+function x2px(x) { return 映射.cx + (x - 映射.xMid) * 映射.sx; }
+function y2px(y) { return 映射.cy - (y - 映射.yMid) * 映射.sy; }
+
+/* ---------- 网格与坐标轴 ---------- */
+function 步长(a, b) {
+  const span = Math.abs(b - a) || 1;
+  const raw = span / 8;
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+}
+function 画网格() {
+  const 坐标 = vm.坐标 || {};
+  const 网格 = 坐标.网格 || {};
+  if (网格.主 === false) return;
+  const xr = 坐标.x || [-1, 1], yr = 坐标.y || [-1, 1];
+  const step = 步长(xr[0], xr[1]);
+  ctx.save();
+  ctx.strokeStyle = 色("line", "rgba(148,163,184,.16)");
+  ctx.lineWidth = .8;
+  for (let x = Math.ceil(xr[0] / step) * step; x <= xr[1] + 1e-9; x += step) {
+    ctx.beginPath(); ctx.moveTo(x2px(x), y2px(yr[0])); ctx.lineTo(x2px(x), y2px(yr[1])); ctx.stroke();
+  }
+  for (let y = Math.ceil(yr[0] / step) * step; y <= yr[1] + 1e-9; y += step) {
+    ctx.beginPath(); ctx.moveTo(x2px(xr[0]), y2px(y)); ctx.lineTo(x2px(xr[1]), y2px(y)); ctx.stroke();
+  }
+  if (网格.次) {
+    ctx.globalAlpha = .45;
+    const half = step / 2;
+    for (let x = Math.ceil(xr[0] / half) * half; x <= xr[1] + 1e-9; x += half) {
+      if (Math.abs(x / step - Math.round(x / step)) < 1e-9) continue;
+      ctx.beginPath(); ctx.moveTo(x2px(x), y2px(yr[0])); ctx.lineTo(x2px(x), y2px(yr[1])); ctx.stroke();
+    }
+    for (let y = Math.ceil(yr[0] / half) * half; y <= yr[1] + 1e-9; y += half) {
+      if (Math.abs(y / step - Math.round(y / step)) < 1e-9) continue;
+      ctx.beginPath(); ctx.moveTo(x2px(xr[0]), y2px(y)); ctx.lineTo(x2px(xr[1]), y2px(y)); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function 画坐标轴() {
+  const 坐标 = vm.坐标 || {};
+  const xr = 坐标.x || [-1, 1], yr = 坐标.y || [-1, 1];
+  const step = 步长(xr[0], xr[1]);
+  ctx.save();
+  ctx.strokeStyle = 取色("--muted", "#93a4b8");
+  ctx.lineWidth = 1.2;
+  if (yr[0] <= 0 && 0 <= yr[1]) {
+    ctx.beginPath(); ctx.moveTo(x2px(xr[0]), y2px(0)); ctx.lineTo(x2px(xr[1]), y2px(0)); ctx.stroke();
+  }
+  if (xr[0] <= 0 && 0 <= xr[1]) {
+    ctx.beginPath(); ctx.moveTo(x2px(0), y2px(yr[0])); ctx.lineTo(x2px(0), y2px(yr[1])); ctx.stroke();
+  }
+  ctx.fillStyle = 色("dim", "#6b7c91");
+  ctx.font = '11px "Noto Sans SC",sans-serif';
+  ctx.textAlign = "center";
+  if (yr[0] <= 0 && 0 <= yr[1]) {
+    for (let x = Math.ceil(xr[0] / step) * step; x <= xr[1] + 1e-9; x += step) {
+      if (Math.abs(x) < 1e-9) continue;
+      ctx.fillText(String(+x.toFixed(6)), x2px(x), y2px(0) + 16);
+    }
+  }
+  ctx.textAlign = "right";
+  if (xr[0] <= 0 && 0 <= xr[1]) {
+    for (let y = Math.ceil(yr[0] / step) * step; y <= yr[1] + 1e-9; y += step) {
+      if (Math.abs(y) < 1e-9) continue;
+      ctx.fillText(String(+y.toFixed(6)), x2px(0) - 6, y2px(y) + 4);
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- 图元 ---------- */
+function 绘制曲线(元) {
+  let pts = 元.数据 || [];
+  if (元.渐进) {
+    const a = 元.出现 || { 起: 0, 止: 1 };
+    const 起 = typeof a.起 === "number" ? a.起 : 0;
+    const 止 = typeof a.止 === "number" ? a.止 : 1;
+    const ratio = clamp((过程状态.进度 - 起) / Math.max(1e-9, 止 - 起), 0, 1);
+    pts = 裁剪折线(pts, ratio);
+  }
+  if (pts.length < 2) return;
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const P = [x2px(pts[i][0]), y2px(pts[i][1])];
+    i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
+  }
+  const st = 样式(元);
+  if (st.填充) { ctx.fillStyle = 色(st.填充, "rgba(255,180,84,.10)"); ctx.fill(); }
+  ctx.globalAlpha = 透明度(元, 1);
+  ctx.strokeStyle = 色(st.色, 取色("--accent"));
+  ctx.lineWidth = 线宽(元, 2);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  设虚线(元); ctx.stroke(); ctx.restore();
+}
+function 绘制等高线(元) {
+  for (const 层 of 元.层级 || []) {
+    if (!层.点 || 层.点.length < 2) continue;
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < 层.点.length; i++) {
+      const P = [x2px(层.点[i][0]), y2px(层.点[i][1])];
+      i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
+    }
+    ctx.globalAlpha = typeof 层.透明度 === "number" ? 层.透明度 : 透明度(元, 1);
+    ctx.strokeStyle = 色(层.色 || 样式(元).色, 取色("--muted"));
+    ctx.lineWidth = typeof 层.宽 === "number" ? 层.宽 : 线宽(元, 1.2);
+    const 虚 = 层.虚线 !== undefined ? 层.虚线 : 样式(元).虚线;
+    ctx.setLineDash(虚 ? (Array.isArray(虚) ? 虚 : [5, 5]) : []);
+    ctx.stroke();
+    if (层.标签) {
+      const p = 层.标签位置 || 层.点[Math.floor(层.点.length * .25)];
+      txt(ctx, 层.标签, x2px(p[0]) + 6, y2px(p[1]) - 8, 色(层.色 || 样式(元).色, 取色("--muted")), 11, "left", 600);
+    }
+    ctx.restore();
+  }
+}
+function 绘制散点(元) {
+  for (const p of 元.点 || []) {
+    const x = x2px(p.x), y = y2px(p.y);
+    const r = typeof p.半径 === "number" ? p.半径 : 5;
+    const c = 色(p.色 || 样式(元).色, 取色("--accent"));
+    dot(ctx, [x, y], r, c, 取色("--halo", "#080c12"));
+    if (p.标签) txt(ctx, p.标签, x + 10, y - 10, 色("ink", "#e9f0f8"), 12.5, "left", 700);
+  }
+}
+function 绘制箭头(元) {
+  const a = 元.起点, b = 元.终点;
+  if (!a || !b) return;
+  const st = 样式(元);
+  arrow(ctx, [x2px(a[0]), y2px(a[1])], [x2px(b[0]), y2px(b[1])],
+    色(st.色, 取色("--grad")), 线宽(元, 1.8), st.头 || 9);
+}
+function 绘制直角标记(元) {
+  const v = 元.顶点, u = 元.边1, w = 元.边2;
+  if (!v || !u || !w) return;
+  const P = [x2px(v[0]), y2px(v[1])];
+  const eps = 1e-4;
+  function 屏幕方向(d) {
+    const Q = [x2px(v[0] + d[0] * eps), y2px(v[1] + d[1] * eps)];
+    const dx = Q[0] - P[0], dy = Q[1] - P[1];
+    const n = Math.hypot(dx, dy) || 1;
+    return [dx / n, dy / n];
+  }
+  drawRight(ctx, P, 屏幕方向(u), 屏幕方向(w), 色(样式(元).色, 取色("--muted")));
+}
+function 绘制多边形(元) {
+  const pts = 元.顶点 || [];
+  if (pts.length < 3) return;
+  const st = 样式(元);
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const P = [x2px(pts[i][0]), y2px(pts[i][1])];
+    i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
+  }
+  if (st.闭合 !== false) ctx.closePath();
+  if (st.填充) { ctx.fillStyle = 色(st.填充, "rgba(255,180,84,.12)"); ctx.fill(); }
+  if (st.描边 !== false) {
+    ctx.globalAlpha = 透明度(元, 1);
+    ctx.strokeStyle = 色(st.描边, 取色("--accent"));
+    ctx.lineWidth = 线宽(元, 1.5);
+    设虚线(元); ctx.stroke();
+  }
+  ctx.restore();
+}
+function 绘制文字(元) {
+  const p = 元.位置;
+  if (!p) return;
+  const st = 样式(元);
+  ctx.save();
+  ctx.globalAlpha = 透明度(元, 1);
+  txt(ctx, String(元.内容 || ""), x2px(p[0]), y2px(p[1]),
+    色(st.色, 取色("--ink")), st.大小 || 12, st.对齐 || "left", st.粗 || 600);
+  ctx.restore();
+}
+function 绘制色带(元) {
+  for (const 条 of 元.带 || []) {
+    const pts = 条.点 || [];
+    if (pts.length < 3) continue;
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const P = [x2px(pts[i][0]), y2px(pts[i][1])];
+      i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 色(条.色, "rgba(255,180,84,.08)");
+    ctx.fill();
+    ctx.restore();
+  }
+}
+const 图元表 = {
+  曲线: 绘制曲线, 等高线: 绘制等高线, 散点: 绘制散点, 箭头: 绘制箭头,
+  直角标记: 绘制直角标记, 多边形: 绘制多边形, 文字标注: 绘制文字,
+  色带: 绘制色带, 网格: 画网格, 坐标轴: 画坐标轴
+};
+
+/* ---------- 主绘制 ---------- */
+function 绘制() {
+  const r = 公共画布(cv, ctx, (vm.canvas && vm.canvas.高 || 560) / (vm.canvas && vm.canvas.宽 || 900));
+  W = r[0]; H = r[1]; dpr = r[2];
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = 取色("--panel-2", "#0c141d");
+  ctx.fillRect(0, 0, W, H);
+  建立映射();
+  const 坐标 = vm.坐标 || {};
+  const 网格 = 坐标.网格 || {};
+  if (网格.主 !== false) 画网格();
+  if (网格.轴 !== false) 画坐标轴();
+  for (const 元 of vm.图元 || []) {
+    if (!图元可见(元)) continue;
+    const f = 图元表[元.类型];
+    if (!f) { console.warn("未知图元", 元.类型); continue; }
+    ctx.save(); f(元); ctx.restore();
+  }
+}
+
+/* ---------- 交互 ---------- */
+function 绑定交互() {
+  cv.addEventListener("wheel", e => {
+    e.preventDefault();
+    const f = Math.exp(-e.deltaY * 0.0012);
+    视图.缩放 = clamp(视图.缩放 * f, 0.35, 8);
+    绘制();
+  }, { passive: false });
+
+  let drag = null;
+  cv.addEventListener("pointerdown", e => {
+    drag = { x: e.clientX, y: e.clientY };
+    cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+    cv.style.cursor = "grabbing";
+    e.preventDefault();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!drag) return;
+    视图.平移x += e.clientX - drag.x;
+    视图.平移y += e.clientY - drag.y;
+    drag = { x: e.clientX, y: e.clientY };
+    绘制();
+  });
+  const end = () => { drag = null; cv.style.cursor = "grab"; };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+  cv.addEventListener("dblclick", () => { 视图.缩放 = 1; 视图.平移x = 0; 视图.平移y = 0; 绘制(); });
+  const reset = $("resetViewBtn");
+  if (reset) reset.addEventListener("click", () => { 视图.缩放 = 1; 视图.平移x = 0; 视图.平移y = 0; 绘制(); });
+  绑定窗口缩放(() => 绘制());
+  
+  const S = { theme: "dark" };
+  应用主题(S, $("themeBtn"));
+  绑定主题($("themeBtn"), S, () => { 清缓存(); 绘制(); });
+
+}
+
+function 启动() {
+  初始化过程(vm.过程 || null, 绘制);
+  绘制();
+  绑定交互();
+}
+document.addEventListener("DOMContentLoaded", 启动);
+if (document.readyState !== "loading") 启动();
+})();
+</script>
+</body>
+</html>

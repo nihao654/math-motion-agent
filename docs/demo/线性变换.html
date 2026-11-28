@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-mode="精致">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线性变换：矩阵把平面拉成什么样</title>
+<style>
+
+:root, [data-theme="dark"]{
+  --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
+  --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
+  --accent:#ffb454; --accent-soft:rgba(255,180,84,.12);
+  --cyan:#59e3ff; --red:#ff6b6b; --ok:#34d399; --bad:#f87171;
+  --teal:#49e0c2; --teal-soft:rgba(73,224,194,.12);
+  --amber:#f3b34c; --amber-soft:rgba(243,179,76,.12);
+  --grad:#ff6b6b; --tan:#60a5fa;
+  --omega:#49c6ff; --x1:#f87171; --x2:#34d399;
+  --glow-1:rgba(255,180,84,.09); --glow-2:rgba(89,227,255,.07);
+  --canvas-glow:rgba(255,180,84,.05);
+  --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
+}
+[data-theme="light"]{
+  --bg:#f5f1e7; --panel:#fbf8f1; --panel-2:#f3eee3;
+  --ink:#1d2937; --muted:#5d6b7c; --dim:#7c8796; --line:rgba(47,63,80,.15);
+  --accent:#b45309; --accent-soft:rgba(180,83,9,.10);
+  --cyan:#0f6f9e; --red:#c0392b; --ok:#0e8a66; --bad:#c0392b;
+  --teal:#0e8a7a; --teal-soft:rgba(14,138,122,.10);
+  --amber:#a16207; --amber-soft:rgba(161,98,7,.10);
+  --grad:#c0392b; --tan:#2563eb;
+  --omega:#1f6f9e; --x1:#c0392b; --x2:#0e8a66;
+  --glow-1:rgba(180,83,9,.08); --glow-2:rgba(15,111,158,.06);
+  --canvas-glow:rgba(180,83,9,.04);
+  --halo:#f5f1e7; --shadow:0 24px 60px rgba(60,45,25,.12);
+}
+
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh; color:var(--ink);
+  background:
+    radial-gradient(1100px 600px at 8% -8%, var(--glow-1), transparent 60%),
+    radial-gradient(900px 560px at 94% 2%, var(--glow-2), transparent 62%),
+    var(--bg);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.32;
+  background-image:radial-gradient(var(--line) .6px, transparent .6px);
+  background-size:26px 26px; mask-image:linear-gradient(to bottom, #000, transparent 72%);
+}
+.wrap{max-width:1460px; margin:0 auto; padding:30px 26px 60px; position:relative}
+.top{display:flex; justify-content:space-between; gap:24px; align-items:flex-start; margin-bottom:22px}
+.kicker{font-size:12px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; margin-bottom:10px}
+h1{margin:0 0 10px; font-size:clamp(26px,3vw,40px); line-height:1.2;
+  font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-weight:700}
+h1 em{font-style:normal; color:var(--accent)}
+.sub{margin:0; max-width:920px; color:var(--muted); font-size:14.5px; line-height:1.8}
+.top-actions{display:flex; gap:9px; flex-wrap:wrap; justify-content:flex-end; align-items:flex-start}
+.theme-btn,.nav-btn{
+  flex:0 0 auto; border:1px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:999px; padding:10px 15px; font-size:13px; cursor:pointer; white-space:nowrap;
+  box-shadow:0 6px 20px rgba(0,0,0,.12); transition:.2s; text-decoration:none; display:inline-block;
+}
+.theme-btn:hover,.nav-btn:hover{border-color:var(--accent); transform:translateY(-1px)}
+.app{display:grid; grid-template-columns:minmax(0,1.42fr) minmax(350px,.78fr); gap:22px; align-items:start}
+.left-col{display:grid; gap:22px; align-content:start; min-width:0}
+.left-col > .card,.notes-grid > .card{min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel-2));
+  border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow)}
+.stage{padding:15px 16px 13px}
+.stagebar{display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:9px}
+.stage-title{font-size:12px; letter-spacing:.12em; color:var(--muted); text-transform:uppercase}
+.stage-actions{display:flex; gap:8px; flex-wrap:wrap}
+.btn{border:1px solid var(--line); background:rgba(148,163,184,.06); color:var(--ink);
+  border-radius:10px; padding:8px 12px; font-size:12.5px; cursor:pointer; transition:.18s;
+  display:inline-flex; align-items:center; gap:6px}
+.btn:hover{border-color:var(--accent); background:var(--accent-soft)}
+.btn.primary{border-color:var(--accent); background:var(--accent-soft)}
+.btn.primary:hover{filter:brightness(1.12)}
+.canvas-wrap{border-radius:16px; border:1px solid var(--line); overflow:hidden;
+  background:radial-gradient(520px 360px at 50% 45%, var(--canvas-glow), transparent 72%), var(--panel-2)}
+canvas{display:block; width:100%; height:auto; touch-action:none}
+.caption{margin:11px 4px 4px; color:var(--muted); font-size:13.5px; line-height:1.75; min-height:44px}
+.caption b{color:var(--ink); font-weight:600}
+.legend{display:flex; flex-wrap:wrap; gap:8px 16px; margin:7px 4px 0; color:var(--muted); font-size:12px}
+.legend span{display:inline-flex; align-items:center; gap:7px}
+.swatch{width:16px; height:4px; border-radius:2px; display:inline-block}
+.dot-sw{width:9px; height:9px; border-radius:50%; display:inline-block}
+.steps{display:flex; gap:6px; flex-wrap:wrap}
+.step-chip{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line);
+  background:transparent; color:var(--muted); border-radius:999px; padding:6px 11px 6px 7px;
+  font-size:12.5px; cursor:pointer; transition:.18s}
+.step-chip b{width:20px; height:20px; display:grid; place-items:center; border-radius:50%;
+  background:rgba(148,163,184,.14); color:var(--ink); font-size:11px; font-weight:700}
+.step-chip:hover{color:var(--ink); border-color:var(--accent)}
+.step-chip.active{color:var(--ink); border-color:var(--accent); background:var(--accent-soft)}
+.step-chip.active b{background:var(--accent); color:#041512}
+.steps-card{padding:17px 20px 15px}
+.steps-card h2{margin:0 0 13px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
+.steps-card ol.steps-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 26px; margin:0; padding:0; list-style:none; counter-reset:s}
+.steps-card ol.steps-list li{counter-increment:s; position:relative; padding:0 0 0 40px; font-size:12.8px; color:var(--muted); line-height:1.72}
+.steps-card ol.steps-list li::before{content:counter(s); position:absolute; left:0; top:0; width:25px; height:25px;
+  border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font-size:11.5px; color:var(--muted);
+  background:rgba(148,163,184,.05)}
+.steps-card ol.steps-list li.active::before{background:var(--accent); border-color:var(--accent); color:#041512}
+.steps-card b{display:block; color:var(--ink); font-weight:600; margin-bottom:2px}
+.tablecard{padding:14px 16px 12px; min-width:0}
+.tablehead{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:0 2px 8px}
+.tablehead h2{margin:0; font-size:14px; letter-spacing:.06em; color:var(--muted); font-weight:600}
+.tablehead span{font-size:11.5px; color:var(--dim)}
+.table-wrap{overflow:auto; max-width:100%; min-width:0}
+table.iter{width:100%; border-collapse:collapse; font-size:11.8px; font-variant-numeric:tabular-nums}
+table.iter th{color:var(--dim); font-weight:500; text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap}
+table.iter th:first-child,table.iter td:first-child{text-align:left}
+table.iter td{color:var(--muted); text-align:right; padding:6px 8px; border-bottom:1px dashed var(--line); white-space:nowrap}
+table.iter tr:last-child td{border-bottom:0}
+table.iter tbody tr{cursor:pointer; transition:.15s}
+table.iter tbody tr:hover td{color:var(--ink); background:rgba(148,163,184,.04)}
+table.iter tbody tr.active td{color:var(--ink); background:var(--accent-soft)}
+table.iter tbody tr.active td:first-child{color:var(--accent); font-weight:700}
+.mapcard{padding:15px 16px 12px}
+.maphead{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:0 4px 8px}
+.maphead h2{margin:0; font-size:14px; letter-spacing:.06em; color:var(--muted); font-weight:600}
+.maphead span{font-size:11.5px; color:var(--dim); text-align:right}
+.panel{display:grid; gap:16px}
+.panel .card{padding:17px 17px 16px}
+.panel h2{margin:0 0 12px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
+.control-row{display:grid; grid-template-columns:56px minmax(0,1fr) 64px; gap:9px; align-items:center; font-size:12.5px; color:var(--muted); margin-bottom:9px}
+.control-row output{text-align:right; color:var(--ink); font-variant-numeric:tabular-nums}
+input[type=range]{width:100%; accent-color:var(--accent); cursor:pointer}
+.presets{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 11px}
+.preset{border:1px solid var(--line); background:transparent; color:var(--muted); border-radius:999px;
+  padding:5px 10px; font-size:11.5px; cursor:pointer; transition:.18s}
+.preset:hover{color:var(--ink); border-color:var(--accent)}
+.preset.active{color:var(--ink); border-color:var(--accent); background:var(--accent-soft)}
+.row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.过程控件{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:12px 4px 0;
+  padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:rgba(148,163,184,.05)}
+.过程控件 input[type=range]{flex:1; min-width:180px}
+.过程标签{font-size:12px; color:var(--muted); white-space:nowrap}
+.过程读数{font-size:12px; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:10px; padding:3px; gap:3px; margin:2px 0 10px}
+.seg button{border:0; background:transparent; color:var(--muted); padding:6px 12px; border-radius:7px; font-size:12.5px; cursor:pointer}
+.seg button.active{background:var(--accent-soft); color:var(--ink)}
+.seg button:disabled{opacity:.35; cursor:default}
+.toggles{display:grid; gap:6px; margin:10px 0 12px; font-size:12.5px; color:var(--muted)}
+.toggles label{display:flex; align-items:center; gap:8px; cursor:pointer}
+.toggles input{accent-color:var(--accent)}
+.kv{display:grid; grid-template-columns:118px minmax(0,1fr); gap:5px 10px; font-size:12.5px; line-height:1.65}
+.kv dt{color:var(--dim)}
+.kv dd{margin:0; color:var(--ink); font-family:"Cambria Math","STIX Two Math",serif; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.kv dd .pos{color:var(--accent)}
+.kv dd .neg{color:var(--bad)}
+ul.checks{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+ul.checks li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding-bottom:9px; border-bottom:1px dashed var(--line)}
+ul.checks li:last-child{border-bottom:0; padding-bottom:0}
+ul.checks .cn{font-size:12.5px; color:var(--ink)}
+ul.checks .ce{font-size:11px; color:var(--dim); font-family:"Cambria Math","STIX Two Math",serif}
+ul.checks .cs{font-size:11px; align-self:start; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--accent)}
+ul.checks .cs.失败{color:var(--bad); border-color:rgba(248,113,113,.4)}
+.definition p,.explain p,.param p,.multi p,.linkcard p{margin:0; color:var(--muted); font-size:12.8px; line-height:1.8}
+.definition code,.explain code,.param code{
+  font-family:"Cambria Math","STIX Two Math",monospace; color:var(--ink);
+  background:rgba(148,163,184,.07); border:1px solid var(--line); border-radius:6px; padding:1px 5px;
+}
+.notes{margin-top:22px}
+.notes-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:start}
+.notes .card{padding:18px 20px 17px}
+.notes .param{grid-row:span 2}
+.notes h2{margin:0 0 11px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
+.notes p{margin:0; color:var(--muted); font-size:12.8px; line-height:1.8}
+.notes p b{color:var(--ink)}
+.formula{margin:9px 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+  background:rgba(0,0,0,.14); font-family:"Cambria Math","STIX Two Math",monospace;
+  color:var(--ink); font-size:12.5px; line-height:1.9; white-space:pre-wrap}
+.notes .tag,.multi .tag{display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line);
+  color:var(--accent); margin-right:6px; font-family:"Cambria Math","STIX Two Math",serif}
+.circle-box{display:grid; grid-template-columns:190px minmax(0,1fr); gap:12px; align-items:center; margin-top:10px}
+.circle-box svg{width:190px; height:auto; border:1px solid var(--line); border-radius:12px; background:rgba(148,163,184,.03)}
+.circle-box p{margin:0}
+.linkcard a{color:var(--accent); font-weight:600; text-decoration:none}
+.linkcard a:hover{text-decoration:underline}
+details.card{padding:13px 17px}
+details summary{cursor:pointer; color:var(--muted); font-size:13px; letter-spacing:.03em}
+details pre{margin:12px 0 8px; max-height:300px; overflow:auto; background:rgba(0,0,0,.18);
+  border:1px solid var(--line); border-radius:10px; padding:12px; font-size:11px; line-height:1.6;
+  color:var(--muted); font-family:ui-monospace,Consolas,monospace}
+footer{margin-top:26px; color:var(--dim); font-size:11.5px; line-height:1.8; text-align:center}
+footer a{color:var(--muted)}
+@media (max-width:1080px){
+  .app{grid-template-columns:1fr}
+  .wrap{padding:22px 16px 46px}
+  .top{flex-direction:column}
+  .notes-grid{grid-template-columns:1fr}
+  .notes .param{grid-row:auto}
+}
+@media (max-width:640px){
+  .kv{grid-template-columns:104px minmax(0,1fr)}
+  .steps-card ol.steps-list{grid-template-columns:1fr}
+  .stage-title{font-size:11px}
+  .step-chip{font-size:11.5px; padding:5px 8px 5px 6px}
+  .step-chip b{width:18px;height:18px}
+  .circle-box{grid-template-columns:1fr}
+  .circle-box svg{width:100%}
+}
+
+
+/* 简略档：一屏布局，禁止纵向滚动 */
+html[data-mode="简略"], html[data-mode="简略"] body{
+  height:100%; overflow:hidden;
+}
+[data-mode="简略"] body{min-height:0}
+[data-mode="简略"] .wrap{
+  height:100vh; max-width:none; padding:10px 14px 8px;
+  display:flex; flex-direction:column; gap:6px;
+}
+[data-mode="简略"] .top{
+  flex:0 0 auto; margin:0; align-items:center; gap:10px;
+}
+[data-mode="简略"] .kicker{display:none !important}
+[data-mode="简略"] h1{
+  font-size:clamp(18px,2.2vw,28px); line-height:1.15; margin:0 0 2px;
+}
+[data-mode="简略"] .sub{
+  font-size:12px; line-height:1.45; margin:0; max-width:none;
+  display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+[data-mode="简略"] .top-actions{gap:6px}
+[data-mode="简略"] .nav-btn{padding:6px 10px; font-size:11.5px}
+[data-mode="简略"] .app{
+  display:flex; flex:1 1 auto; min-height:0; gap:0; align-items:stretch;
+}
+[data-mode="简略"] .left-col{
+  flex:1 1 auto; min-height:0; height:100%; display:flex;
+  flex-direction:column; gap:0;
+}
+[data-mode="简略"] .stage{
+  flex:1 1 auto; min-height:0; height:100%; display:flex; flex-direction:column;
+  padding:8px 10px; border-radius:14px;
+}
+[data-mode="简略"] .stagebar{display:none !important}
+[data-mode="简略"] .canvas-wrap{
+  flex:1 1 auto; min-height:0; display:flex;
+  align-items:center; justify-content:center; border-radius:12px;
+}
+[data-mode="简略"] .canvas-wrap canvas{
+  width:100% !important; height:100% !important;
+  max-height:100%; aspect-ratio:auto !important;
+}
+[data-mode="简略"] .过程控件{
+  flex:0 0 auto; margin:8px 0 0; padding:8px 10px; gap:8px;
+}
+[data-mode="简略"] .过程控件 input[type=range]{min-width:120px}
+[data-mode="简略"] .caption,
+[data-mode="简略"] footer{display:none !important}
+[data-mode="简略"] .说明面板,
+[data-mode="简略"] .读数面板,
+[data-mode="简略"] .panel { display: none !important; }
+[data-mode="简略"] .参数控件,
+[data-mode="简略"] .高级控件,
+[data-mode="简略"] .主题按钮 { display: none !important; }
+
+#view2d{aspect-ratio:900/560;cursor:grab}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="kicker">看见变换智能体 · 通用二维引擎</div>
+      <h1>线性变换：矩阵把平面拉成什么样</h1>
+      <p class="sub" id="subtitle">拖动进度或点播放。观察网格、单位正方形、基向量和特征方向如何一起变化。</p>
+    </div>
+    <div class="top-actions"><a class="nav-btn" href="../index.html">返回画廊 →</a><button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button></div>
+  </header>
+<main class="app">
+    <div class="left-col">
+      <section class="card stage">
+        <div class="stagebar">
+          <div class="stage-title">通用二维视图</div>
+        </div>
+        <div class="canvas-wrap"><canvas id="view2d" width="900" height="560" aria-label="线性变换：矩阵把平面拉成什么样"></canvas></div>
+        <div class="过程控件">
+  <button class="btn" id="playBtn" type="button">▶ 播放</button>
+  <span class="过程标签">I</span>
+  <input type="range" id="progress" min="0" max="1" step="0.001" value="0">
+  <span class="过程标签">M</span>
+  <output class="过程读数" id="progressOut">0 / 100</output>
+</div>
+        <div class="caption">拖动进度或点播放。观察网格、单位正方形、基向量和特征方向如何一起变化。</div>
+      </section>
+    </div>
+    <aside class="panel"><section class="card 读数面板"><h2>矩阵与行列式</h2><dl class="kv"><dt>a, b</dt><dd>1.4000, 0.8000</dd><dt>c, d</dt><dd>0.2000, 1.1000</dd><dt>det(A)</dt><dd>1.3800</dd><dt>迹</dt><dd>2.5000</dd><dt>面积缩放</dt><dd>1.3800</dd><dt>定向</dt><dd>保持</dd></dl></section>
+<section class="card 读数面板"><h2>独立核验</h2><dl class="kv"><dt>行列式</dt><dd>1.38</dd><dt>面积缩放</dt><dd>1.38</dd><dt>基向量像</dt><dd>{&#x27;e1&#x27;: [1.4, 0.2], &#x27;e2&#x27;: [0.8, 1.1]}</dd></dl></section></aside>
+  </main>
+  <footer>由「看见变换智能体」通用二维引擎渲染：场景 → 视图模型 → 图元 → Canvas。</footer>
+</div>
+<script type="application/json" id="scene-data">{"type":"view_model","title":"线性变换：矩阵把平面拉成什么样","canvas":{"宽":900,"高":560},"坐标":{"x":[-0.315,2.415],"y":[-0.165,1.2650000000000001],"等比例":true,"网格":{"主":true,"次":false}},"图元":[{"类型":"散点","点":[{"x":0,"y":0,"标签":"O","色":"muted","半径":3.2},{"x":1.1,"y":0.7,"标签":"原像","色":"dim","半径":4.5}]},{"类型":"散点","点":[{"x":2.1,"y":0.99,"标签":"像","色":"accent","半径":5.5}]},{"类型":"曲线","数据":[[1.1,0.7],[2.1,0.99]],"样式":{"色":"muted","宽":1.0,"虚线":[4,4]}},{"类型":"箭头","起点":[0,0],"终点":[1.4,0.2],"样式":{"色":"accent","宽":2.0},"出现":{"起":0.98,"止":1.0}},{"类型":"箭头","起点":[0,0],"终点":[0.8,1.1],"样式":{"色":"teal","宽":2.0},"出现":{"起":0.98,"止":1.0}},{"类型":"文字标注","位置":[1.484,0.21200000000000002],"内容":"A·e₁","样式":{"色":"accent","大小":12,"对齐":"left"},"出现":{"起":0.98,"止":1.0}},{"类型":"文字标注","位置":[0.8480000000000001,1.1660000000000001],"内容":"A·e₂","样式":{"色":"teal","大小":12,"对齐":"left"},"出现":{"起":0.98,"止":1.0}},{"类型":"散点","点":[{"x":1.1,"y":0.7,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.0,"止":0.01}},{"类型":"箭头","起点":[0,0],"终点":[1.0,0.0],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.0,"止":0.01}},{"类型":"箭头","起点":[0,0],"终点":[0.0,1.0],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.0,"止":0.01}},{"类型":"散点","点":[{"x":1.1101010101010103,"y":0.702929292929293,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.01,"止":0.02}},{"类型":"箭头","起点":[0,0],"终点":[1.004040404040404,0.0020202020202020206],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.01,"止":0.02}},{"类型":"箭头","起点":[0,0],"终点":[0.008080808080808083,1.0010101010101011],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.01,"止":0.02}},{"类型":"散点","点":[{"x":1.1202020202020204,"y":0.7058585858585859,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.02,"止":0.03}},{"类型":"箭头","起点":[0,0],"终点":[1.0080808080808081,0.004040404040404041],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.02,"止":0.03}},{"类型":"箭头","起点":[0,0],"终点":[0.016161616161616165,1.002020202020202],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.02,"止":0.03}},{"类型":"散点","点":[{"x":1.1303030303030306,"y":0.7087878787878787,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.03,"止":0.04}},{"类型":"箭头","起点":[0,0],"终点":[1.0121212121212122,0.0060606060606060615],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.03,"止":0.04}},{"类型":"箭头","起点":[0,0],"终点":[0.024242424242424246,1.0030303030303032],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.03,"止":0.04}},{"类型":"散点","点":[{"x":1.1404040404040405,"y":0.7117171717171716,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.04,"止":0.05}},{"类型":"箭头","起点":[0,0],"终点":[1.016161616161616,0.008080808080808083],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.04,"止":0.05}},{"类型":"箭头","起点":[0,0],"终点":[0.03232323232323233,1.004040404040404],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.04,"止":0.05}},{"类型":"散点","点":[{"x":1.1505050505050505,"y":0.7146464646464646,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.05,"止":0.06}},{"类型":"箭头","起点":[0,0],"终点":[1.02020202020202,0.010101010101010102],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.05,"止":0.06}},{"类型":"箭头","起点":[0,0],"终点":[0.04040404040404041,1.005050505050505],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.05,"止":0.06}},{"类型":"散点","点":[{"x":1.1606060606060606,"y":0.7175757575757575,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.06,"止":0.07}},{"类型":"箭头","起点":[0,0],"终点":[1.0242424242424244,0.012121212121212123],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.06,"止":0.07}},{"类型":"箭头","起点":[0,0],"终点":[0.04848484848484849,1.006060606060606],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.06,"止":0.07}},{"类型":"散点","点":[{"x":1.1707070707070708,"y":0.7205050505050504,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.07,"止":0.08}},{"类型":"箭头","起点":[0,0],"终点":[1.0282828282828282,0.014141414141414142],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.07,"止":0.08}},{"类型":"箭头","起点":[0,0],"终点":[0.05656565656565657,1.007070707070707],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.07,"止":0.08}},{"类型":"散点","点":[{"x":1.180808080808081,"y":0.7234343434343434,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.08,"止":0.09}},{"类型":"箭头","起点":[0,0],"终点":[1.0323232323232323,0.016161616161616165],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.08,"止":0.09}},{"类型":"箭头","起点":[0,0],"终点":[0.06464646464646466,1.0080808080808081],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.08,"止":0.09}},{"类型":"散点","点":[{"x":1.190909090909091,"y":0.7263636363636363,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.09,"止":0.1}},{"类型":"箭头","起点":[0,0],"终点":[1.0363636363636364,0.018181818181818184],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.09,"止":0.1}},{"类型":"箭头","起点":[0,0],"终点":[0.07272727272727274,1.009090909090909],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.09,"止":0.1}},{"类型":"散点","点":[{"x":1.201010101010101,"y":0.7292929292929292,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.1,"止":0.11}},{"类型":"箭头","起点":[0,0],"终点":[1.0404040404040404,0.020202020202020204],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.1,"止":0.11}},{"类型":"箭头","起点":[0,0],"终点":[0.08080808080808081,1.0101010101010102],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.1,"止":0.11}},{"类型":"散点","点":[{"x":1.2111111111111112,"y":0.7322222222222221,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.11,"止":0.12}},{"类型":"箭头","起点":[0,0],"终点":[1.0444444444444443,0.022222222222222223],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.11,"止":0.12}},{"类型":"箭头","起点":[0,0],"终点":[0.08888888888888889,1.011111111111111],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.11,"止":0.12}},{"类型":"散点","点":[{"x":1.2212121212121214,"y":0.7351515151515151,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.12,"止":0.13}},{"类型":"箭头","起点":[0,0],"终点":[1.0484848484848484,0.024242424242424246],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.12,"止":0.13}},{"类型":"箭头","起点":[0,0],"终点":[0.09696969696969698,1.0121212121212122],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.12,"止":0.13}},{"类型":"散点","点":[{"x":1.2313131313131316,"y":0.7380808080808081,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.13,"止":0.14}},{"类型":"箭头","起点":[0,0],"终点":[1.0525252525252526,0.026262626262626265],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.13,"止":0.14}},{"类型":"箭头","起点":[0,0],"终点":[0.10505050505050506,1.013131313131313],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.13,"止":0.14}},{"类型":"散点","点":[{"x":1.2414141414141415,"y":0.741010101010101,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.14,"止":0.15}},{"类型":"箭头","起点":[0,0],"终点":[1.0565656565656565,0.028282828282828285],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.14,"止":0.15}},{"类型":"箭头","起点":[0,0],"终点":[0.11313131313131314,1.014141414141414],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.14,"止":0.15}},{"类型":"散点","点":[{"x":1.2515151515151517,"y":0.7439393939393939,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.15,"止":0.16}},{"类型":"箭头","起点":[0,0],"终点":[1.0606060606060606,0.030303030303030304],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.15,"止":0.16}},{"类型":"箭头","起点":[0,0],"终点":[0.12121212121212122,1.0151515151515151],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.15,"止":0.16}},{"类型":"散点","点":[{"x":1.2616161616161616,"y":0.7468686868686868,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.16,"止":0.17}},{"类型":"箭头","起点":[0,0],"终点":[1.0646464646464646,0.03232323232323233],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.16,"止":0.17}},{"类型":"箭头","起点":[0,0],"终点":[0.12929292929292932,1.0161616161616163],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.16,"止":0.17}},{"类型":"散点","点":[{"x":1.2717171717171718,"y":0.7497979797979797,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.17,"止":0.18}},{"类型":"箭头","起点":[0,0],"终点":[1.0686868686868687,0.03434343434343434],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.17,"止":0.18}},{"类型":"箭头","起点":[0,0],"终点":[0.13737373737373737,1.0171717171717172],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.17,"止":0.18}},{"类型":"散点","点":[{"x":1.2818181818181817,"y":0.7527272727272727,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.18,"止":0.19}},{"类型":"箭头","起点":[0,0],"终点":[1.0727272727272728,0.03636363636363637],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.18,"止":0.19}},{"类型":"箭头","起点":[0,0],"终点":[0.14545454545454548,1.018181818181818],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.18,"止":0.19}},{"类型":"散点","点":[{"x":1.291919191919192,"y":0.7556565656565656,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.19,"止":0.2}},{"类型":"箭头","起点":[0,0],"终点":[1.0767676767676768,0.03838383838383838],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.19,"止":0.2}},{"类型":"箭头","起点":[0,0],"终点":[0.15353535353535352,1.0191919191919192],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.19,"止":0.2}},{"类型":"散点","点":[{"x":1.302020202020202,"y":0.7585858585858585,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.2,"止":0.21}},{"类型":"箭头","起点":[0,0],"终点":[1.0808080808080809,0.04040404040404041],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.2,"止":0.21}},{"类型":"箭头","起点":[0,0],"终点":[0.16161616161616163,1.0202020202020203],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.2,"止":0.21}},{"类型":"散点","点":[{"x":1.3121212121212122,"y":0.7615151515151514,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.21,"止":0.22}},{"类型":"箭头","起点":[0,0],"终点":[1.0848484848484847,0.04242424242424243],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.21,"止":0.22}},{"类型":"箭头","起点":[0,0],"终点":[0.1696969696969697,1.0212121212121212],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.21,"止":0.22}},{"类型":"散点","点":[{"x":1.3222222222222224,"y":0.7644444444444444,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.22,"止":0.23}},{"类型":"箭头","起点":[0,0],"终点":[1.0888888888888888,0.044444444444444446],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.22,"止":0.23}},{"类型":"箭头","起点":[0,0],"终点":[0.17777777777777778,1.0222222222222221],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.22,"止":0.23}},{"类型":"散点","点":[{"x":1.3323232323232324,"y":0.7673737373737374,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.23,"止":0.24}},{"类型":"箭头","起点":[0,0],"终点":[1.092929292929293,0.046464646464646465],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.23,"止":0.24}},{"类型":"箭头","起点":[0,0],"终点":[0.18585858585858586,1.0232323232323233],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.23,"止":0.24}},{"类型":"散点","点":[{"x":1.3424242424242425,"y":0.7703030303030303,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.24,"止":0.25}},{"类型":"箭头","起点":[0,0],"终点":[1.096969696969697,0.04848484848484849],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.24,"止":0.25}},{"类型":"箭头","起点":[0,0],"终点":[0.19393939393939397,1.0242424242424244],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.24,"止":0.25}},{"类型":"散点","点":[{"x":1.3525252525252527,"y":0.7732323232323232,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.25,"止":0.26}},{"类型":"箭头","起点":[0,0],"终点":[1.101010101010101,0.05050505050505051],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.25,"止":0.26}},{"类型":"箭头","起点":[0,0],"终点":[0.20202020202020204,1.0252525252525253],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.25,"止":0.26}},{"类型":"散点","点":[{"x":1.3626262626262626,"y":0.7761616161616162,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.26,"止":0.27}},{"类型":"箭头","起点":[0,0],"终点":[1.105050505050505,0.05252525252525253],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.26,"止":0.27}},{"类型":"箭头","起点":[0,0],"终点":[0.21010101010101012,1.0262626262626262],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.26,"止":0.27}},{"类型":"散点","点":[{"x":1.3727272727272728,"y":0.7790909090909091,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.27,"止":0.28}},{"类型":"箭头","起点":[0,0],"终点":[1.1090909090909091,0.05454545454545454],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.27,"止":0.28}},{"类型":"箭头","起点":[0,0],"终点":[0.21818181818181817,1.0272727272727273],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.27,"止":0.28}},{"类型":"散点","点":[{"x":1.382828282828283,"y":0.7820202020202018,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.28,"止":0.29}},{"类型":"箭头","起点":[0,0],"终点":[1.113131313131313,0.05656565656565657],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.28,"止":0.29}},{"类型":"箭头","起点":[0,0],"终点":[0.22626262626262628,1.0282828282828282],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.28,"止":0.29}},{"类型":"散点","点":[{"x":1.392929292929293,"y":0.7849494949494948,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.29,"止":0.3}},{"类型":"箭头","起点":[0,0],"终点":[1.117171717171717,0.05858585858585859],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.29,"止":0.3}},{"类型":"箭头","起点":[0,0],"终点":[0.23434343434343435,1.0292929292929294],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.29,"止":0.3}},{"类型":"散点","点":[{"x":1.4030303030303033,"y":0.7878787878787878,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.3,"止":0.31}},{"类型":"箭头","起点":[0,0],"终点":[1.1212121212121213,0.06060606060606061],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.3,"止":0.31}},{"类型":"箭头","起点":[0,0],"终点":[0.24242424242424243,1.0303030303030303],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.3,"止":0.31}},{"类型":"散点","点":[{"x":1.4131313131313132,"y":0.7908080808080807,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.31,"止":0.32}},{"类型":"箭头","起点":[0,0],"终点":[1.1252525252525252,0.06262626262626263],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.31,"止":0.32}},{"类型":"箭头","起点":[0,0],"终点":[0.2505050505050505,1.0313131313131314],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.31,"止":0.32}},{"类型":"散点","点":[{"x":1.4232323232323232,"y":0.7937373737373736,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.32,"止":0.33}},{"类型":"箭头","起点":[0,0],"终点":[1.1292929292929292,0.06464646464646466],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.32,"止":0.33}},{"类型":"箭头","起点":[0,0],"终点":[0.25858585858585864,1.0323232323232323],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.32,"止":0.33}},{"类型":"散点","点":[{"x":1.4333333333333336,"y":0.7966666666666666,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.33,"止":0.34}},{"类型":"箭头","起点":[0,0],"终点":[1.1333333333333333,0.06666666666666667],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.33,"止":0.34}},{"类型":"箭头","起点":[0,0],"终点":[0.26666666666666666,1.0333333333333334],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.33,"止":0.34}},{"类型":"散点","点":[{"x":1.4434343434343435,"y":0.7995959595959595,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.34,"止":0.35}},{"类型":"箭头","起点":[0,0],"终点":[1.1373737373737374,0.06868686868686869],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.34,"止":0.35}},{"类型":"箭头","起点":[0,0],"终点":[0.27474747474747474,1.0343434343434343],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.34,"止":0.35}},{"类型":"散点","点":[{"x":1.4535353535353535,"y":0.8025252525252524,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.35,"止":0.36}},{"类型":"箭头","起点":[0,0],"终点":[1.1414141414141414,0.0707070707070707],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.35,"止":0.36}},{"类型":"箭头","起点":[0,0],"终点":[0.2828282828282828,1.0353535353535352],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.35,"止":0.36}},{"类型":"散点","点":[{"x":1.4636363636363638,"y":0.8054545454545454,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.36,"止":0.37}},{"类型":"箭头","起点":[0,0],"终点":[1.1454545454545455,0.07272727272727274],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.36,"止":0.37}},{"类型":"箭头","起点":[0,0],"终点":[0.29090909090909095,1.0363636363636364],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.36,"止":0.37}},{"类型":"散点","点":[{"x":1.4737373737373738,"y":0.8083838383838384,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.37,"止":0.38}},{"类型":"箭头","起点":[0,0],"终点":[1.1494949494949496,0.07474747474747476],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.37,"止":0.38}},{"类型":"箭头","起点":[0,0],"终点":[0.29898989898989903,1.0373737373737375],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.37,"止":0.38}},{"类型":"散点","点":[{"x":1.4838383838383837,"y":0.8113131313131312,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.38,"止":0.39}},{"类型":"箭头","起点":[0,0],"终点":[1.1535353535353534,0.07676767676767676],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.38,"止":0.39}},{"类型":"箭头","起点":[0,0],"终点":[0.30707070707070705,1.0383838383838384],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.38,"止":0.39}},{"类型":"散点","点":[{"x":1.4939393939393941,"y":0.8142424242424242,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.39,"止":0.4}},{"类型":"箭头","起点":[0,0],"终点":[1.1575757575757575,0.0787878787878788],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.39,"止":0.4}},{"类型":"箭头","起点":[0,0],"终点":[0.3151515151515152,1.0393939393939395],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.39,"止":0.4}},{"类型":"散点","点":[{"x":1.504040404040404,"y":0.8171717171717172,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.4,"止":0.41}},{"类型":"箭头","起点":[0,0],"终点":[1.1616161616161618,0.08080808080808081],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.4,"止":0.41}},{"类型":"箭头","起点":[0,0],"终点":[0.32323232323232326,1.0404040404040404],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.4,"止":0.41}},{"类型":"散点","点":[{"x":1.5141414141414142,"y":0.82010101010101,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.41,"止":0.42}},{"类型":"箭头","起点":[0,0],"终点":[1.1656565656565656,0.08282828282828283],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.41,"止":0.42}},{"类型":"箭头","起点":[0,0],"终点":[0.33131313131313134,1.0414141414141413],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.41,"止":0.42}},{"类型":"散点","点":[{"x":1.5242424242424244,"y":0.823030303030303,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.42,"止":0.43}},{"类型":"箭头","起点":[0,0],"终点":[1.1696969696969695,0.08484848484848485],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.42,"止":0.43}},{"类型":"箭头","起点":[0,0],"终点":[0.3393939393939394,1.0424242424242425],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.42,"止":0.43}},{"类型":"散点","点":[{"x":1.5343434343434343,"y":0.8259595959595959,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.43,"止":0.44}},{"类型":"箭头","起点":[0,0],"终点":[1.1737373737373737,0.08686868686868687],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.43,"止":0.44}},{"类型":"箭头","起点":[0,0],"终点":[0.3474747474747475,1.0434343434343436],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.43,"止":0.44}},{"类型":"散点","点":[{"x":1.5444444444444445,"y":0.8288888888888888,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.44,"止":0.45}},{"类型":"箭头","起点":[0,0],"终点":[1.1777777777777776,0.08888888888888889],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.44,"止":0.45}},{"类型":"箭头","起点":[0,0],"终点":[0.35555555555555557,1.0444444444444445],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.44,"止":0.45}},{"类型":"散点","点":[{"x":1.5545454545454547,"y":0.8318181818181818,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.45,"止":0.46}},{"类型":"箭头","起点":[0,0],"终点":[1.1818181818181817,0.09090909090909091],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.45,"止":0.46}},{"类型":"箭头","起点":[0,0],"终点":[0.36363636363636365,1.0454545454545454],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.45,"止":0.46}},{"类型":"散点","点":[{"x":1.5646464646464646,"y":0.8347474747474747,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.46,"止":0.47}},{"类型":"箭头","起点":[0,0],"终点":[1.1858585858585857,0.09292929292929293],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.46,"止":0.47}},{"类型":"箭头","起点":[0,0],"终点":[0.3717171717171717,1.0464646464646465],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.46,"止":0.47}},{"类型":"散点","点":[{"x":1.574747474747475,"y":0.8376767676767677,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.47,"止":0.48}},{"类型":"箭头","起点":[0,0],"终点":[1.1898989898989898,0.09494949494949495],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.47,"止":0.48}},{"类型":"箭头","起点":[0,0],"终点":[0.3797979797979798,1.0474747474747477],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.47,"止":0.48}},{"类型":"散点","点":[{"x":1.584848484848485,"y":0.8406060606060606,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.48,"止":0.49}},{"类型":"箭头","起点":[0,0],"终点":[1.1939393939393939,0.09696969696969698],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.48,"止":0.49}},{"类型":"箭头","起点":[0,0],"终点":[0.38787878787878793,1.0484848484848486],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.48,"止":0.49}},{"类型":"散点","点":[{"x":1.594949494949495,"y":0.8435353535353535,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.49,"止":0.5}},{"类型":"箭头","起点":[0,0],"终点":[1.197979797979798,0.098989898989899],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.49,"止":0.5}},{"类型":"箭头","起点":[0,0],"终点":[0.395959595959596,1.0494949494949495],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.49,"止":0.5}},{"类型":"散点","点":[{"x":1.6050505050505053,"y":0.8464646464646464,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.5,"止":0.51}},{"类型":"箭头","起点":[0,0],"终点":[1.202020202020202,0.10101010101010102],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.5,"止":0.51}},{"类型":"箭头","起点":[0,0],"终点":[0.4040404040404041,1.0505050505050506],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.5,"止":0.51}},{"类型":"散点","点":[{"x":1.6151515151515152,"y":0.8493939393939394,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.51,"止":0.52}},{"类型":"箭头","起点":[0,0],"终点":[1.206060606060606,0.10303030303030303],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.51,"止":0.52}},{"类型":"箭头","起点":[0,0],"终点":[0.4121212121212121,1.0515151515151515],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.51,"止":0.52}},{"类型":"散点","点":[{"x":1.6252525252525256,"y":0.8523232323232323,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.52,"止":0.53}},{"类型":"箭头","起点":[0,0],"终点":[1.2101010101010101,0.10505050505050506],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.52,"止":0.53}},{"类型":"箭头","起点":[0,0],"终点":[0.42020202020202024,1.0525252525252524],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.52,"止":0.53}},{"类型":"散点","点":[{"x":1.6353535353535356,"y":0.8552525252525253,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.53,"止":0.54}},{"类型":"箭头","起点":[0,0],"终点":[1.2141414141414142,0.10707070707070708],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.53,"止":0.54}},{"类型":"箭头","起点":[0,0],"终点":[0.4282828282828283,1.0535353535353535],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.53,"止":0.54}},{"类型":"散点","点":[{"x":1.6454545454545455,"y":0.8581818181818182,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.54,"止":0.55}},{"类型":"箭头","起点":[0,0],"终点":[1.2181818181818183,0.10909090909090909],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.54,"止":0.55}},{"类型":"箭头","起点":[0,0],"终点":[0.43636363636363634,1.0545454545454547],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.54,"止":0.55}},{"类型":"散点","点":[{"x":1.6555555555555557,"y":0.8611111111111112,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.55,"止":0.56}},{"类型":"箭头","起点":[0,0],"终点":[1.2222222222222223,0.11111111111111112],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.55,"止":0.56}},{"类型":"箭头","起点":[0,0],"终点":[0.4444444444444445,1.0555555555555556],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.55,"止":0.56}},{"类型":"散点","点":[{"x":1.6656565656565658,"y":0.8640404040404039,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.56,"止":0.57}},{"类型":"箭头","起点":[0,0],"终点":[1.2262626262626262,0.11313131313131314],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.56,"止":0.57}},{"类型":"箭头","起点":[0,0],"终点":[0.45252525252525255,1.0565656565656565],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.56,"止":0.57}},{"类型":"散点","点":[{"x":1.6757575757575758,"y":0.866969696969697,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.57,"止":0.58}},{"类型":"箭头","起点":[0,0],"终点":[1.2303030303030302,0.11515151515151517],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.57,"止":0.58}},{"类型":"箭头","起点":[0,0],"终点":[0.4606060606060607,1.0575757575757576],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.57,"止":0.58}},{"类型":"散点","点":[{"x":1.6858585858585862,"y":0.8698989898989898,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.58,"止":0.59}},{"类型":"箭头","起点":[0,0],"终点":[1.2343434343434343,0.11717171717171718],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.58,"止":0.59}},{"类型":"箭头","起点":[0,0],"终点":[0.4686868686868687,1.0585858585858587],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.58,"止":0.59}},{"类型":"散点","点":[{"x":1.6959595959595961,"y":0.8728282828282827,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.59,"止":0.6}},{"类型":"箭头","起点":[0,0],"终点":[1.2383838383838384,0.11919191919191918],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.59,"止":0.6}},{"类型":"箭头","起点":[0,0],"终点":[0.47676767676767673,1.0595959595959596],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.59,"止":0.6}},{"类型":"散点","点":[{"x":1.706060606060606,"y":0.8757575757575757,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.6,"止":0.61}},{"类型":"箭头","起点":[0,0],"终点":[1.2424242424242424,0.12121212121212122],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.6,"止":0.61}},{"类型":"箭头","起点":[0,0],"终点":[0.48484848484848486,1.0606060606060606],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.6,"止":0.61}},{"类型":"散点","点":[{"x":1.7161616161616162,"y":0.8786868686868687,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.61,"止":0.62}},{"类型":"箭头","起点":[0,0],"终点":[1.2464646464646463,0.12323232323232323],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.61,"止":0.62}},{"类型":"箭头","起点":[0,0],"终点":[0.49292929292929294,1.0616161616161617],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.61,"止":0.62}},{"类型":"散点","点":[{"x":1.7262626262626264,"y":0.8816161616161615,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.62,"止":0.63}},{"类型":"箭头","起点":[0,0],"终点":[1.2505050505050503,0.12525252525252525],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.62,"止":0.63}},{"类型":"箭头","起点":[0,0],"终点":[0.501010101010101,1.0626262626262628],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.62,"止":0.63}},{"类型":"散点","点":[{"x":1.7363636363636363,"y":0.8845454545454545,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.63,"止":0.64}},{"类型":"箭头","起点":[0,0],"终点":[1.2545454545454544,0.1272727272727273],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.63,"止":0.64}},{"类型":"箭头","起点":[0,0],"终点":[0.5090909090909091,1.0636363636363637],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.63,"止":0.64}},{"类型":"散点","点":[{"x":1.7464646464646465,"y":0.8874747474747474,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.64,"止":0.65}},{"类型":"箭头","起点":[0,0],"终点":[1.2585858585858585,0.12929292929292932],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.64,"止":0.65}},{"类型":"箭头","起点":[0,0],"终点":[0.5171717171717173,1.0646464646464646],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.64,"止":0.65}},{"类型":"散点","点":[{"x":1.7565656565656567,"y":0.8904040404040404,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.65,"止":0.66}},{"类型":"箭头","起点":[0,0],"终点":[1.2626262626262625,0.13131313131313133],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.65,"止":0.66}},{"类型":"箭头","起点":[0,0],"终点":[0.5252525252525253,1.0656565656565657],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.65,"止":0.66}},{"类型":"散点","点":[{"x":1.7666666666666666,"y":0.8933333333333333,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.66,"止":0.67}},{"类型":"箭头","起点":[0,0],"终点":[1.2666666666666666,0.13333333333333333],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.66,"止":0.67}},{"类型":"箭头","起点":[0,0],"终点":[0.5333333333333333,1.0666666666666669],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.66,"止":0.67}},{"类型":"散点","点":[{"x":1.776767676767677,"y":0.8962626262626263,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.67,"止":0.68}},{"类型":"箭头","起点":[0,0],"终点":[1.2707070707070707,0.13535353535353536],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.67,"止":0.68}},{"类型":"箭头","起点":[0,0],"终点":[0.5414141414141415,1.0676767676767678],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.67,"止":0.68}},{"类型":"散点","点":[{"x":1.786868686868687,"y":0.8991919191919191,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.68,"止":0.69}},{"类型":"箭头","起点":[0,0],"终点":[1.2747474747474747,0.13737373737373737],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.68,"止":0.69}},{"类型":"箭头","起点":[0,0],"终点":[0.5494949494949495,1.0686868686868687],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.68,"止":0.69}},{"类型":"散点","点":[{"x":1.796969696969697,"y":0.9021212121212121,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.69,"止":0.7}},{"类型":"箭头","起点":[0,0],"终点":[1.2787878787878788,0.1393939393939394],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.69,"止":0.7}},{"类型":"箭头","起点":[0,0],"终点":[0.5575757575757576,1.0696969696969698],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.69,"止":0.7}},{"类型":"散点","点":[{"x":1.807070707070707,"y":0.905050505050505,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.7,"止":0.71}},{"类型":"箭头","起点":[0,0],"终点":[1.2828282828282829,0.1414141414141414],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.7,"止":0.71}},{"类型":"箭头","起点":[0,0],"终点":[0.5656565656565656,1.0707070707070707],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.7,"止":0.71}},{"类型":"散点","点":[{"x":1.8171717171717172,"y":0.907979797979798,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.71,"止":0.72}},{"类型":"箭头","起点":[0,0],"终点":[1.2868686868686867,0.14343434343434344],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.71,"止":0.72}},{"类型":"箭头","起点":[0,0],"终点":[0.5737373737373738,1.0717171717171716],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.71,"止":0.72}},{"类型":"散点","点":[{"x":1.8272727272727274,"y":0.9109090909090909,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.72,"止":0.73}},{"类型":"箭头","起点":[0,0],"终点":[1.2909090909090908,0.14545454545454548],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.72,"止":0.73}},{"类型":"箭头","起点":[0,0],"终点":[0.5818181818181819,1.0727272727272728],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.72,"止":0.73}},{"类型":"散点","点":[{"x":1.8373737373737375,"y":0.9138383838383839,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.73,"止":0.74}},{"类型":"箭头","起点":[0,0],"终点":[1.294949494949495,0.14747474747474748],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.73,"止":0.74}},{"类型":"箭头","起点":[0,0],"终点":[0.5898989898989899,1.0737373737373739],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.73,"止":0.74}},{"类型":"散点","点":[{"x":1.8474747474747475,"y":0.9167676767676767,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.74,"止":0.75}},{"类型":"箭头","起点":[0,0],"终点":[1.2989898989898991,0.14949494949494951],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.74,"止":0.75}},{"类型":"箭头","起点":[0,0],"终点":[0.5979797979797981,1.0747474747474748],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.74,"止":0.75}},{"类型":"散点","点":[{"x":1.8575757575757579,"y":0.9196969696969697,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.75,"止":0.76}},{"类型":"箭头","起点":[0,0],"终点":[1.303030303030303,0.15151515151515152],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.75,"止":0.76}},{"类型":"箭头","起点":[0,0],"终点":[0.6060606060606061,1.0757575757575757],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.75,"止":0.76}},{"类型":"散点","点":[{"x":1.8676767676767678,"y":0.9226262626262626,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.76,"止":0.77}},{"类型":"箭头","起点":[0,0],"终点":[1.3070707070707068,0.15353535353535352],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.76,"止":0.77}},{"类型":"箭头","起点":[0,0],"终点":[0.6141414141414141,1.0767676767676768],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.76,"止":0.77}},{"类型":"散点","点":[{"x":1.877777777777778,"y":0.9255555555555556,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.77,"止":0.78}},{"类型":"箭头","起点":[0,0],"终点":[1.311111111111111,0.15555555555555556],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.77,"止":0.78}},{"类型":"箭头","起点":[0,0],"终点":[0.6222222222222222,1.077777777777778],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.77,"止":0.78}},{"类型":"散点","点":[{"x":1.887878787878788,"y":0.9284848484848485,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.78,"止":0.79}},{"类型":"箭头","起点":[0,0],"终点":[1.315151515151515,0.1575757575757576],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.78,"止":0.79}},{"类型":"箭头","起点":[0,0],"终点":[0.6303030303030304,1.0787878787878789],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.78,"止":0.79}},{"类型":"散点","点":[{"x":1.897979797979798,"y":0.9314141414141415,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.79,"止":0.8}},{"类型":"箭头","起点":[0,0],"终点":[1.319191919191919,0.15959595959595962],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.79,"止":0.8}},{"类型":"箭头","起点":[0,0],"终点":[0.6383838383838385,1.0797979797979798],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.79,"止":0.8}},{"类型":"散点","点":[{"x":1.908080808080808,"y":0.9343434343434343,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.8,"止":0.81}},{"类型":"箭头","起点":[0,0],"终点":[1.323232323232323,0.16161616161616163],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.8,"止":0.81}},{"类型":"箭头","起点":[0,0],"终点":[0.6464646464646465,1.0808080808080809],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.8,"止":0.81}},{"类型":"散点","点":[{"x":1.9181818181818182,"y":0.9372727272727273,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.81,"止":0.82}},{"类型":"箭头","起点":[0,0],"终点":[1.3272727272727272,0.16363636363636366],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.81,"止":0.82}},{"类型":"箭头","起点":[0,0],"终点":[0.6545454545454547,1.081818181818182],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.81,"止":0.82}},{"类型":"散点","点":[{"x":1.9282828282828284,"y":0.9402020202020202,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.82,"止":0.83}},{"类型":"箭头","起点":[0,0],"终点":[1.3313131313131312,0.16565656565656567],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.82,"止":0.83}},{"类型":"箭头","起点":[0,0],"终点":[0.6626262626262627,1.082828282828283],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.82,"止":0.83}},{"类型":"散点","点":[{"x":1.9383838383838383,"y":0.9431313131313132,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.83,"止":0.84}},{"类型":"箭头","起点":[0,0],"终点":[1.3353535353535353,0.16767676767676767],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.83,"止":0.84}},{"类型":"箭头","起点":[0,0],"终点":[0.6707070707070707,1.0838383838383838],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.83,"止":0.84}},{"类型":"散点","点":[{"x":1.9484848484848487,"y":0.946060606060606,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.84,"止":0.85}},{"类型":"箭头","起点":[0,0],"终点":[1.3393939393939394,0.1696969696969697],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.84,"止":0.85}},{"类型":"箭头","起点":[0,0],"终点":[0.6787878787878788,1.084848484848485],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.84,"止":0.85}},{"类型":"散点","点":[{"x":1.9585858585858587,"y":0.9489898989898989,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.85,"止":0.86}},{"类型":"箭头","起点":[0,0],"终点":[1.3434343434343434,0.1717171717171717],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.85,"止":0.86}},{"类型":"箭头","起点":[0,0],"终点":[0.6868686868686869,1.085858585858586],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.85,"止":0.86}},{"类型":"散点","点":[{"x":1.9686868686868688,"y":0.9519191919191918,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.86,"止":0.87}},{"类型":"箭头","起点":[0,0],"终点":[1.3474747474747475,0.17373737373737375],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.86,"止":0.87}},{"类型":"箭头","起点":[0,0],"终点":[0.694949494949495,1.086868686868687],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.86,"止":0.87}},{"类型":"散点","点":[{"x":1.9787878787878788,"y":0.9548484848484848,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.87,"止":0.88}},{"类型":"箭头","起点":[0,0],"终点":[1.3515151515151516,0.17575757575757578],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.87,"止":0.88}},{"类型":"箭头","起点":[0,0],"终点":[0.7030303030303031,1.087878787878788],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.87,"止":0.88}},{"类型":"散点","点":[{"x":1.988888888888889,"y":0.9577777777777777,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.88,"止":0.89}},{"类型":"箭头","起点":[0,0],"终点":[1.3555555555555554,0.17777777777777778],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.88,"止":0.89}},{"类型":"箭头","起点":[0,0],"终点":[0.7111111111111111,1.088888888888889],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.88,"止":0.89}},{"类型":"散点","点":[{"x":1.998989898989899,"y":0.9607070707070707,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.89,"止":0.9}},{"类型":"箭头","起点":[0,0],"终点":[1.3595959595959595,0.17979797979797982],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.89,"止":0.9}},{"类型":"箭头","起点":[0,0],"终点":[0.7191919191919193,1.0898989898989901],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.89,"止":0.9}},{"类型":"散点","点":[{"x":2.0090909090909093,"y":0.9636363636363636,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.9,"止":0.91}},{"类型":"箭头","起点":[0,0],"终点":[1.3636363636363638,0.18181818181818182],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.9,"止":0.91}},{"类型":"箭头","起点":[0,0],"终点":[0.7272727272727273,1.0909090909090908],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.9,"止":0.91}},{"类型":"散点","点":[{"x":2.019191919191919,"y":0.9665656565656565,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.91,"止":0.92}},{"类型":"箭头","起点":[0,0],"终点":[1.3676767676767678,0.18383838383838386],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.91,"止":0.92}},{"类型":"箭头","起点":[0,0],"终点":[0.7353535353535354,1.091919191919192],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.91,"止":0.92}},{"类型":"散点","点":[{"x":2.0292929292929296,"y":0.9694949494949494,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.92,"止":0.93}},{"类型":"箭头","起点":[0,0],"终点":[1.3717171717171717,0.18585858585858586],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.92,"止":0.93}},{"类型":"箭头","起点":[0,0],"终点":[0.7434343434343434,1.092929292929293],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.92,"止":0.93}},{"类型":"散点","点":[{"x":2.0393939393939395,"y":0.9724242424242424,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.93,"止":0.94}},{"类型":"箭头","起点":[0,0],"终点":[1.3757575757575757,0.1878787878787879],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.93,"止":0.94}},{"类型":"箭头","起点":[0,0],"终点":[0.7515151515151516,1.093939393939394],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.93,"止":0.94}},{"类型":"散点","点":[{"x":2.0494949494949495,"y":0.9753535353535353,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.94,"止":0.95}},{"类型":"箭头","起点":[0,0],"终点":[1.3797979797979796,0.1898989898989899],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.94,"止":0.95}},{"类型":"箭头","起点":[0,0],"终点":[0.7595959595959596,1.094949494949495],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.94,"止":0.95}},{"类型":"散点","点":[{"x":2.0595959595959594,"y":0.9782828282828283,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.95,"止":0.96}},{"类型":"箭头","起点":[0,0],"终点":[1.3838383838383836,0.19191919191919193],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.95,"止":0.96}},{"类型":"箭头","起点":[0,0],"终点":[0.7676767676767677,1.095959595959596],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.95,"止":0.96}},{"类型":"散点","点":[{"x":2.06969696969697,"y":0.9812121212121212,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.96,"止":0.97}},{"类型":"箭头","起点":[0,0],"终点":[1.3878787878787877,0.19393939393939397],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.96,"止":0.97}},{"类型":"箭头","起点":[0,0],"终点":[0.7757575757575759,1.0969696969696972],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.96,"止":0.97}},{"类型":"散点","点":[{"x":2.0797979797979798,"y":0.9841414141414141,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.97,"止":0.98}},{"类型":"箭头","起点":[0,0],"终点":[1.3919191919191918,0.19595959595959597],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.97,"止":0.98}},{"类型":"箭头","起点":[0,0],"终点":[0.7838383838383839,1.0979797979797983],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.97,"止":0.98}},{"类型":"散点","点":[{"x":2.08989898989899,"y":0.987070707070707,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.98,"止":0.99}},{"类型":"箭头","起点":[0,0],"终点":[1.3959595959595958,0.197979797979798],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.98,"止":0.99}},{"类型":"箭头","起点":[0,0],"终点":[0.791919191919192,1.098989898989899],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.98,"止":0.99}},{"类型":"散点","点":[{"x":2.1,"y":0.99,"标签":"","色":"accent","半径":4.0}],"出现":{"起":0.99,"止":1.0}},{"类型":"箭头","起点":[0,0],"终点":[1.4,0.2],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.99,"止":1.0}},{"类型":"箭头","起点":[0,0],"终点":[0.8,1.1],"样式":{"色":"muted","宽":1.2},"出现":{"起":0.99,"止":1.0}}],"面板":[{"标题":"矩阵与行列式","行":[{"标签":"a, b","值":"1.4000, 0.8000"},{"标签":"c, d","值":"0.2000, 1.1000"},{"标签":"det(A)","值":"1.3800"},{"标签":"迹","值":"2.5000"},{"标签":"面积缩放","值":"1.3800"},{"标签":"定向","值":"保持"}]},{"标题":"独立核验","行":[{"标签":"行列式","值":"1.38"},{"标签":"面积缩放","值":"1.38"},{"标签":"基向量像","值":"{'e1': [1.4, 0.2], 'e2': [0.8, 1.1]}"}]}],"过程":{"总步数":100,"标签":"I","末标签":"M","模式":"连续"},"副标题":"拖动进度或点播放。观察网格、单位正方形、基向量和特征方向如何一起变化。"}</script>
+<script>
+/* ===== 渲染公共层 ===== */
+const $ = (id) => document.getElementById(id);
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const fmt = (x, n = 4) => (Math.abs(x) < 5e-16 ? 0 : x).toFixed(n);
+const V = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1]],
+  mul: (a, s) => [a[0] * s, a[1] * s],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1],
+  len: (a) => Math.hypot(a[0], a[1]),
+  unit: (a) => { const n = Math.hypot(a[0], a[1]) || 1; return [a[0] / n, a[1] / n]; }
+};
+
+/* 主题光晕色缓存：切换主题时由 应用主题 清空 */
+let __光晕缓存 = null;
+function 光晕色() {
+  if (__光晕缓存 === null) {
+    __光晕缓存 = getComputedStyle(document.documentElement).getPropertyValue("--halo").trim() || "#080c12";
+  }
+  return __光晕缓存;
+}
+
+/* 颜色插值：两个 RGB 数组之间线性混合 */
+function mix(a, b, t) {
+  return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+}
+
+/* 带描边的画布文字：保证在深浅背景上都可读 */
+function txt(ctx, s, x, y, color, size, align, weight) {
+  ctx.save();
+  ctx.font = (weight || 600) + " " + (size || 12) + 'px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = align || "left";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 光晕色();
+  ctx.strokeText(s, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(s, x, y);
+  ctx.restore();
+}
+
+/* 二维箭头：从 a 画到 b，head 为箭头长度上限 */
+function arrow(ctx, a, b, color, width, head) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+  if (L < 1) return;
+  const ux = dx / L, uy = dy / L, h = Math.min(head || 10, L * .45);
+  const bx = b[0] - ux * h, by = b[1] - uy * h, nx = -uy, ny = ux;
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(bx, by); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(b[0], b[1]); ctx.lineTo(bx + nx * h * .5, by + ny * h * .5); ctx.lineTo(bx - nx * h * .5, by - ny * h * .5);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* 实心圆点；halo 为可选的描边色 */
+function dot(ctx, P, r, color, halo) {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(P[0], P[1], r, 0, Math.PI * 2);
+  ctx.fillStyle = color; ctx.fill();
+  if (halo) { ctx.strokeStyle = halo; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.restore();
+}
+
+/* 折线路径：toS 把数据坐标转成屏幕坐标 */
+function path2D(ctx, pts, toS, close) {
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const P = toS(pts[i][0], pts[i][1]);
+    if (i === 0) ctx.moveTo(P[0], P[1]); else ctx.lineTo(P[0], P[1]);
+  }
+  if (close) ctx.closePath();
+}
+
+/* 直角标记：以 origin 为顶点，u、v 为两条单位边方向 */
+function drawRight(c, origin, u, v, color) {
+  const s = 12;
+  const A = [origin[0] + u[0] * s, origin[1] + u[1] * s];
+  const B = [origin[0] + (u[0] + v[0]) * s, origin[1] + (u[1] + v[1]) * s];
+  const C = [origin[0] + v[0] * s, origin[1] + v[1] * s];
+  c.save();
+  c.strokeStyle = color; c.lineWidth = 1.2; c.globalAlpha = .85;
+  c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.lineTo(C[0], C[1]); c.stroke();
+  c.restore();
+}
+
+/* 上标数字：0 → ⁰ */
+function sup(n) {
+  const map = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  return String(n).split("").map(ch => map[ch] || ch).join("");
+}
+
+/* 三维相机：视角 {yaw,pitch,zF}；范围 [[xmin,xmax],[ymin,ymax],[zmin,zmax]] */
+function 三维相机(W, H, 视角, 范围, 选项) {
+  const o = 选项 || {};
+  const cy = Math.cos(视角.yaw), sy = Math.sin(视角.yaw);
+  const cp = Math.cos(视角.pitch), sp = Math.sin(视角.pitch);
+  const zf = 视角.zF;
+  const xs = [], ys = [];
+  for (const x of 范围[0]) for (const y of 范围[1]) for (const z of 范围[2]) {
+    const xr = x * cy - y * sy, yr = x * sy + y * cy;
+    xs.push(xr); ys.push(yr * sp - z * zf * cp);
+  }
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const 边距 = o.边距 || [100, 90], 最小跨度 = o.最小跨度 || 0.5;
+  const scale = Math.min((W - 边距[0]) / (maxX - minX + 最小跨度), (H - 边距[1]) / (maxY - minY + 最小跨度));
+  return { scale, cx: W / 2 - (minX + maxX) / 2 * scale, cyS: H / 2 - (minY + maxY) / 2 * scale, cy, sy, cp, sp, zf };
+}
+
+/* 三维点投影到屏幕 */
+function 三维投影(x, y, z, c) {
+  const xr = x * c.cy - y * c.sy, yr = x * c.sy + y * c.cy;
+  return [c.cx + xr * c.scale, c.cyS + (yr * c.sp - z * c.zf * c.cp) * c.scale];
+}
+
+/* 三维深度：画家算法排序用，越大越远 */
+function 三维深度(x, y, z, c) {
+  const yr = x * c.sy + y * c.cy;
+  return yr * c.cp + z * c.zf * c.sp;
+}
+
+/* 曲面网格求值：XS/YS 为坐标数组，求值(x,y) 返回 z；返回 {ZS, 最大值} */
+function 曲面网格(XS, YS, 求值) {
+  const ZS = [];
+  let 最大值 = -Infinity;
+  for (let j = 0; j < YS.length; j++) {
+    const row = [];
+    for (let i = 0; i < XS.length; i++) {
+      const z = 求值(XS[i], YS[j]);
+      row.push(z);
+      if (z > 最大值) 最大值 = z;
+    }
+    ZS.push(row);
+  }
+  return { ZS, 最大值 };
+}
+
+/* 曲面四边形：按重心深度从远到近排序，供画家算法使用 */
+function 曲面四边形(XS, YS, ZS, c, 颜色) {
+  const quads = [];
+  for (let i = 0; i < XS.length - 1; i++) {
+    for (let j = 0; j < YS.length - 1; j++) {
+      const z = (ZS[j][i] + ZS[j][i + 1] + ZS[j + 1][i] + ZS[j + 1][i + 1]) / 4;
+      const xm = (XS[i] + XS[i + 1]) / 2, ym = (YS[j] + YS[j + 1]) / 2;
+      const P = [
+        三维投影(XS[i], YS[j], ZS[j][i], c),
+        三维投影(XS[i + 1], YS[j], ZS[j][i + 1], c),
+        三维投影(XS[i + 1], YS[j + 1], ZS[j + 1][i + 1], c),
+        三维投影(XS[i], YS[j + 1], ZS[j + 1][i], c)
+      ];
+      quads.push({ P, d: 三维深度(xm, ym, z, c), color: 颜色(z) });
+    }
+  }
+  quads.sort((a, b) => b.d - a.d);
+  return quads;
+}
+
+/* 绘制四边形面片（已排序） */
+function 绘制四边形(ctx, quads) {
+  for (const q of quads) {
+    ctx.beginPath(); ctx.moveTo(q.P[0][0], q.P[0][1]);
+    for (let k = 1; k < 4; k++) ctx.lineTo(q.P[k][0], q.P[k][1]);
+    ctx.closePath(); ctx.fillStyle = q.color; ctx.fill();
+  }
+}
+
+/* 二维网格与坐标轴：整数刻度、坐标轴、刻度数字、轴名 */
+function 绘制二维网格(ctx, o) {
+  const { W, H, toS, p, xMin, xMax, yMin, yMax } = o;
+  ctx.save();
+  ctx.strokeStyle = p.grid; ctx.lineWidth = .8;
+  for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+    const A = toS(x, yMin), B = toS(x, yMax);
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+  for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+    const A = toS(xMin, y), B = toS(xMax, y);
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+  ctx.strokeStyle = o.axis || p.axis || p.baseLine || p.grid; ctx.lineWidth = 1;
+  if (yMin <= 0 && 0 <= yMax) {
+    const A = toS(xMin, 0), B = toS(xMax, 0);
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+  if (xMin <= 0 && 0 <= xMax) {
+    const A = toS(0, yMin), B = toS(0, yMax);
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+  ctx.fillStyle = p.dim; ctx.font = '11px "Noto Sans SC",sans-serif'; ctx.textAlign = 'center';
+  for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+    if (x === 0) continue;
+    const P = toS(x, 0);
+    ctx.fillText(String(x), P[0], P[1] + 16);
+  }
+  ctx.textAlign = 'right';
+  for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+    if (y === 0) continue;
+    const P = toS(0, y);
+    ctx.fillText(String(y), P[0] - 6, P[1] + 4);
+  }
+  ctx.restore();
+  if (o.xLabel) txt(ctx, o.xLabel, o.xLabelPos[0], o.xLabelPos[1], p.muted, 12, "center", 600);
+  if (o.yLabel) txt(ctx, o.yLabel, o.yLabelPos[0], o.yLabelPos[1], p.muted, 12, "center", 600);
+}
+
+/* 播放器：统一 tick / play / pause / toggle 的调度 */
+function 创建播放器(S, 每帧, 渲染) {
+  function tick(ts) {
+    if (!S.playing) return;
+    if (!S.last) S.last = ts;
+    const dt = Math.min(0.08, (ts - S.last) / 1000);
+    S.last = ts;
+    每帧(dt);
+    if (渲染) 渲染();
+    if (S.playing) S.raf = requestAnimationFrame(tick);
+  }
+  function play() {
+    if (S.playing) return;
+    S.playing = true; S.last = 0;
+    if (渲染) 渲染();
+    S.raf = requestAnimationFrame(tick);
+  }
+  function pause() {
+    S.playing = false;
+    if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+    if (渲染) 渲染();
+  }
+  return { tick, play, pause, toggle: () => (S.playing ? pause() : play()) };
+}
+
+/* 过程状态：二维/三维引擎共用；进度 0..1 */
+const 过程状态 = { 过程: null, 进度: 1, 播放中: false, raf: 0, last: 0, 已绑定: false };
+
+/* 初始化播放 / 暂停 / 进度条 / 空格键；仅当视图模型带“过程”时生效 */
+function 初始化过程(过程, 绘制) {
+  if (过程状态.已绑定) return;
+  过程状态.已绑定 = true;
+  过程状态.过程 = 过程 || null;
+  if (!过程) { 过程状态.进度 = 1; return; }
+  过程状态.进度 = 0;
+  const btn = $("playBtn"), bar = $("progress"), out = $("progressOut");
+  if (!btn || !bar || !out) return;
+  const N = Math.max(1, Number(过程.总步数) || 1);
+  function 更新() {
+    bar.value = String(过程状态.进度);
+    const k = Math.floor(过程状态.进度 * N + 1e-9);
+    out.textContent = (过程.模式 === "步进" ? "k = " : "t = ") + k + " / " + N;
+    btn.textContent = 过程状态.播放中 ? "❚❚ 暂停" : "▶ 播放";
+  }
+  function 帧(ts) {
+    if (!过程状态.播放中) return;
+    if (!过程状态.last) 过程状态.last = ts;
+    const dt = Math.min(0.08, (ts - 过程状态.last) / 1000);
+    过程状态.last = ts;
+    const 时长 = 过程.模式 === "步进" ? N * 0.6 : Math.max(6, Math.min(12, N * 0.06));
+    过程状态.进度 = Math.min(1, 过程状态.进度 + dt / 时长);
+    更新(); 绘制();
+    if (过程状态.进度 >= 1) { 过程状态.播放中 = false; 更新(); return; }
+    过程状态.raf = requestAnimationFrame(帧);
+  }
+  function 播放() {
+    if (过程状态.播放中) return;
+    if (过程状态.进度 >= 1) 过程状态.进度 = 0;
+    过程状态.播放中 = true; 过程状态.last = 0;
+    更新(); 过程状态.raf = requestAnimationFrame(帧);
+  }
+  function 暂停() {
+    过程状态.播放中 = false;
+    if (过程状态.raf) { cancelAnimationFrame(过程状态.raf); 过程状态.raf = 0; }
+    更新();
+  }
+  btn.addEventListener("click", () => (过程状态.播放中 ? 暂停() : 播放()));
+  bar.addEventListener("input", () => {
+    过程状态.进度 = Number(bar.value);
+    更新(); 绘制();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space" && !(e.target instanceof HTMLInputElement)) {
+      e.preventDefault();
+      过程状态.播放中 ? 暂停() : 播放();
+    }
+  });
+  更新();
+}
+
+/* 图元在进度 t 是否可见：缺省全程可见；带 止 时也用于“只显示当前帧” */
+function 图元可见(元) {
+  const a = 元.出现;
+  if (!a) return true;
+  const 起 = typeof a.起 === "number" ? a.起 : 0;
+  const 止 = typeof a.止 === "number" ? a.止 : 1;
+  return 过程状态.进度 + 1e-9 >= 起 && 过程状态.进度 - 1e-9 <= 止;
+}
+
+/* 折线按比例裁剪：ratio=0 返回空，ratio=1 返回全量 */
+function 裁剪折线(pts, ratio) {
+  if (ratio <= 0) return [];
+  if (ratio >= 1) return pts;
+  let 总长 = 0;
+  const 段 = [];
+  for (let i = 1; i < pts.length; i++) {
+    const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    段.push(L); 总长 += L;
+  }
+  if (总长 <= 1e-12) return pts.slice(0, 1);
+  let 目标 = 总长 * ratio, 已走 = 0;
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    if (已走 + 段[i - 1] >= 目标) {
+      const f = (目标 - 已走) / (段[i - 1] || 1);
+      out.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f,
+                pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]);
+      break;
+    }
+    已走 += 段[i - 1];
+    out.push(pts[i]);
+  }
+  return out;
+}
+
+/* 三维坐标架：在 (x,y) 处画 x₁/x₂/z 三个方向 */
+function 绘制坐标架(ctx, x, y, c, p) {
+  const o = [x, y];
+  const axes = [[1, 0, 0, "x₁"], [0, 1, 0, "x₂"], [0, 0, 1, "z"]];
+  const scale = 26;
+  ctx.save();
+  ctx.lineWidth = 1.6; ctx.font = '600 11px "Noto Sans SC",sans-serif';
+  for (const [ax, ay, az, label] of axes) {
+    const XR = ax * c.cy - ay * c.sy, YR = ax * c.sy + ay * c.cy;
+    const dx = XR * scale, dy = (YR * c.sp - az * c.zf * c.cp) * scale * 0.9;
+    ctx.strokeStyle = label === "z" ? p.saddle : p.muted;
+    ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(o[0] + dx, o[1] + dy); ctx.stroke();
+    ctx.fillStyle = label === "z" ? p.saddle : p.muted;
+    ctx.fillText(label, o[0] + dx * 1.18 - 4, o[1] + dy * 1.18 + 3);
+  }
+  ctx.restore();
+}
+
+/* 自适应当前容器尺寸，返回 [宽, 高, dpr] */
+function 公共画布(canvas, ctx, aspect) {
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(320, rect.width || canvas.parentElement.clientWidth || 900);
+  const h = Math.max(200, rect.height || w * aspect);
+  const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return [w, h, dpr];
+}
+
+/* 拖拽旋转：视角对象需有 yaw / pitch；变化() 负责重绘 */
+function 绑定拖拽旋转(canvas, 视角, 变化, 选项) {
+  const o = 选项 || {};
+  const sx = o.灵敏度X || 0.008, sy = o.灵敏度Y || 0.006;
+  const minP = o.最小仰角 !== undefined ? o.最小仰角 : 0.14;
+  const maxP = o.最大仰角 !== undefined ? o.最大仰角 : 1.22;
+  let drag = null;
+  canvas.addEventListener("pointerdown", e => {
+    drag = { x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = "grabbing";
+    e.preventDefault();
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!drag) return;
+    视角.yaw += (e.clientX - drag.x) * sx;
+    视角.pitch = clamp(视角.pitch + (e.clientY - drag.y) * sy, minP, maxP);
+    drag = { x: e.clientX, y: e.clientY };
+    变化();
+  });
+  const end = () => { drag = null; canvas.style.cursor = "grab"; };
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", end);
+}
+
+/* 窗口缩放：去抖后调用回调 */
+function 绑定窗口缩放(回调) {
+  let t = 0;
+  window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(回调, 160); });
+}
+
+/* 应用主题：改 data-theme、按钮文案，并清空光晕缓存 */
+function 应用主题(S, btn) {
+  document.documentElement.dataset.theme = S.theme;
+  __光晕缓存 = null;
+  if (btn) btn.textContent = S.theme === "dark" ? "☀ 亮色" : "☾ 暗色";
+}
+
+/* 绑定主题按钮；重绘() 负责重画所有画布 */
+function 绑定主题(btn, S, 重绘) {
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    S.theme = S.theme === "dark" ? "light" : "dark";
+    应用主题(S, btn);
+    重绘();
+  });
+}
+
+/* 绑定 Scene JSON 下载 */
+function 绑定下载(btn, scene, 文件名) {
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(scene, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = 文件名 || "场景.json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  });
+}
+
+/* 填充通用面板：副标题、核验列表、步骤列表、Scene JSON 预览 */
+function 填充通用面板(scene, 步骤字段) {
+  const steps = scene[步骤字段 || "steps"] || scene.steps || [];
+  const sub = $("subtitle"); if (sub && scene.subtitle) sub.textContent = scene.subtitle;
+  if ($("checks")) $("checks").innerHTML = (scene.checks || []).map(c =>
+    '<li><div><div class="cn">' + c.name + '</div><div class="ce">' + (c.expression || "") + '</div></div>' +
+    '<span class="cs ' + c.status + '">' + c.status + '</span></li>').join("");
+  if ($("stepList")) $("stepList").innerHTML = steps.map(s => '<li><b>' + s.title + '</b>' + s.body + '</li>').join("");
+  if ($("sceneJson")) $("sceneJson").textContent = JSON.stringify(scene, null, 2);
+}
+</script>
+<script>
+(function(){
+"use strict";
+const SCENE = JSON.parse(document.getElementById("scene-data").textContent);
+const vm = SCENE;
+const cv = document.getElementById("view2d"), ctx = cv.getContext("2d");
+let W = 900, H = 560, dpr = 1;
+const 视图 = { 缩放: 1, 平移x: 0, 平移y: 0 };
+let 颜色缓存 = {};
+
+function 取色(变量, 默认) {
+  if (颜色缓存[变量] !== undefined) return 颜色缓存[变量];
+  let v = getComputedStyle(document.documentElement).getPropertyValue(变量).trim();
+  if (!v) v = 默认;
+  颜色缓存[变量] = v;
+  return v;
+}
+function 色(名, 默认) {
+  if (!名) return 默认 || 取色("--accent", "#ffb454");
+  if (/^#|^rgb|^hsl/.test(名)) return 名;
+  const 映射 = {
+    accent: "--accent", teal: "--teal", amber: "--amber", grad: "--grad",
+    tan: "--tan", cyan: "--cyan", red: "--red", ink: "--ink", muted: "--muted",
+    dim: "--dim", ok: "--ok", bad: "--bad", line: "--line", halo: "--halo",
+    region: "--accent", level: "--muted", path: "--accent", point: "--accent"
+  };
+  return 取色(映射[名] || "--accent", 默认);
+}
+function 清缓存() { 颜色缓存 = {}; }
+function 样式(元) { return 元.样式 || {}; }
+function 线宽(元, 默认) { const w = 样式(元).宽; return typeof w === "number" ? w : 默认; }
+function 透明度(元, 默认) { const a = 样式(元).透明度; return typeof a === "number" ? a : 默认; }
+function 设虚线(元) {
+  const d = 样式(元).虚线;
+  ctx.setLineDash(d ? (Array.isArray(d) ? d : [5, 5]) : []);
+}
+
+/* ---------- 坐标映射 ---------- */
+let 映射 = { sx: 1, sy: 1, cx: 0, cy: 0, xMid: 0, yMid: 0 };
+function 建立映射() {
+  const 坐标 = vm.坐标 || {};
+  const xr = 坐标.x || [-1, 1], yr = 坐标.y || [-1, 1];
+  const 左 = 62, 右 = 34, 上 = 34, 下 = 50;
+  const 可用W = Math.max(50, W - 左 - 右);
+  const 可用H = Math.max(50, H - 上 - 下);
+  let sx = 可用W / (xr[1] - xr[0]);
+  let sy = 可用H / (yr[1] - yr[0]);
+  if (坐标.等比例 !== false) { const s = Math.min(sx, sy); sx = sy = s; }
+  sx *= 视图.缩放; sy *= 视图.缩放;
+  映射 = {
+    sx, sy,
+    cx: 左 + 可用W / 2 + 视图.平移x,
+    cy: 上 + 可用H / 2 + 视图.平移y,
+    xMid: (xr[0] + xr[1]) / 2,
+    yMid: (yr[0] + yr[1]) / 2
+  };
+}
+function x2px(x) { return 映射.cx + (x - 映射.xMid) * 映射.sx; }
+function y2px(y) { return 映射.cy - (y - 映射.yMid) * 映射.sy; }
+
+/* ---------- 网格与坐标轴 ---------- */
+function 步长(a, b) {
+  const span = Math.abs(b - a) || 1;
+  const raw = span / 8;
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+}
+function 画网格() {
+  const 坐标 = vm.坐标 || {};
+  const 网格 = 坐标.网格 || {};
+  if (网格.主 === false) return;
+  const xr = 坐标.x || [-1, 1], yr = 坐标.y || [-1, 1];
+  const step = 步长(xr[0], xr[1]);
+  ctx.save();
+  ctx.strokeStyle = 色("line", "rgba(148,163,184,.16)");
+  ctx.lineWidth = .8;
+  for (let x = Math.ceil(xr[0] / step) * step; x <= xr[1] + 1e-9; x += step) {
+    ctx.beginPath(); ctx.moveTo(x2px(x), y2px(yr[0])); ctx.lineTo(x2px(x), y2px(yr[1])); ctx.stroke();
+  }
+  for (let y = Math.ceil(yr[0] / step) * step; y <= yr[1] + 1e-9; y += step) {
+    ctx.beginPath(); ctx.moveTo(x2px(xr[0]), y2px(y)); ctx.lineTo(x2px(xr[1]), y2px(y)); ctx.stroke();
+  }
+  if (网格.次) {
+    ctx.globalAlpha = .45;
+    const half = step / 2;
+    for (let x = Math.ceil(xr[0] / half) * half; x <= xr[1] + 1e-9; x += half) {
+      if (Math.abs(x / step - Math.round(x / step)) < 1e-9) continue;
+      ctx.beginPath(); ctx.moveTo(x2px(x), y2px(yr[0])); ctx.lineTo(x2px(x), y2px(yr[1])); ctx.stroke();
+    }
+    for (let y = Math.ceil(yr[0] / half) * half; y <= yr[1] + 1e-9; y += half) {
+      if (Math.abs(y / step - Math.round(y / step)) < 1e-9) continue;
+      ctx.beginPath(); ctx.moveTo(x2px(xr[0]), y2px(y)); ctx.lineTo(x2px(xr[1]), y2px(y)); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function 画坐标轴() {
+  const 坐标 = vm.坐标 || {};
+  const xr = 坐标.x || [-1, 1], yr = 坐标.y || [-1, 1];
+  const step = 步长(xr[0], xr[1]);
+  ctx.save();
+  ctx.strokeStyle = 取色("--muted", "#93a4b8");
+  ctx.lineWidth = 1.2;
+  if (yr[0] <= 0 && 0 <= yr[1]) {
+    ctx.beginPath(); ctx.moveTo(x2px(xr[0]), y2px(0)); ctx.lineTo(x2px(xr[1]), y2px(0)); ctx.stroke();
+  }
+  if (xr[0] <= 0 && 0 <= xr[1]) {
+    ctx.beginPath(); ctx.moveTo(x2px(0), y2px(yr[0])); ctx.lineTo(x2px(0), y2px(yr[1])); ctx.stroke();
+  }
+  ctx.fillStyle = 色("dim", "#6b7c91");
+  ctx.font = '11px "Noto Sans SC",sans-serif';
+  ctx.textAlign = "center";
+  if (yr[0] <= 0 && 0 <= yr[1]) {
+    for (let x = Math.ceil(xr[0] / step) * step; x <= xr[1] + 1e-9; x += step) {
+      if (Math.abs(x) < 1e-9) continue;
+      ctx.fillText(String(+x.toFixed(6)), x2px(x), y2px(0) + 16);
+    }
+  }
+  ctx.textAlign = "right";
+  if (xr[0] <= 0 && 0 <= xr[1]) {
+    for (let y = Math.ceil(yr[0] / step) * step; y <= yr[1] + 1e-9; y += step) {
+      if (Math.abs(y) < 1e-9) continue;
+      ctx.fillText(String(+y.toFixed(6)), x2px(0) - 6, y2px(y) + 4);
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- 图元 ---------- */
+function 绘制曲线(元) {
+  let pts = 元.数据 || [];
+  if (元.渐进) {
+    const a = 元.出现 || { 起: 0, 止: 1 };
+    const 起 = typeof a.起 === "number" ? a.起 : 0;
+    const 止 = typeof a.止 === "number" ? a.止 : 1;
+    const ratio = clamp((过程状态.进度 - 起) / Math.max(1e-9, 止 - 起), 0, 1);
+    pts = 裁剪折线(pts, ratio);
+  }
+  if (pts.length < 2) return;
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const P = [x2px(pts[i][0]), y2px(pts[i][1])];
+    i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
+  }
+  const st = 样式(元);
+  if (st.填充) { ctx.fillStyle = 色(st.填充, "rgba(255,180,84,.10)"); ctx.fill(); }
+  ctx.globalAlpha = 透明度(元, 1);
+  ctx.strokeStyle = 色(st.色, 取色("--accent"));
+  ctx.lineWidth = 线宽(元, 2);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  设虚线(元); ctx.stroke(); ctx.restore();
+}
+function 绘制等高线(元) {
+  for (const 层 of 元.层级 || []) {
+    if (!层.点 || 层.点.length < 2) continue;
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < 层.点.length; i++) {
+      const P = [x2px(层.点[i][0]), y2px(层.点[i][1])];
+      i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
+    }
+    ctx.globalAlpha = typeof 层.透明度 === "number" ? 层.透明度 : 透明度(元, 1);
+    ctx.strokeStyle = 色(层.色 || 样式(元).色, 取色("--muted"));
+    ctx.lineWidth = typeof 层.宽 === "number" ? 层.宽 : 线宽(元, 1.2);
+    const 虚 = 层.虚线 !== undefined ? 层.虚线 : 样式(元).虚线;
+    ctx.setLineDash(虚 ? (Array.isArray(虚) ? 虚 : [5, 5]) : []);
+    ctx.stroke();
+    if (层.标签) {
+      const p = 层.标签位置 || 层.点[Math.floor(层.点.length * .25)];
+      txt(ctx, 层.标签, x2px(p[0]) + 6, y2px(p[1]) - 8, 色(层.色 || 样式(元).色, 取色("--muted")), 11, "left", 600);
+    }
+    ctx.restore();
+  }
+}
+function 绘制散点(元) {
+  for (const p of 元.点 || []) {
+    const x = x2px(p.x), y = y2px(p.y);
+    const r = typeof p.半径 === "number" ? p.半径 : 5;
+    const c = 色(p.色 || 样式(元).色, 取色("--accent"));
+    dot(ctx, [x, y], r, c, 取色("--halo", "#080c12"));
+    if (p.标签) txt(ctx, p.标签, x + 10, y - 10, 色("ink", "#e9f0f8"), 12.5, "left", 700);
+  }
+}
+function 绘制箭头(元) {
+  const a = 元.起点, b = 元.终点;
+  if (!a || !b) return;
+  const st = 样式(元);
+  arrow(ctx, [x2px(a[0]), y2px(a[1])], [x2px(b[0]), y2px(b[1])],
+    色(st.色, 取色("--grad")), 线宽(元, 1.8), st.头 || 9);
+}
+function 绘制直角标记(元) {
+  const v = 元.顶点, u = 元.边1, w = 元.边2;
+  if (!v || !u || !w) return;
+  const P = [x2px(v[0]), y2px(v[1])];
+  const eps = 1e-4;
+  function 屏幕方向(d) {
+    const Q = [x2px(v[0] + d[0] * eps), y2px(v[1] + d[1] * eps)];
+    const dx = Q[0] - P[0], dy = Q[1] - P[1];
+    const n = Math.hypot(dx, dy) || 1;
+    return [dx / n, dy / n];
+  }
+  drawRight(ctx, P, 屏幕方向(u), 屏幕方向(w), 色(样式(元).色, 取色("--muted")));
+}
+function 绘制多边形(元) {
+  const pts = 元.顶点 || [];
+  if (pts.length < 3) return;
+  const st = 样式(元);
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const P = [x2px(pts[i][0]), y2px(pts[i][1])];
+    i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
+  }
+  if (st.闭合 !== false) ctx.closePath();
+  if (st.填充) { ctx.fillStyle = 色(st.填充, "rgba(255,180,84,.12)"); ctx.fill(); }
+  if (st.描边 !== false) {
+    ctx.globalAlpha = 透明度(元, 1);
+    ctx.strokeStyle = 色(st.描边, 取色("--accent"));
+    ctx.lineWidth = 线宽(元, 1.5);
+    设虚线(元); ctx.stroke();
+  }
+  ctx.restore();
+}
+function 绘制文字(元) {
+  const p = 元.位置;
+  if (!p) return;
+  const st = 样式(元);
+  ctx.save();
+  ctx.globalAlpha = 透明度(元, 1);
+  txt(ctx, String(元.内容 || ""), x2px(p[0]), y2px(p[1]),
+    色(st.色, 取色("--ink")), st.大小 || 12, st.对齐 || "left", st.粗 || 600);
+  ctx.restore();
+}
+function 绘制色带(元) {
+  for (const 条 of 元.带 || []) {
+    const pts = 条.点 || [];
+    if (pts.length < 3) continue;
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const P = [x2px(pts[i][0]), y2px(pts[i][1])];
+      i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 色(条.色, "rgba(255,180,84,.08)");
+    ctx.fill();
+    ctx.restore();
+  }
+}
+const 图元表 = {
+  曲线: 绘制曲线, 等高线: 绘制等高线, 散点: 绘制散点, 箭头: 绘制箭头,
+  直角标记: 绘制直角标记, 多边形: 绘制多边形, 文字标注: 绘制文字,
+  色带: 绘制色带, 网格: 画网格, 坐标轴: 画坐标轴
+};
+
+/* ---------- 主绘制 ---------- */
+function 绘制() {
+  const r = 公共画布(cv, ctx, (vm.canvas && vm.canvas.高 || 560) / (vm.canvas && vm.canvas.宽 || 900));
+  W = r[0]; H = r[1]; dpr = r[2];
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = 取色("--panel-2", "#0c141d");
+  ctx.fillRect(0, 0, W, H);
+  建立映射();
+  const 坐标 = vm.坐标 || {};
+  const 网格 = 坐标.网格 || {};
+  if (网格.主 !== false) 画网格();
+  if (网格.轴 !== false) 画坐标轴();
+  for (const 元 of vm.图元 || []) {
+    if (!图元可见(元)) continue;
+    const f = 图元表[元.类型];
+    if (!f) { console.warn("未知图元", 元.类型); continue; }
+    ctx.save(); f(元); ctx.restore();
+  }
+}
+
+/* ---------- 交互 ---------- */
+function 绑定交互() {
+  cv.addEventListener("wheel", e => {
+    e.preventDefault();
+    const f = Math.exp(-e.deltaY * 0.0012);
+    视图.缩放 = clamp(视图.缩放 * f, 0.35, 8);
+    绘制();
+  }, { passive: false });
+
+  let drag = null;
+  cv.addEventListener("pointerdown", e => {
+    drag = { x: e.clientX, y: e.clientY };
+    cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+    cv.style.cursor = "grabbing";
+    e.preventDefault();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!drag) return;
+    视图.平移x += e.clientX - drag.x;
+    视图.平移y += e.clientY - drag.y;
+    drag = { x: e.clientX, y: e.clientY };
+    绘制();
+  });
+  const end = () => { drag = null; cv.style.cursor = "grab"; };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+  cv.addEventListener("dblclick", () => { 视图.缩放 = 1; 视图.平移x = 0; 视图.平移y = 0; 绘制(); });
+  const reset = $("resetViewBtn");
+  if (reset) reset.addEventListener("click", () => { 视图.缩放 = 1; 视图.平移x = 0; 视图.平移y = 0; 绘制(); });
+  绑定窗口缩放(() => 绘制());
+  
+  const S = { theme: "dark" };
+  应用主题(S, $("themeBtn"));
+  绑定主题($("themeBtn"), S, () => { 清缓存(); 绘制(); });
+
+}
+
+function 启动() {
+  初始化过程(vm.过程 || null, 绘制);
+  绘制();
+  绑定交互();
+}
+document.addEventListener("DOMContentLoaded", 启动);
+if (document.readyState !== "loading") 启动();
+})();
+</script>
+</body>
+</html>

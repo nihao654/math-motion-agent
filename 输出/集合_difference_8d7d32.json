@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "type": "set_theory_visualization",
+  "title": "集合可视化：A−B",
+  "subtitle": "输入任意有限集合题，自动解析运算并选择图形；结果由独立核验器复算。",
+  "autoplay": false,
+  "expression": "A−B",
+  "operation": "difference",
+  "sets": [
+    {
+      "name": "A",
+      "elements": [
+        "1",
+        "2",
+        "3"
+      ],
+      "color": "#3157a4"
+    },
+    {
+      "name": "B",
+      "elements": [
+        "2",
+        "3",
+        "4"
+      ],
+      "color": "#167c80"
+    }
+  ],
+  "universe": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "result": [
+    "1"
+  ],
+  "result_display": "{1}",
+  "result_type": "set",
+  "diagram": "venn",
+  "relation": [],
+  "from_set": "",
+  "to_set": "",
+  "base_set": "",
+  "checks": [
+    {
+      "name": "|A|",
+      "value": 3,
+      "status": "已核验"
+    },
+    {
+      "name": "|B|",
+      "value": 3,
+      "status": "已核验"
+    },
+    {
+      "name": "结果基数",
+      "value": 1,
+      "status": "已核验"
+    }
+  ],
+  "steps": [
+    {
+      "title": "写出集合",
+      "body": "A={1, 2, 3}；B={2, 3, 4}"
+    },
+    {
+      "title": "执行集合运算",
+      "body": "A−B"
+    },
+    {
+      "title": "得到结果",
+      "body": "{1}"
+    }
+  ],
+  "theme": "dark",
+  "notes": "集合图由通用集合解析器和渲染器生成；不是为每个例题单独写的页面。",
+  "输出名": "集合_difference_8d7d32.html",
+  "场景名": "集合_difference_8d7d32.json"
+}

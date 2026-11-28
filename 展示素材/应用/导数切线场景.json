@@ -1,0 +1,21 @@
+{
+  "type": "derivative_tangent",
+  "title": "导数：割线趋于切线",
+  "theme": "dark",
+  "function": {
+    "kind": "cubic",
+    "a": 1.0,
+    "b": -3.0,
+    "formula": "f(x) = x³ − 3x"
+  },
+  "domain": { "xmin": -2.5, "xmax": 2.5, "ymin": -4.5, "ymax": 4.5 },
+  "x0": 1.0,
+  "hMax": 1.0,
+  "hMin": 0.01,
+  "expected": {
+    "fAtX0": -2.0,
+    "slopeAtX0": 0.0,
+    "secantSlopeAtHMax": 4.0,
+    "secantSlopeAtHMin": 0.0301
+  }
+}

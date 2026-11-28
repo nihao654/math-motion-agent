@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-label="看见变换智能体 · Math Motion Agent">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#040912"/>
+      <stop offset="0.55" stop-color="#071425"/>
+      <stop offset="1" stop-color="#0a1d31"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="0.76" cy="0.18" r="0.58">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowAmber" cx="0.12" cy="0.92" r="0.5">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sphere" cx="0.38" cy="0.3" r="0.78">
+      <stop offset="0" stop-color="#164e63" stop-opacity="0.9"/>
+      <stop offset="0.58" stop-color="#0b2b40" stop-opacity="0.82"/>
+      <stop offset="1" stop-color="#061521" stop-opacity="0.94"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="0.62" stop-color="#e0f7ff"/>
+      <stop offset="1" stop-color="#67e8f9"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.52" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2033" stop-opacity="0.94"/>
+      <stop offset="1" stop-color="#081625" stop-opacity="0.9"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#1e3a5f" stroke-width="1" opacity="0.34"/>
+    </pattern>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.1" fill="#38bdf8" opacity="0.16"/>
+    </pattern>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="bigGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <clipPath id="frame">
+      <rect width="1280" height="400" rx="0"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="400" fill="url(#bg)"/>
+    <rect width="1280" height="400" fill="url(#grid)"/>
+    <rect x="680" y="0" width="600" height="400" fill="url(#dots)" opacity="0.55"/>
+    <rect width="1280" height="400" fill="url(#glowCyan)"/>
+    <rect width="1280" height="400" fill="url(#glowAmber)"/>
+
+    <!-- 隐约的数学符号水印 -->
+    <text x="1196" y="382" font-family="Georgia, 'Times New Roman', serif" font-size="198" font-style="italic" fill="#67e8f9" opacity="0.045" text-anchor="middle">∫</text>
+    <text x="742" y="76" font-family="Georgia, 'Times New Roman', serif" font-size="92" font-style="italic" fill="#fbbf24" opacity="0.05" text-anchor="middle">∇</text>
+
+    <!-- 右上球面：黎曼几何意象 -->
+    <g opacity="0.95">
+      <circle cx="1092" cy="226" r="126" fill="#22d3ee" opacity="0.12" filter="url(#bigGlow)"/>
+      <circle cx="1092" cy="226" r="108" fill="url(#sphere)" stroke="#22d3ee" stroke-opacity="0.38" stroke-width="1.2"/>
+      <ellipse cx="1092" cy="226" rx="108" ry="34" fill="none" stroke="#67e8f9" stroke-opacity="0.22" stroke-width="1"/>
+      <ellipse cx="1092" cy="226" rx="108" ry="72" fill="none" stroke="#67e8f9" stroke-opacity="0.14" stroke-width="1"/>
+      <ellipse cx="1092" cy="226" rx="46" ry="108" fill="none" stroke="#67e8f9" stroke-opacity="0.18" stroke-width="1"/>
+      <ellipse cx="1092" cy="226" rx="84" ry="108" fill="none" stroke="#67e8f9" stroke-opacity="0.12" stroke-width="1"/>
+      <path d="M1010 285 C1042 318 1128 326 1174 282" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" opacity="0.95"/>
+      <circle cx="1174" cy="282" r="4.5" fill="#34d399" filter="url(#softGlow)"/>
+      <!-- 平行移动的切向量 -->
+      <path d="M1168 276 L1210 246" stroke="#fb7185" stroke-width="3" stroke-linecap="round" filter="url(#softGlow)"/>
+      <path d="M1210 246 L1198 248 M1210 246 L1206 258" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="1168" cy="276" r="4" fill="#fb7185"/>
+      <text x="1036" y="366" font-family="'SFMono-Regular', Consolas, monospace" font-size="10.5" fill="#67e8f9" opacity="0.5" letter-spacing="1.4">γ(t) · PARALLEL TRANSPORT</text>
+    </g>
+
+    <!-- 顶部与角落装饰 -->
+    <rect x="80" y="46" width="66" height="4" rx="2" fill="url(#accent)"/>
+    <path d="M1200 46 h28 v28" fill="none" stroke="#22d3ee" stroke-opacity="0.3" stroke-width="1.2"/>
+    <path d="M80 354 v-20 M80 354 h20" fill="none" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="1.2"/>
+    <text x="80" y="378" font-family="'SFMono-Regular', Consolas, monospace" font-size="10" fill="#64748b" letter-spacing="1.2">SCENE JSON  →  VIEW MODEL  →  CANVAS 2D</text>
+
+    <!-- 左侧主文案 -->
+    <text x="80" y="88" font-family="'SFMono-Regular', Consolas, monospace" font-size="12.5" letter-spacing="3.6" fill="#67e8f9">MATH MOTION · LOCAL MATH VISUALIZATION AGENT</text>
+    <text x="78" y="166" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Source Han Sans SC',sans-serif" font-size="60" font-weight="700" fill="url(#title)" letter-spacing="1">看见变换智能体</text>
+    <text x="80" y="207" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Source Han Sans SC',sans-serif" font-size="21" fill="#e2e8f0" letter-spacing="0.4">把数学结构编译成可交互的 HTML</text>
+    <text x="80" y="239" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Source Han Sans SC',sans-serif" font-size="14" fill="#94a3b8" letter-spacing="0.3">输入一句话　→　精确计算　→　独立核验　→　单文件演示页</text>
+
+    <!-- 能力标签 -->
+    <g font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC','Source Han Sans SC',sans-serif" font-size="12" fill="#a5f3fc">
+      <rect x="80" y="284" width="72" height="30" rx="15" fill="#0b1f33" fill-opacity="0.72" stroke="#1e4d6b" stroke-width="1"/>
+      <text x="116" y="303" text-anchor="middle">集合论</text>
+      <rect x="160" y="284" width="86" height="30" rx="15" fill="#0b1f33" fill-opacity="0.72" stroke="#1e4d6b" stroke-width="1"/>
+      <text x="203" y="303" text-anchor="middle">线性代数</text>
+      <rect x="254" y="284" width="72" height="30" rx="15" fill="#0b1f33" fill-opacity="0.72" stroke="#1e4d6b" stroke-width="1"/>
+      <text x="290" y="303" text-anchor="middle">最优化</text>
+      <rect x="334" y="284" width="86" height="30" rx="15" fill="#0b1f33" fill-opacity="0.72" stroke="#1e4d6b" stroke-width="1"/>
+      <text x="377" y="303" text-anchor="middle">微分几何</text>
+      <rect x="428" y="284" width="86" height="30" rx="15" fill="#0b1f33" fill-opacity="0.72" stroke="#1e4d6b" stroke-width="1"/>
+      <text x="471" y="303" text-anchor="middle">拓扑曲面</text>
+      <rect x="522" y="284" width="86" height="30" rx="15" fill="#0b1f33" fill-opacity="0.72" stroke="#1e4d6b" stroke-width="1"/>
+      <text x="565" y="303" text-anchor="middle">黎曼几何</text>
+    </g>
+    <text x="80" y="340" font-family="'SFMono-Regular', Consolas, monospace" font-size="11" fill="#64748b" letter-spacing="0.8">Python 3.10+　·　零第三方依赖　·　零 API 成本　·　MIT</text>
+
+    <!-- 右侧数据卡 -->
+    <g>
+      <rect x="790" y="78" width="300" height="148" rx="18" fill="url(#card)" stroke="#22d3ee" stroke-opacity="0.24" stroke-width="1"/>
+      <rect x="790" y="78" width="300" height="148" rx="18" fill="none" stroke="#fbbf24" stroke-opacity="0.08" stroke-width="1"/>
+      <text x="814" y="108" font-family="'SFMono-Regular', Consolas, monospace" font-size="10.5" letter-spacing="2.2" fill="#67e8f9" opacity="0.86">VERIFIED PIPELINE</text>
+
+      <text x="814" y="146" font-family="'Segoe UI','SF Pro Display',sans-serif" font-size="27" font-weight="700" fill="#f8fafc">15</text>
+      <text x="850" y="146" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#94a3b8">类图型</text>
+      <text x="814" y="189" font-family="'Segoe UI','SF Pro Display',sans-serif" font-size="27" font-weight="700" fill="#f8fafc">159</text>
+      <text x="862" y="189" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#94a3b8">项测试通过</text>
+
+      <text x="978" y="146" font-family="'Segoe UI','SF Pro Display',sans-serif" font-size="27" font-weight="700" fill="#f8fafc">0</text>
+      <text x="1002" y="146" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#94a3b8">第三方依赖</text>
+      <text x="978" y="189" font-family="'Segoe UI','SF Pro Display',sans-serif" font-size="27" font-weight="700" fill="#f8fafc">0</text>
+      <text x="1002" y="189" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#94a3b8">API 调用</text>
+
+      <line x1="814" y1="207" x2="1066" y2="207" stroke="#1e3a5f" stroke-width="1" opacity="0.7"/>
+      <circle cx="819" cy="216" r="3" fill="#34d399"/>
+      <text x="829" y="220" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#94a3b8">独立核验通过后才生成页面</text>
+    </g>
+  </g>
+</svg>

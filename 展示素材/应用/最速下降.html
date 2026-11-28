@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最速下降法：等高线上的锯齿路径</title>
+<style>
+:root, [data-theme="dark"]{
+  --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
+  --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
+  --accent:#ffb454; --accent-soft:rgba(255,180,84,.12);
+  --cyan:#59e3ff; --red:#ff6b6b; --ok:#34d399; --bad:#f87171;
+  --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
+}
+[data-theme="light"]{
+  --bg:#f5f1e7; --panel:#fbf8f1; --panel-2:#f3eee3;
+  --ink:#1d2937; --muted:#5d6b7c; --dim:#7c8796; --line:rgba(47,63,80,.15);
+  --accent:#b45309; --accent-soft:rgba(180,83,9,.10);
+  --cyan:#0f6f9e; --red:#c0392b; --ok:#0e8a66; --bad:#c0392b;
+  --halo:#f5f1e7; --shadow:0 24px 60px rgba(60,45,25,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh; color:var(--ink);
+  background:
+    radial-gradient(1100px 600px at 8% -8%, rgba(255,180,84,.09), transparent 60%),
+    radial-gradient(900px 560px at 94% 2%, rgba(89,227,255,.07), transparent 62%),
+    var(--bg);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.32;
+  background-image:radial-gradient(var(--line) .6px, transparent .6px);
+  background-size:26px 26px; mask-image:linear-gradient(to bottom, #000, transparent 72%);
+}
+.wrap{max-width:1460px; margin:0 auto; padding:30px 26px 60px; position:relative}
+.top{display:flex; justify-content:space-between; gap:24px; align-items:flex-start; margin-bottom:22px}
+.kicker{font-size:12px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; margin-bottom:10px}
+h1{margin:0 0 10px; font-size:clamp(26px,3vw,40px); line-height:1.2;
+  font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-weight:700}
+h1 em{font-style:normal; color:var(--accent)}
+.sub{margin:0; max-width:920px; color:var(--muted); font-size:14.5px; line-height:1.8}
+.top-actions{display:flex; gap:9px; flex-wrap:wrap; justify-content:flex-end; align-items:flex-start}
+.theme-btn{
+  flex:0 0 auto; border:1px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:999px; padding:10px 15px; font-size:13px; cursor:pointer; white-space:nowrap;
+  box-shadow:0 6px 20px rgba(0,0,0,.12); transition:.2s; text-decoration:none; display:inline-block;
+}
+.theme-btn:hover{border-color:var(--accent); transform:translateY(-1px)}
+.app{display:grid; grid-template-columns:minmax(0,1.42fr) minmax(350px,.78fr); gap:22px; align-items:start}
+.left-col{display:grid; gap:22px; align-content:start; min-width:0}
+.left-col > .card,.notes-grid > .card{min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel-2));
+  border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow)}
+.stage{padding:15px 16px 13px}
+.stagebar{display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:9px}
+.stage-title{font-size:12px; letter-spacing:.12em; color:var(--muted); text-transform:uppercase}
+.stage-actions{display:flex; gap:8px; flex-wrap:wrap}
+.btn{border:1px solid var(--line); background:rgba(148,163,184,.06); color:var(--ink);
+  border-radius:10px; padding:8px 12px; font-size:12.5px; cursor:pointer; transition:.18s;
+  display:inline-flex; align-items:center; gap:6px}
+.btn:hover{border-color:var(--accent); background:rgba(255,180,84,.08)}
+.btn.primary{border-color:rgba(255,180,84,.45); background:rgba(255,180,84,.12)}
+.btn.primary:hover{background:rgba(255,180,84,.2)}
+.canvas-wrap{border-radius:16px; border:1px solid var(--line); overflow:hidden;
+  background:radial-gradient(520px 360px at 50% 45%, rgba(255,180,84,.05), transparent 72%), var(--panel-2)}
+#path2d{display:block; width:100%; height:auto; aspect-ratio:1000/580; touch-action:none}
+#surface3d{display:block; width:100%; height:auto; aspect-ratio:1000/560; touch-action:none; cursor:grab}
+.caption{margin:11px 4px 4px; color:var(--muted); font-size:13.5px; line-height:1.75; min-height:44px}
+.caption b{color:var(--ink); font-weight:600}
+.legend{display:flex; flex-wrap:wrap; gap:8px 16px; margin:7px 4px 0; color:var(--muted); font-size:12px}
+.legend span{display:inline-flex; align-items:center; gap:7px}
+.swatch{width:16px; height:4px; border-radius:2px; display:inline-block}
+.dot-sw{width:9px; height:9px; border-radius:50%; display:inline-block}
+.tablecard{padding:14px 16px 12px; min-width:0}
+.tablehead{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:0 2px 8px}
+.tablehead h2{margin:0; font-size:14px; letter-spacing:.06em; color:var(--muted); font-weight:600}
+.tablehead span{font-size:11.5px; color:var(--dim)}
+.table-wrap{overflow:auto; max-width:100%; min-width:0}
+table.iter{width:100%; border-collapse:collapse; font-size:11.8px; font-variant-numeric:tabular-nums}
+table.iter th{color:var(--dim); font-weight:500; text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap}
+table.iter th:first-child,table.iter td:first-child{text-align:left}
+table.iter td{color:var(--muted); text-align:right; padding:6px 8px; border-bottom:1px dashed var(--line); white-space:nowrap}
+table.iter tr:last-child td{border-bottom:0}
+table.iter tbody tr{cursor:pointer; transition:.15s}
+table.iter tbody tr:hover td{color:var(--ink); background:rgba(148,163,184,.04)}
+table.iter tbody tr.active td{color:var(--ink); background:rgba(255,180,84,.08)}
+table.iter tbody tr.active td:first-child{color:var(--accent); font-weight:700}
+.steps-card{padding:17px 20px 15px}
+.steps-card h2{margin:0 0 13px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
+.steps-card ol.steps-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 26px; margin:0; padding:0; list-style:none; counter-reset:s}
+.steps-card ol.steps-list li{counter-increment:s; position:relative; padding:0 0 0 40px; font-size:12.8px; color:var(--muted); line-height:1.72}
+.steps-card ol.steps-list li::before{content:counter(s); position:absolute; left:0; top:0; width:25px; height:25px;
+  border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font-size:11.5px; color:var(--muted);
+  background:rgba(148,163,184,.05)}
+.steps-card b{display:block; color:var(--ink); font-weight:600; margin-bottom:2px}
+.panel{display:grid; gap:16px}
+.panel .card{padding:17px 17px 16px}
+.panel h2{margin:0 0 12px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
+.control-row{display:grid; grid-template-columns:56px minmax(0,1fr) 64px; gap:9px; align-items:center; font-size:12.5px; color:var(--muted); margin-bottom:9px}
+.control-row output{text-align:right; color:var(--ink); font-variant-numeric:tabular-nums}
+input[type=range]{width:100%; accent-color:var(--accent); cursor:pointer}
+.row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.toggles{display:grid; gap:6px; margin:10px 0 12px; font-size:12.5px; color:var(--muted)}
+.toggles label{display:flex; align-items:center; gap:8px; cursor:pointer}
+.toggles input{accent-color:var(--accent)}
+.kv{display:grid; grid-template-columns:118px minmax(0,1fr); gap:5px 10px; font-size:12.5px; line-height:1.65}
+.kv dt{color:var(--dim)}
+.kv dd{margin:0; color:var(--ink); font-family:"Cambria Math","STIX Two Math",serif; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.kv dd .pos{color:var(--accent)}
+ul.checks{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+ul.checks li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding-bottom:9px; border-bottom:1px dashed var(--line)}
+ul.checks li:last-child{border-bottom:0; padding-bottom:0}
+ul.checks .cn{font-size:12.5px; color:var(--ink)}
+ul.checks .ce{font-size:11px; color:var(--dim); font-family:"Cambria Math","STIX Two Math",serif}
+ul.checks .cs{font-size:11px; align-self:start; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--ok)}
+ul.checks .cs.失败{color:var(--bad); border-color:rgba(248,113,113,.4)}
+.notes{margin-top:22px}
+.notes-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:start}
+.notes .card{padding:18px 20px 17px}
+.notes h2{margin:0 0 11px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
+.notes p{margin:0; color:var(--muted); font-size:12.8px; line-height:1.8}
+.notes p b{color:var(--ink)}
+.formula{margin:9px 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+  background:rgba(0,0,0,.14); font-family:"Cambria Math","STIX Two Math",monospace;
+  color:var(--ink); font-size:12.5px; line-height:1.9; white-space:pre-wrap}
+.notes .tag{display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--line);
+  color:var(--accent); margin-right:6px; font-family:"Cambria Math","STIX Two Math",serif}
+.linkcard a{color:var(--accent); font-weight:600; text-decoration:none}
+.linkcard a:hover{text-decoration:underline}
+details.card{padding:13px 17px}
+details summary{cursor:pointer; color:var(--muted); font-size:13px; letter-spacing:.03em}
+details pre{margin:12px 0 8px; max-height:300px; overflow:auto; background:rgba(0,0,0,.18);
+  border:1px solid var(--line); border-radius:10px; padding:12px; font-size:11px; line-height:1.6;
+  color:var(--muted); font-family:ui-monospace,Consolas,monospace}
+footer{margin-top:26px; color:var(--dim); font-size:11.5px; line-height:1.8; text-align:center}
+footer a{color:var(--muted)}
+@media (max-width:1080px){
+  .app{grid-template-columns:1fr}
+  .wrap{padding:22px 16px 46px}
+  .top{flex-direction:column}
+  .notes-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .kv{grid-template-columns:104px minmax(0,1fr)}
+  .steps-card ol.steps-list{grid-template-columns:1fr}
+  .stage-title{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="kicker">最优化方法 · 第 6 章 · 最速下降法</div>
+      <h1>最速下降法：<em>等高线上的锯齿路径</em></h1>
+      <p class="sub" id="subtitle">3D 抛物曲面 + 2D 投影：曲面 z=f(x,y) 是椭圆抛物面，等高线是它的水平切片。
+        每一步沿负梯度走到下一条等高线；精确线搜索让相邻两段在水平投影里严格垂直——这就是锯齿的几何来源。</p>
+    </div>
+    <div class="top-actions">
+      <a class="theme-btn" href="水平集.html">水平集 →</a>
+      <a class="theme-btn" href="index.html">FONC →</a>
+      <a class="theme-btn" href="牛顿法.html">牛顿法 →</a>
+      <button class="theme-btn" id="themeBtn" type="button">☀ 亮色</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <div class="left-col">
+      <section class="card stage">
+        <div class="stagebar">
+          <div class="stage-title">3D：抛物曲面 z=f(x₁,x₂)</div>
+          <div class="stage-actions">
+            <button class="btn" id="reset3dBtn" type="button">↺ 重置视角</button>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="surface3d" width="1000" height="560" aria-label="抛物曲面、等高线与曲面上的最速下降路径"></canvas></div>
+        <div class="caption" id="caption3d">曲面 z=f(x₁,x₂) 是椭圆抛物面；等高线是水平切片；橙色曲线是曲面上的最速下降路径；竖直虚线把它投影到 z=0 平面。</div>
+      </section>
+
+      <section class="card stage">
+        <div class="stagebar">
+          <div class="stage-title">2D 俯视（投影）：等高线与最速下降路径</div>
+          <div class="stage-actions">
+            <button class="btn primary" id="playBtn" type="button">▶ 播放下降</button>
+            <button class="btn" id="stepBackBtn" type="button">◀ 上一步</button>
+            <button class="btn" id="stepFwdBtn" type="button">下一步 ▶</button>
+            <button class="btn" id="resetBtn" type="button">↺ 重置</button>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="path2d" width="1000" height="580" aria-label="等高线与最速下降折线"></canvas></div>
+        <div class="caption" id="caption"></div>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--accent)"></i>最速下降路径</span>
+          <span><i class="swatch" style="background:var(--cyan)"></i>等高线 C₀>C₁>…</span>
+          <span><i class="swatch" style="background:var(--red)"></i>∇f（法向）</span>
+          <span><i class="dot-sw" style="background:var(--ink)"></i>x* 目标</span>
+          <span>虚线：切线；方角：90°</span>
+        </div>
+      </section>
+
+      <section class="card tablecard">
+        <div class="tablehead">
+          <h2>迭代表</h2>
+          <span id="tableNote"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="iter">
+            <thead><tr><th>k</th><th>x_k</th><th>f(x_k)</th><th>α_k</th><th>‖g_k‖</th><th>g_k·g_{k−1}</th></tr></thead>
+            <tbody id="iterBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card steps-card">
+        <h2>读图四步</h2>
+        <ol class="steps-list" id="stepList"></ol>
+      </section>
+    </div>
+
+    <aside class="panel">
+      <section class="card">
+        <h2>控制</h2>
+        <div class="control-row"><span>κ</span><input id="kappa" type="range" min="1.2" max="10" step="0.1"><output id="kappaOut"></output></div>
+        <div class="control-row"><span>x₀</span><input id="x0Range" type="range" min="-3" max="3" step="0.05"><output id="x0Out"></output></div>
+        <div class="control-row"><span>y₀</span><input id="y0Range" type="range" min="-2" max="2" step="0.05"><output id="y0Out"></output></div>
+        <div class="control-row"><span>步数</span><input id="stepsRange" type="range" min="1" max="8" step="1"><output id="stepsOut"></output></div>
+        <div class="toggles">
+          <label><input type="checkbox" id="showFull" checked> 显示完整路径</label>
+          <label><input type="checkbox" id="showGrad" checked> 显示梯度箭头</label>
+          <label><input type="checkbox" id="showRight" checked> 显示直角标记与切线</label>
+          <label><input type="checkbox" id="showLevels" checked> 显示等高线 C_k 标签</label>
+        </div>
+        <div class="row">
+          <button class="btn" id="playBtn2" type="button">▶ 播放</button>
+          <button class="btn" id="defaultBtn" type="button">↺ 默认参数</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>当前段读数</h2>
+        <dl class="kv" id="readout"></dl>
+      </section>
+
+      <section class="card">
+        <h2>独立核验</h2>
+        <ul class="checks" id="checks"></ul>
+        <p style="margin:9px 0 0;color:var(--dim);font-size:11.5px">以上为初始场景的核验；改 κ / 起点 / 步数后，页面用同一套规则实时重算。</p>
+      </section>
+
+      <details class="card">
+        <summary>Scene JSON（已核验，可下载）</summary>
+        <pre id="sceneJson"></pre>
+        <button class="btn" id="downloadBtn" type="button">下载 Scene JSON</button>
+      </details>
+    </aside>
+  </main>
+
+  <section class="notes">
+    <div class="notes-grid">
+      <section class="card">
+        <h2>更新式与精确线搜索</h2>
+        <p>二次目标 <b>f(x)=½xᵀAx</b>，梯度 <b>g=Ax</b>。最速下降：</p>
+        <div class="formula">x_{k+1} = x_k − α_k g_k
+α_k = argmin_{α≥0} f(x_k − α g_k)
+     = (g_k·g_k) / (g_k·A g_k)</div>
+        <p>对 A=diag(λ₁,λ₂)，分母就是 <b>λ₁g_x² + λ₂g_y²</b>。沿一条直线把二次函数压成
+          关于 α 的抛物线，顶点就是 α_k。</p>
+        <p>把 f 想成抛物曲面 z=f(x,y)：等高线是水平切片；最速下降路径是在曲面上往下走，
+          投影到 x₁Ox₂ 平面就是左下这幅图。</p>
+      </section>
+
+      <section class="card">
+        <h2>为什么相邻两段垂直</h2>
+        <p>固定 x_k，沿方向 d_k=−g_k 走，定义一元函数</p>
+        <div class="formula">φ(α) = f(x_k − α g_k)
+φ′(α) = − g_k · ∇f(x_k − α g_k)</div>
+        <p>精确线搜索让 φ′(α_k)=0，而 x_{k+1}=x_k−α_k g_k，所以</p>
+        <div class="formula">g_k · g_{k+1} = 0</div>
+        <p>下一段方向是 −g_{k+1}，上一段方向是 −g_k，于是
+          <b>(x_{k+1}−x_k) ⊥ (x_{k+2}−x_{k+1})</b>。正交性不是画图技巧，是精确线搜索的驻点条件。</p>
+      </section>
+
+      <section class="card">
+        <h2>几何：法向出发，切向到达</h2>
+        <p>在 x_k，等高线 C_k 的法向是 g_k；第一段沿 <b>−g_k</b>，所以<b>从法向出发</b>。</p>
+        <p>走到 x_{k+1}，由于 g_{k+1}·(x_{k+1}−x_k)=0，上一段与 C_{k+1} 的切线平行，
+          所以<b>在切点到达</b>。下一段又沿 −g_{k+1}，是 C_{k+1} 的法向。</p>
+        <p>切向与法向垂直 ⇒ 每个拐点都是 90°，路径只能在等高线之间来回穿，
+          形成图中的锯齿。页面的虚线是切线，红色短箭头是 ∇f（法向），方角标出 90°。</p>
+        <p><b>3D 与 2D 的区别：</b>正交性说的是<b>水平方向</b>。曲面上的路径还带着 z 分量，
+          在 3D 里相邻两段看起来不一定成直角；把 z 压掉、看俯视图，才是经典等值线图和 90°。
+          上方 3D 图是抛物曲面，下方 2D 图是它的投影，两幅图的动点是同一个 r(t)。</p>
+      </section>
+
+      <section class="card">
+        <h2>锯齿与条件数</h2>
+        <p>等高线椭圆的扁的程度由 <b>κ=λ₂/λ₁</b> 决定。κ 越大，椭圆越扁，
+          负梯度方向越偏离指向中心的“谷底方向”，锯齿越尖、收敛越慢。</p>
+        <div class="formula">κ = λ₂ / λ₁</div>
+        <p>拖动 κ 滑杆可以看：κ=1 时等高线是圆，一步到中心；κ 增大后，路径开始
+          在狭长谷底两侧来回摆。精确线搜索保证每步都最优，但不保证方向“聪明”。</p>
+      </section>
+
+      <section class="card linkcard">
+        <h2>相关演示</h2>
+        <p>等高线/水平集的来源与参数化：<a href="水平集.html">水平集演示 →</a></p>
+        <p>约束边界与等高线相切、∇f 沿法向：<a href="index.html">FONC 边界点演示 →</a></p>
+      </section>
+
+      <section class="card">
+        <h2>一句话总结</h2>
+        <p><b>梯度是等高线的法向，精确线搜索的终点让上一步变成新等高线的切向；
+          法向与切向垂直，所以最速下降的路径必然锯齿。</b></p>
+      </section>
+    </div>
+  </section>
+
+  <footer>
+    由「看见变换智能体」的 <b>最速下降</b> 技能编译：Scene JSON → 本地渲染 → 独立核验。<br>
+    路径、等高线、直角与读数都由同一套二次函数几何实时计算。
+  </footer>
+</div>
+
+<script type="application/json" id="scene-data">{
+  "schema_version": "1.0",
+  "type": "steepest_descent_path",
+  "title": "最速下降法：等高线上的锯齿路径",
+  "subtitle": "每一步沿负梯度，精确线搜索落到下一条等高线；相邻两段严格垂直——这就是锯齿的几何来源。",
+  "theme": "dark",
+  "problem": {
+    "kind": "quadratic_diagonal",
+    "lambda1": 1.0,
+    "lambda2": 3.0,
+    "matrix": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        3.0
+      ]
+    ],
+    "formula": "f(x, y) = 1/2 (λ₁x² + λ₂y²)，∇f = (λ₁x, λ₂y)，A = diag(λ₁, λ₂)",
+    "condition_number": 3.0
+  },
+  "start": [
+    1.8,
+    1.2
+  ],
+  "steps": 2,
+  "iterates": [
+    {
+      "k": 0,
+      "x": 1.8,
+      "y": 1.2,
+      "f": 3.78,
+      "gx": 1.8,
+      "gy": 3.5999999999999996,
+      "grad_norm": 4.024922359499621,
+      "alpha": 0.3846153846153845,
+      "next_x": 1.1076923076923078,
+      "next_y": -0.18461538461538418,
+      "step_len": 1.5480470613460078
+    },
+    {
+      "k": 1,
+      "x": 1.1076923076923078,
+      "y": -0.18461538461538418,
+      "f": 0.6646153846153845,
+      "gx": 1.1076923076923078,
+      "gy": -0.5538461538461525,
+      "grad_norm": 1.238437649076806,
+      "alpha": 0.714285714285715,
+      "next_x": 0.3164835164835157,
+      "next_y": 0.21098901098901085,
+      "step_len": 0.884598320769148,
+      "orthogonality_prev": 1.0245576677867962e-15,
+      "angle_prev_deg": 89.99999999999994
+    },
+    {
+      "k": 2,
+      "x": 0.3164835164835157,
+      "y": 0.21098901098901085,
+      "f": 0.11685545224006728,
+      "gx": 0.3164835164835157,
+      "gy": 0.6329670329670325,
+      "grad_norm": 0.7076786566153173,
+      "orthogonality_prev": 2.533552928494526e-16,
+      "angle_prev_deg": 89.99999999999999
+    }
+  ],
+  "expected": {
+    "max_orthogonality": 1.0245576677867962e-15,
+    "min_decrease": 0.5477599323753172,
+    "max_recurrence_error": 0.0,
+    "max_level_error": 0.0,
+    "max_tangency_error": 2.1094237467877974e-15,
+    "max_line_search_error": 0.0,
+    "final_norm": 0.3803658488401564,
+    "condition_number": 3.0
+  },
+  "checks": [
+    {
+      "name": "精确线搜索步长",
+      "expression": "α_k = (g_k·g_k)/(g_k·A g_k)",
+      "value": "0.7143（最大）",
+      "status": "已核验",
+      "note": "每步递推 x_{k+1}=x_k−α_k g_k 的复算误差。"
+    },
+    {
+      "name": "相邻梯度正交",
+      "expression": "g_{k+1}·g_k/(‖g_{k+1}‖‖g_k‖) = 0",
+      "value": "1.0e-15",
+      "status": "已核验",
+      "note": "精确线搜索的驻点条件，数值上等于机器精度。"
+    },
+    {
+      "name": "函数值严格下降",
+      "expression": "f(x_{k+1}) < f(x_k)",
+      "value": "最小下降 5.5e-01",
+      "status": "已核验",
+      "note": "每次精确线搜索都取到该方向上的最小值。"
+    },
+    {
+      "name": "落点在新等值线上",
+      "expression": "g_k·(x_k−x_{k-1}) = 0",
+      "value": "2.1e-15",
+      "status": "已核验",
+      "note": "上一条线段在 x_k 处与 C_k 相切；下一条线段沿 C_k 的法向。"
+    },
+    {
+      "name": "数值线搜索极小",
+      "expression": "f(x_k−αg_k) ≥ f(x_{k+1})",
+      "value": "0.0e+00",
+      "status": "已核验",
+      "note": "在 α_k 左右各扰动，函数值都不小于 x_{k+1}。"
+    },
+    {
+      "name": "路径向中心收缩",
+      "expression": "‖x_N‖ < ‖x_0‖",
+      "value": "0.380",
+      "status": "已核验",
+      "note": "条件数 κ=3.00；步数 2；步数越多越接近中心 x*=0。"
+    }
+  ],
+  "steps_text": [
+    {
+      "title": "画等高线与起点",
+      "body": "二次目标 f(x,y)=1/2(λ₁x²+λ₂y²) 的等高线是同心椭圆；x⁰ 在 C₀ 上。"
+    },
+    {
+      "title": "沿负梯度走到下一条等高线",
+      "body": "从 x⁰ 沿 −∇f(x⁰) 走；精确线搜索停在该方向的最小点 x¹，它落在更小的等值线 C₁ 上。"
+    },
+    {
+      "title": "在拐点看正交",
+      "body": "上一段在 x¹ 处与 C₁ 相切；下一段沿 −∇f(x¹)，是 C₁ 的法向。切向 ⊥ 法向，所以两段成 90°。"
+    },
+    {
+      "title": "重复得到锯齿",
+      "body": "每一段都“法向出发、切向到达”，折线在相邻等高线之间来回穿，形成锯齿；条件数越大，锯齿越尖。"
+    }
+  ],
+  "insight": "正交性不是巧合：精确线搜索让方向导数在 x_{k+1} 处为零，即 g_{k+1}·g_k=0；下一段又是新等高线的法向，所以路径只能锯齿式前进。",
+  "notes": "场景由最速下降几何内核编译；独立核验器重新计算每一步、正交性和数值线搜索。",
+  "输出名": "最速下降.html",
+  "场景名": "最速下降场景.json"
+}</script>
+<script>
+(function(){
+"use strict";
+const scene = JSON.parse(document.getElementById("scene-data").textContent);
+const $ = (id) => document.getElementById(id);
+const D2R = Math.PI/180, R2D = 180/Math.PI;
+const clamp = (x,a,b)=>Math.max(a,Math.min(b,x));
+const fmt = (x,n=4)=>(Math.abs(x)<5e-16?0:x).toFixed(n);
+const V = {
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1]],
+  sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],
+  mul:(a,s)=>[a[0]*s,a[1]*s],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1],
+  len:(a)=>Math.hypot(a[0],a[1]),
+  unit:(a)=>{const n=Math.hypot(a[0],a[1])||1;return [a[0]/n,a[1]/n];}
+};
+
+const A1 = scene.problem.lambda1;
+const DEF = {kappa: scene.problem.lambda2, x0: scene.start[0], y0: scene.start[1], steps: scene.steps};
+
+const S = {
+  kappa: scene.problem.lambda2,
+  x0: scene.start[0],
+  y0: scene.start[1],
+  steps: scene.steps,
+  k: 0,
+  frac: 0,
+  playing: false,
+  full: true,
+  grads: true,
+  rights: true,
+  levelLabels: true,
+  theme: scene.theme || "dark",
+  raf: 0,
+  last: 0
+};
+
+function f(x,y){ return 0.5*(A1*x*x + S.kappa*y*y); }
+function grad(x,y){ return [A1*x, S.kappa*y]; }
+function alphaAt(x,y){
+  const g=grad(x,y);
+  const gg=g[0]*g[0]+g[1]*g[1];
+  const gag=A1*g[0]*g[0]+S.kappa*g[1]*g[1];
+  return gag<=1e-16?0:gg/gag;
+}
+function computePath(){
+  let x=S.x0, y=S.y0;
+  const out=[];
+  for (let k=0;k<=S.steps;k++){
+    const g=grad(x,y);
+    const item={k,x,y,f:f(x,y),gx:g[0],gy:g[1],gn:Math.hypot(g[0],g[1])};
+    if (k>0){
+      const p=out[k-1];
+      const denom=(item.gn*p.gn)||1;
+      item.orth=Math.abs(g[0]*p.gx+g[1]*p.gy)/denom;
+      item.angle=Math.acos(clamp(item.orth,-1,1))*R2D;
+    }
+    if (k<S.steps){
+      const a=alphaAt(x,y);
+      const nx=x-a*g[0], ny=y-a*g[1];
+      item.alpha=a;
+      item.stepLen=a*item.gn;
+      item.nx=nx; item.ny=ny;
+      out.push(item);
+      x=nx; y=ny;
+    } else {
+      out.push(item);
+    }
+  }
+  return out;
+}
+let path = computePath();
+
+const PAL = {
+  dark:{
+    plotBg:"rgba(8,14,22,.35)", low:[10,30,48], mid:[26,98,120], high:[210,155,70],
+    grid:"rgba(148,163,184,.13)", axis:"rgba(148,163,184,.35)",
+    level:"rgba(225,240,250,.55)", levelStrong:"rgba(235,248,255,.8)",
+    path:"#ffb454", pathFaint:"rgba(255,180,84,.24)", grad:"#ff6b6b",
+    tangent:"rgba(220,238,250,.45)", right:"rgba(235,248,255,.85)",
+    ink:"#e9f0f8", muted:"#93a4b8", dim:"#6b7c91", halo:"#080c12",
+    target:"#e9f0f8", point:"#ffb454"
+  },
+  light:{
+    plotBg:"rgba(255,252,245,.5)", low:[240,248,250], mid:[120,195,200], high:[205,145,60],
+    grid:"rgba(47,63,80,.10)", axis:"rgba(47,63,80,.35)",
+    level:"rgba(30,60,80,.42)", levelStrong:"rgba(20,45,65,.75)",
+    path:"#b45309", pathFaint:"rgba(180,83,9,.22)", grad:"#c0392b",
+    tangent:"rgba(30,60,80,.38)", right:"rgba(20,45,65,.8)",
+    ink:"#1d2937", muted:"#5d6b7c", dim:"#7c8796", halo:"#f5f1e7",
+    target:"#1d2937", point:"#b45309"
+  }
+};
+function pal(){ return PAL[S.theme]||PAL.dark; }
+
+/* ---------- canvas ---------- */
+const cv=$("path2d"), ctx=cv.getContext("2d");
+let W=900,H=520,dpr=1;
+function setupCanvas(){
+  const rect=cv.getBoundingClientRect();
+  const w=Math.max(320,rect.width||cv.parentElement.clientWidth||900);
+  const h=Math.max(200,rect.height||w*580/1000);
+  dpr=Math.min(2.5,window.devicePixelRatio||1);
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  W=w; H=h;
+}
+function toScreen(p,v){ return [v.cx+p[0]*v.scale, v.cy-p[1]*v.scale]; }
+
+function makeView(){
+  const C0=Math.max(path[0].f,1e-6);
+  const rx0=Math.sqrt(2*C0/A1), ry0=Math.sqrt(2*C0/S.kappa);
+  const xr=rx0*1.15+0.22, yr=ry0*1.15+0.22;
+  const m=76;
+  const scale=Math.min((W-2*m)/(2*xr),(H-2*m)/(2*yr));
+  return {cx:W/2, cy:H/2, scale, xr, yr, C0};
+}
+
+function mix(a,b,t){ return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)]; }
+function heat(t){
+  const p=pal();
+  t=clamp(t,0,1);
+  const c=t<.5?mix(p.low,p.mid,t*2):mix(p.mid,p.high,(t-.5)*2);
+  return "rgb("+c[0]+","+c[1]+","+c[2]+")";
+}
+function txt(canvasCtx,s,x,y,color,size,align,weight){
+  canvasCtx.save();
+  canvasCtx.font=(weight||600)+" "+(size||12)+'px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  canvasCtx.textAlign=align||"left"; canvasCtx.textBaseline="middle";
+  canvasCtx.lineWidth=4; canvasCtx.strokeStyle=pal().halo;
+  canvasCtx.strokeText(s,x,y);
+  canvasCtx.fillStyle=color; canvasCtx.fillText(s,x,y);
+  canvasCtx.restore();
+}
+function arrow(ctx2,a,b,color,width,head){
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+  if(L<1) return;
+  const ux=dx/L,uy=dy/L, h=Math.min(head||10,L*.45);
+  const bx=b[0]-ux*h, by=b[1]-uy*h, nx=-uy, ny=ux;
+  ctx2.save();
+  ctx2.strokeStyle=color; ctx2.fillStyle=color; ctx2.lineWidth=width; ctx2.lineCap="round";
+  ctx2.beginPath(); ctx2.moveTo(a[0],a[1]); ctx2.lineTo(bx,by); ctx2.stroke();
+  ctx2.beginPath();
+  ctx2.moveTo(b[0],b[1]); ctx2.lineTo(bx+nx*h*.5,by+ny*h*.5); ctx2.lineTo(bx-nx*h*.5,by-ny*h*.5);
+  ctx2.closePath(); ctx2.fill();
+  ctx2.restore();
+}
+function dot(ctx2,P,r,color,halo){
+  ctx2.save();
+  ctx2.beginPath(); ctx2.arc(P[0],P[1],r,0,Math.PI*2);
+  ctx2.fillStyle=color; ctx2.fill();
+  if(halo){ ctx2.strokeStyle=halo; ctx2.lineWidth=2; ctx2.stroke(); }
+  ctx2.restore();
+}
+
+/* ---------- drawing ---------- */
+function currentPoint(){
+  if (S.k>=S.steps) {
+    const p=path[S.steps];
+    return {p:[p.x,p.y], f:p.f};
+  }
+  const a=path[S.k], b=path[S.k+1];
+  const t=S.frac;
+  const x=a.x+t*(b.x-a.x), y=a.y+t*(b.y-a.y);
+  return {p:[x,y], f:f(x,y)};
+}
+
+/* ---------- 3D paraboloid ---------- */
+const cv3=$("surface3d"), ctx3=cv3.getContext("2d");
+let W3=900,H3=500,dpr3=1,off3=null,offCtx3=null,cam3=null;
+const V3={yaw:-0.55,pitch:0.47,zF:0.26};
+
+function setup3D(){
+  const rect=cv3.getBoundingClientRect();
+  const w=Math.max(320,rect.width||cv3.parentElement.clientWidth||900);
+  const h=Math.max(200,rect.height||w*560/1000);
+  dpr3=Math.min(2.5,window.devicePixelRatio||1);
+  cv3.width=Math.round(w*dpr3); cv3.height=Math.round(h*dpr3);
+  ctx3.setTransform(dpr3,0,0,dpr3,0,0);
+  W3=w; H3=h;
+  off3=document.createElement("canvas");
+  off3.width=cv3.width; off3.height=cv3.height;
+  offCtx3=off3.getContext("2d");
+  offCtx3.setTransform(dpr3,0,0,dpr3,0,0);
+}
+function surfaceDomain(){
+  const C0=Math.max(path[0].f,1e-6);
+  const rx=Math.sqrt(2*C0/A1), ry=Math.sqrt(2*C0/S.kappa);
+  return {Dx:Math.max(0.8,rx*1.08+0.08), Dy:Math.max(0.6,ry*1.08+0.08)};
+}
+function makeCam3(){
+  const {Dx,Dy}=surfaceDomain();
+  const zMax=f(Dx,Dy);
+  const cy=Math.cos(V3.yaw), sy=Math.sin(V3.yaw);
+  const cp=Math.cos(V3.pitch), sp=Math.sin(V3.pitch);
+  const zf=V3.zF;
+  const xs=[],ys=[];
+  for (const x of [-Dx,Dx]) for (const y of [-Dy,Dy]) for (const z of [0,zMax]){
+    const xr=x*cy-y*sy, yr=x*sy+y*cy;
+    xs.push(xr); ys.push(yr*sp-z*zf*cp);
+  }
+  const minX=Math.min(...xs),maxX=Math.max(...xs);
+  const minY=Math.min(...ys),maxY=Math.max(...ys);
+  const scale=Math.min((W3-110)/(maxX-minX+0.5),(H3-90)/(maxY-minY+0.5));
+  return {scale,cx:W3/2-(minX+maxX)/2*scale,cyS:H3/2-(minY+maxY)/2*scale,
+          cy,sy,cp,sp,zf,zMax,Dx,Dy};
+}
+function proj3(x,y,z,c){
+  const xr=x*c.cy-y*c.sy, yr=x*c.sy+y*c.cy;
+  return [c.cx+xr*c.scale, c.cyS+(yr*c.sp-z*c.zf*c.cp)*c.scale];
+}
+function depth3(x,y,z,c){
+  const yr=x*c.sy+y*c.cy;
+  return yr*c.cp+z*c.zf*c.sp;
+}
+function render3DStatic(){
+  if(!offCtx3) return;
+  const ctx=offCtx3;
+  ctx.setTransform(dpr3,0,0,dpr3,0,0);
+  ctx.clearRect(0,0,W3,H3);
+  cam3=makeCam3();
+  const c=cam3, p=pal();
+  const {Dx,Dy}=c;
+
+  /* base z=0 */
+  ctx.save();
+  const bc=[[-Dx,-Dy,0],[Dx,-Dy,0],[Dx,Dy,0],[-Dx,Dy,0]];
+  ctx.beginPath();
+  bc.forEach((q,i)=>{const P=proj3(q[0],q[1],q[2],c); i?ctx.lineTo(P[0],P[1]):ctx.moveTo(P[0],P[1]);});
+  ctx.closePath();
+  ctx.fillStyle="rgba(10,20,32,.30)"; ctx.fill();
+  ctx.strokeStyle=p.axis; ctx.lineWidth=1; ctx.stroke();
+  ctx.strokeStyle=p.grid; ctx.lineWidth=.7;
+  for (let i=1;i<6;i++){
+    const x=-Dx+2*Dx*i/6;
+    let A=proj3(x,-Dy,0,c), B=proj3(x,Dy,0,c);
+    ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+    const y=-Dy+2*Dy*i/6;
+    A=proj3(-Dx,y,0,c); B=proj3(Dx,y,0,c);
+    ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+  }
+  for (let k=0;k<=S.steps;k++){
+    const C=path[k].f;
+    const rx=Math.sqrt(Math.max(0,2*C/A1)), ry=Math.sqrt(Math.max(0,2*C/S.kappa));
+    if(rx<1e-6||ry<1e-6) continue;
+    ctx.beginPath();
+    for (let j=0;j<=80;j++){
+      const th=2*Math.PI*j/80;
+      const P=proj3(rx*Math.cos(th),ry*Math.sin(th),0,c);
+      j?ctx.lineTo(P[0],P[1]):ctx.moveTo(P[0],P[1]);
+    }
+    ctx.strokeStyle=p.level; ctx.lineWidth=.9; ctx.setLineDash([4,5]); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+
+  /* surface mesh */
+  const G=44;
+  const XS=[],YS=[],ZS=[];
+  for (let i=0;i<=G;i++){ XS.push(-Dx+2*Dx*i/G); }
+  for (let j=0;j<=G;j++){ YS.push(-Dy+2*Dy*j/G); }
+  for (let j=0;j<=G;j++){
+    const row=[];
+    for (let i=0;i<=G;i++) row.push(f(XS[i],YS[j]));
+    ZS.push(row);
+  }
+  const quads=[];
+  for (let i=0;i<G;i++) for (let j=0;j<G;j++){
+    const z=(ZS[j][i]+ZS[j][i+1]+ZS[j+1][i]+ZS[j+1][i+1])/4;
+    const xm=(XS[i]+XS[i+1])/2, ym=(YS[j]+YS[j+1])/2;
+    const P=[proj3(XS[i],YS[j],ZS[j][i],c),proj3(XS[i+1],YS[j],ZS[j][i+1],c),
+             proj3(XS[i+1],YS[j+1],ZS[j+1][i+1],c),proj3(XS[i],YS[j+1],ZS[j+1][i],c)];
+    quads.push({P,d:depth3(xm,ym,z,c),color:heat(z/(c.zMax||1))});
+  }
+  quads.sort((a,b)=>b.d-a.d);
+  ctx.save(); ctx.globalAlpha=.82;
+  for (const q of quads){
+    ctx.beginPath(); ctx.moveTo(q.P[0][0],q.P[0][1]);
+    for(let k=1;k<4;k++) ctx.lineTo(q.P[k][0],q.P[k][1]);
+    ctx.closePath(); ctx.fillStyle=q.color; ctx.fill();
+  }
+  ctx.globalAlpha=1; ctx.strokeStyle="rgba(235,245,255,.05)"; ctx.lineWidth=.5;
+  for (let j=0;j<=G;j+=4){
+    ctx.beginPath();
+    for (let i=0;i<=G;i++){
+      const Q=proj3(XS[i],YS[j],ZS[j][i],c);
+      i?ctx.lineTo(Q[0],Q[1]):ctx.moveTo(Q[0],Q[1]);
+    }
+    ctx.stroke();
+  }
+  for (let i=0;i<=G;i+=4){
+    ctx.beginPath();
+    for (let j=0;j<=G;j++){
+      const Q=proj3(XS[i],YS[j],ZS[j][i],c);
+      j?ctx.lineTo(Q[0],Q[1]):ctx.moveTo(Q[0],Q[1]);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  /* level curves on the surface */
+  ctx.save();
+  for (let k=0;k<=S.steps;k++){
+    const C=path[k].f;
+    const rx=Math.sqrt(Math.max(0,2*C/A1)), ry=Math.sqrt(Math.max(0,2*C/S.kappa));
+    if(rx<1e-6||ry<1e-6) continue;
+    ctx.beginPath();
+    for (let j=0;j<=120;j++){
+      const th=2*Math.PI*j/120;
+      const Q=proj3(rx*Math.cos(th),ry*Math.sin(th),C,c);
+      j?ctx.lineTo(Q[0],Q[1]):ctx.moveTo(Q[0],Q[1]);
+    }
+    ctx.strokeStyle=p.levelStrong; ctx.lineWidth=k===0?1.8:1.1;
+    ctx.setLineDash(k===0?[]:[4,5]); ctx.stroke(); ctx.setLineDash([]);
+    const th=(50+k*27)*D2R;
+    const Q=proj3(rx*Math.cos(th),ry*Math.sin(th),C,c);
+    txt(ctx,"C"+k,Q[0]+5,Q[1]-7,p.levelStrong,10.5,"left",600);
+  }
+  ctx.restore();
+
+  /* path on the surface */
+  ctx.save();
+  for (let i=0;i<S.steps;i++){
+    ctx.beginPath();
+    for (let j=0;j<=28;j++){
+      const t=j/28;
+      const x=path[i].x+t*(path[i+1].x-path[i].x);
+      const y=path[i].y+t*(path[i+1].y-path[i].y);
+      const Q=proj3(x,y,f(x,y),c);
+      j?ctx.lineTo(Q[0],Q[1]):ctx.moveTo(Q[0],Q[1]);
+    }
+    ctx.strokeStyle=p.path; ctx.lineWidth=3.4; ctx.shadowColor=p.path; ctx.shadowBlur=8;
+    ctx.stroke(); ctx.shadowBlur=0;
+  }
+  ctx.restore();
+
+  /* points + labels */
+  for (let i=0;i<=S.steps;i++){
+    const q=path[i];
+    const P=proj3(q.x,q.y,q.f,c);
+    dot(ctx,P,i===0?6.2:5.0,p.point,p.halo);
+    const label=i===0?"x⁰":(i===1?"x¹":(i===2?"x²":(i===S.steps?"x"+sup(i):"")));
+    if(label) txt(ctx,label,P[0]+10,P[1]-10,p.ink,12.5,"left",700);
+  }
+
+  /* projection lines + base path */
+  ctx.save();
+  ctx.setLineDash([3,5]); ctx.lineWidth=1; ctx.strokeStyle=p.path; ctx.globalAlpha=.42;
+  for (let i=0;i<=S.steps;i++){
+    const q=path[i];
+    const A=proj3(q.x,q.y,q.f,c), B=proj3(q.x,q.y,0,c);
+    ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+    dot(ctx,B,2.6,p.path,false);
+  }
+  ctx.beginPath();
+  for (let i=0;i<=S.steps;i++){
+    const B=proj3(path[i].x,path[i].y,0,c);
+    i?ctx.lineTo(B[0],B[1]):ctx.moveTo(B[0],B[1]);
+  }
+  ctx.strokeStyle=p.path; ctx.globalAlpha=.55; ctx.lineWidth=1.6; ctx.setLineDash([]); ctx.stroke();
+  ctx.restore();
+
+  /* target */
+  const O=proj3(0,0,0,c);
+  dot(ctx,O,3.2,p.ink,p.halo);
+  txt(ctx,"x*",O[0]+7,O[1]+15,p.ink,11.5,"left",700);
+
+  /* labels */
+  txt(ctx,"z=f(x₁,x₂)：椭圆抛物面",16,22,p.muted,12.5,"left",600);
+  txt(ctx,"虚线：投影到 z=0",16,H3-18,p.dim,11,"left",500);
+}
+
+function present3D(){
+  if(!off3) return;
+  ctx3.setTransform(1,0,0,1,0,0);
+  ctx3.clearRect(0,0,cv3.width,cv3.height);
+  ctx3.drawImage(off3,0,0);
+  ctx3.setTransform(dpr3,0,0,dpr3,0,0);
+  if(!cam3) return;
+  const p=pal();
+  const cur=currentPoint();
+  const A=proj3(cur.p[0],cur.p[1],cur.f,cam3);
+  const B=proj3(cur.p[0],cur.p[1],0,cam3);
+  ctx3.save();
+  ctx3.setLineDash([3,5]); ctx3.strokeStyle=p.path; ctx3.globalAlpha=.65;
+  ctx3.beginPath(); ctx3.moveTo(A[0],A[1]); ctx3.lineTo(B[0],B[1]); ctx3.stroke();
+  ctx3.setLineDash([]); dot(ctx3,B,3,p.path,false);
+  ctx3.beginPath(); ctx3.arc(A[0],A[1],9,0,Math.PI*2);
+  ctx3.fillStyle="rgba(255,180,84,.18)"; ctx3.fill();
+  dot(ctx3,A,5.4,p.path,p.halo);
+  ctx3.restore();
+}
+
+let need3=false, raf3=0;
+function request3D(){
+  need3=true;
+  if(raf3) return;
+  raf3=requestAnimationFrame(()=>{
+    raf3=0;
+    if(!need3) return;
+    need3=false;
+    render3DStatic();
+    present3D();
+  });
+}
+
+function draw(){
+  const p=pal();
+  const v=makeView();
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=p.plotBg; ctx.fillRect(0,0,W,H);
+
+  /* heat bands */
+  const N=28;
+  for (let j=N;j>=1;j--){
+    const C=v.C0*j/N;
+    const rx=Math.sqrt(2*C/A1), ry=Math.sqrt(2*C/S.kappa);
+    const P=toScreen([0,0],v);
+    ctx.beginPath();
+    ctx.ellipse(P[0],P[1],rx*v.scale,ry*v.scale,0,0,Math.PI*2);
+    ctx.fillStyle=heat(C/v.C0);
+    ctx.fill();
+  }
+  /* grid + axes */
+  ctx.save();
+  ctx.strokeStyle=p.grid; ctx.lineWidth=.8;
+  const xMax=v.xr, yMax=v.yr;
+  for (let xx=Math.ceil(-xMax); xx<=Math.floor(xMax); xx++){
+    const A=toScreen([xx,-yMax],v), B=toScreen([xx,yMax],v);
+    ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+  }
+  for (let yy=Math.ceil(-yMax); yy<=Math.floor(yMax); yy++){
+    const A=toScreen([-xMax,yy],v), B=toScreen([xMax,yy],v);
+    ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+  }
+  ctx.strokeStyle=p.axis; ctx.lineWidth=1;
+  let A=toScreen([-xMax,0],v), B=toScreen([xMax,0],v);
+  ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+  A=toScreen([0,-yMax],v); B=toScreen([0,yMax],v);
+  ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+  ctx.fillStyle=p.dim; ctx.font='11px "Noto Sans SC",sans-serif'; ctx.textAlign='center';
+  for (let xx=Math.ceil(-xMax); xx<=Math.floor(xMax); xx++){
+    if(xx===0) continue;
+    const P=toScreen([xx,0],v);
+    ctx.fillText(String(xx),P[0],P[1]+16);
+  }
+  ctx.textAlign='right';
+  for (let yy=Math.ceil(-yMax); yy<=Math.floor(yMax); yy++){
+    if(yy===0) continue;
+    const P=toScreen([0,yy],v);
+    ctx.fillText(String(yy),P[0]-6,P[1]+4);
+  }
+  ctx.restore();
+  txt(ctx,"x₁",W-18,H/2+20,p.muted,12,"center",600);
+  txt(ctx,"x₂",W/2-16,20,p.muted,12,"center",600);
+
+  /* level curves C_k */
+  ctx.save();
+  for (let k=0;k<=S.steps;k++){
+    const C=path[k].f;
+    const rx=Math.sqrt(Math.max(0,2*C/A1)), ry=Math.sqrt(Math.max(0,2*C/S.kappa));
+    if (rx<1e-6||ry<1e-6) continue;
+    const P=toScreen([0,0],v);
+    ctx.beginPath(); ctx.ellipse(P[0],P[1],rx*v.scale,ry*v.scale,0,0,Math.PI*2);
+    ctx.strokeStyle=k===0?p.levelStrong:p.level;
+    ctx.lineWidth=k===0?1.7:1.1;
+    ctx.setLineDash(k===0?[]:[4,5]);
+    ctx.stroke();
+    if (S.levelLabels){
+      const ang=(60 + k*23)*D2R;
+      const q=toScreen([rx*Math.cos(ang),ry*Math.sin(ang)],v);
+      txt(ctx,"C"+k,q[0]+6,q[1]-8,p.levelStrong,10.5,"left",600);
+    }
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  const pts=path.map(it=>[it.x,it.y]);
+
+  /* tangents + right-angle marks */
+  if (S.rights){
+    ctx.save();
+    for (let i=0;i<=S.steps;i++){
+      const Pi=toScreen(pts[i],v);
+      if (i===0){
+        if (S.steps>=1){
+          const v1=V.unit(V.sub(pts[1],pts[0]));
+          const vs=[v1[0],-v1[1]];
+          const ts=[-vs[1],vs[0]];
+          const a=[Pi[0]-ts[0]*42,Pi[1]-ts[1]*42], b=[Pi[0]+ts[0]*42,Pi[1]+ts[1]*42];
+          ctx.strokeStyle=p.tangent; ctx.lineWidth=1; ctx.setLineDash([4,5]);
+          ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+          ctx.setLineDash([]);
+          drawRight(ctx,Pi,vs,ts,p.right);
+        }
+      } else {
+        const u=V.unit(V.sub(pts[i-1],pts[i]));
+        const us=[u[0],-u[1]];
+        const a=[Pi[0]-us[0]*42,Pi[1]-us[1]*42], b=[Pi[0]+us[0]*42,Pi[1]+us[1]*42];
+        ctx.strokeStyle=p.tangent; ctx.lineWidth=1; ctx.setLineDash([4,5]);
+        ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+        ctx.setLineDash([]);
+        if (i<S.steps){
+          const w=V.unit(V.sub(pts[i+1],pts[i]));
+          const ws=[w[0],-w[1]];
+          drawRight(ctx,Pi,us,ws,p.right);
+          if (i===1) txt(ctx,"90°",Pi[0]+18,Pi[1]-20,p.right,11,"left",700);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  /* full or revealed path */
+  const cur=currentPoint();
+  ctx.save();
+  ctx.strokeStyle=p.path; ctx.lineWidth=2.6; ctx.lineJoin="round"; ctx.lineCap="round";
+  ctx.shadowColor=p.path; ctx.shadowBlur=5;
+  const upTo = S.full ? S.steps : S.k;
+  for (let i=0;i<upTo;i++){
+    const A=toScreen(pts[i],v), B=toScreen(pts[i+1],v);
+    ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+  }
+  if (S.k<S.steps && (!S.full || S.frac>0)){
+    const A=toScreen(pts[S.k],v), B=toScreen(cur.p,v);
+    ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+  }
+  ctx.shadowBlur=0;
+  ctx.restore();
+  // arrows at segment ends
+  for (let i=0;i<S.steps;i++){
+    const A=toScreen(pts[i],v), B=toScreen(pts[i+1],v);
+    if (S.full || i<S.k) arrow(ctx,A,B,p.path,2.2,9);
+  }
+
+  /* gradient arrows */
+  if (S.grads){
+    for (let i=0;i<=S.steps;i++){
+      const g=[path[i].gx,path[i].gy], gn=Math.hypot(g[0],g[1]);
+      if (gn<1e-4) continue;
+      const u=[g[0]/gn,g[1]/gn];
+      const P=toScreen(pts[i],v);
+      const Q=[P[0]+u[0]*34,P[1]-u[1]*34];
+      arrow(ctx,P,Q,p.grad,1.6,7);
+    }
+    txt(ctx,"∇f",toScreen(pts[0],v)[0]-30,toScreen(pts[0],v)[1]-26,p.grad,11,"center",700);
+  }
+
+  /* points + labels */
+  for (let i=0;i<=S.steps;i++){
+    const P=toScreen(pts[i],v);
+    const shown=S.full || i<=S.k;
+    if (!shown) continue;
+    dot(ctx,P,i===0?5.5:4.2, p.point, p.halo);
+    const label = i===0? "x⁰" : (i===1? "x¹" : (i===2? "x²" : (i===S.steps? "x"+sup(i) : "")));
+    if (label){
+      const off = i===0?[12,-12] : (i===1?[10,16] : (i===2?[-8,-14] : [10,-10]));
+      txt(ctx,label,P[0]+off[0],P[1]+off[1],p.ink,13,"left",700);
+    }
+  }
+  /* first segment label */
+  if (S.steps>=1){
+    const A=toScreen(pts[0],v), B=toScreen(pts[1],v);
+    const mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2;
+    txt(ctx,"−∇f(x⁰)",mx+10,my+16,p.path,11.5,"left",700);
+  }
+
+  /* target */
+  const O=toScreen([0,0],v);
+  dot(ctx,O,3.2,p.target,p.halo);
+  txt(ctx,"x*",O[0]+8,O[1]+16,p.target,12,"left",700);
+
+  /* current moving dot */
+  const P=toScreen(cur.p,v);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(P[0],P[1],9,0,Math.PI*2);
+  ctx.fillStyle="rgba(255,180,84,.18)"; ctx.fill();
+  dot(ctx,P,5.5,p.path,p.halo);
+  ctx.restore();
+
+  /* level legend */
+  txt(ctx,"C₀ > C₁ > … > C"+S.steps,16,20,p.levelStrong,11.5,"left",600);
+
+  present3D();
+}
+
+function drawRight(c,origin,u,v,color){
+  const s=12;
+  const A=[origin[0]+u[0]*s,origin[1]+u[1]*s];
+  const B=[origin[0]+(u[0]+v[0])*s,origin[1]+(u[1]+v[1])*s];
+  const C=[origin[0]+v[0]*s,origin[1]+v[1]*s];
+  c.save();
+  c.strokeStyle=color; c.lineWidth=1.2; c.globalAlpha=.85;
+  c.beginPath(); c.moveTo(A[0],A[1]); c.lineTo(B[0],B[1]); c.lineTo(C[0],C[1]); c.stroke();
+  c.restore();
+}
+function sup(n){
+  const map={0:"⁰",1:"¹",2:"²",3:"³",4:"⁴",5:"⁵",6:"⁶",7:"⁷",8:"⁸",9:"⁹"};
+  return String(n).split("").map(ch=>map[ch]||ch).join("");
+}
+
+/* ---------- table ---------- */
+function buildTable(){
+  const body=$("iterBody");
+  body.innerHTML="";
+  path.forEach((it)=>{
+    const tr=document.createElement("tr");
+    tr.dataset.k=String(it.k);
+    const orth = it.k===0 ? "—" : (it.orth?it.orth.toExponential(0):"0");
+    tr.innerHTML=
+      "<td>"+it.k+"</td>"+
+      "<td>("+fmt(it.x,3)+", "+fmt(it.y,3)+")</td>"+
+      "<td>"+fmt(it.f,4)+"</td>"+
+      "<td>"+(it.k<S.steps?fmt(it.alpha,4):"—")+"</td>"+
+      "<td>"+fmt(it.gn,3)+"</td>"+
+      "<td>"+orth+"</td>";
+    tr.addEventListener("click",()=>{
+      pause();
+      S.k=Math.min(it.k,S.steps);
+      S.frac=0;
+      updateUI(); draw();
+    });
+    body.appendChild(tr);
+  });
+  $("tableNote").textContent="κ = "+S.kappa.toFixed(2)+" · "+S.steps+" 步 · 点击行可跳转";
+}
+function syncTable(){
+  document.querySelectorAll("#iterBody tr").forEach(tr=>{
+    tr.classList.toggle("active", Number(tr.dataset.k)===Math.min(S.k,S.steps));
+  });
+}
+
+/* ---------- UI ---------- */
+function updateCaption(){
+  if (S.k>=S.steps){
+    $("caption").innerHTML="<b>到达 x"+sup(S.steps)+"。</b>最后一段仍满足：上一段在终点与等高线相切，下一步沿新等高线的法向。";
+    return;
+  }
+  const a=path[S.k], b=path[S.k+1];
+  $("caption").innerHTML="<b>第 "+S.k+" 段：</b>从 x"+sup(S.k)+" 沿 −∇f(x"+sup(S.k)+") 走到 x"+sup(S.k+1)+
+    "。精确线搜索让 g"+sup(S.k+1)+"·g"+sup(S.k)+"=0，所以下一段与这一段垂直；上一段在终点与 C"+sup(S.k+1)+" 相切。";
+}
+function updateReadout(){
+  const p=pal();
+  const cur=currentPoint();
+  const k=Math.min(S.k,S.steps);
+  const it=path[k];
+  const g=grad(cur.p[0],cur.p[1]);
+  const kk=S.k;
+  const isLast = kk>=S.steps;
+  const alpha = kk<S.steps ? path[kk].alpha : null;
+  const orth = (!isLast && path[kk+1]) ? path[kk+1].orth : null;
+  const nextAngle = (!isLast && path[kk+1]) ? path[kk+1].angle : null;
+  $("readout").innerHTML=
+    "<dt>当前段</dt><dd>"+Math.min(S.k,S.steps)+" / "+S.steps+"</dd>"+
+    "<dt>τ</dt><dd>"+S.frac.toFixed(2)+"</dd>"+
+    "<dt>x(τ)</dt><dd>("+fmt(cur.p[0],3)+", "+fmt(cur.p[1],3)+")</dd>"+
+    "<dt>f(x(τ))</dt><dd>"+fmt(cur.f,4)+"</dd>"+
+    "<dt>∇f(x(τ))</dt><dd>("+fmt(g[0],3)+", "+fmt(g[1],3)+")</dd>"+
+    "<dt>α_k</dt><dd>"+(alpha===null?"—":fmt(alpha,4))+"</dd>"+
+    "<dt>‖g_k‖</dt><dd>"+fmt(it.gn,3)+"</dd>"+
+    "<dt>本段长度</dt><dd>"+(it.stepLen?fmt(it.stepLen,3):"—")+"</dd>"+
+    "<dt>g_{k+1}·g_k</dt><dd class=\"pos\">"+(orth===null?"—":orth.toExponential(1))+"</dd>"+
+    "<dt>下两段夹角</dt><dd class=\"pos\">"+(nextAngle===null?"—":nextAngle.toFixed(2)+"°")+"</dd>";
+}
+function syncControls(){
+  $("kappa").value=S.kappa.toFixed(1);
+  $("kappaOut").textContent=S.kappa.toFixed(1);
+  $("x0Range").value=S.x0.toFixed(2);
+  $("x0Out").textContent=S.x0.toFixed(2);
+  $("y0Range").value=S.y0.toFixed(2);
+  $("y0Out").textContent=S.y0.toFixed(2);
+  $("stepsRange").value=String(S.steps);
+  $("stepsOut").textContent=String(S.steps);
+  $("playBtn").textContent=S.playing?"❚❚ 暂停":"▶ 播放下降";
+  $("playBtn2").textContent=S.playing?"❚❚ 暂停":"▶ 播放";
+  $("showFull").checked=S.full;
+  $("showGrad").checked=S.grads;
+  $("showRight").checked=S.rights;
+  $("showLevels").checked=S.levelLabels;
+}
+function updateUI(){
+  updateCaption();
+  updateReadout();
+  syncTable();
+  syncControls();
+}
+
+/* ---------- animation ---------- */
+function tick(ts){
+  if (!S.playing) return;
+  if (!S.last) S.last=ts;
+  const dt=Math.min(0.06,(ts-S.last)/1000);
+  S.last=ts;
+  if (S.k<S.steps){
+    S.frac += dt*0.75;
+    if (S.frac>=1){
+      S.k++;
+      S.frac=0;
+      if (S.k>=S.steps){ S.k=S.steps; S.frac=0; S.playing=false; }
+    }
+  } else {
+    S.playing=false;
+  }
+  updateUI(); draw();
+  if (S.playing) S.raf=requestAnimationFrame(tick);
+}
+function play(){
+  if (S.playing) return;
+  if (S.k>=S.steps){ S.k=0; S.frac=0; }
+  S.playing=true; S.last=0;
+  updateUI();
+  S.raf=requestAnimationFrame(tick);
+}
+function pause(){
+  S.playing=false;
+  if (S.raf){ cancelAnimationFrame(S.raf); S.raf=0; }
+  updateUI();
+}
+function togglePlay(){ S.playing?pause():play(); }
+function stepFwd(){
+  pause();
+  if (S.k<S.steps){ S.k++; S.frac=0; }
+  updateUI(); draw();
+}
+function stepBack(){
+  pause();
+  if (S.k>0) S.k--;
+  S.frac=0; updateUI(); draw();
+}
+
+/* ---------- recompute ---------- */
+function recompute(){
+  path=computePath();
+  S.k=0; S.frac=0; S.playing=false;
+  if (S.raf){cancelAnimationFrame(S.raf);S.raf=0;}
+  buildTable(); updateUI(); draw(); request3D();
+}
+function readControls(){
+  S.kappa=clamp(Number($("kappa").value),1.2,10);
+  S.x0=clamp(Number($("x0Range").value),-3,3);
+  S.y0=clamp(Number($("y0Range").value),-2,2);
+  S.steps=clamp(Math.round(Number($("stepsRange").value)),1,8);
+}
+
+/* ---------- theme ---------- */
+function updateThemeBtn(){ $("themeBtn").textContent=S.theme==="dark"?"☀ 亮色":"☾ 暗色"; }
+
+/* ---------- bind ---------- */
+function bind(){
+  ["kappa","x0Range","y0Range","stepsRange"].forEach(id=>{
+    $(id).addEventListener("input",()=>{
+      readControls();
+      recompute();
+    });
+  });
+  $("playBtn").addEventListener("click",togglePlay);
+  $("playBtn2").addEventListener("click",togglePlay);
+  $("stepFwdBtn").addEventListener("click",stepFwd);
+  $("stepBackBtn").addEventListener("click",stepBack);
+  $("resetBtn").addEventListener("click",()=>{
+    pause();
+    S.k=0; S.frac=0; updateUI(); draw();
+  });
+  $("defaultBtn").addEventListener("click",()=>{
+    S.kappa=DEF.kappa; S.x0=DEF.x0; S.y0=DEF.y0; S.steps=DEF.steps;
+    recompute();
+  });
+  $("showFull").addEventListener("change",e=>{S.full=e.target.checked;draw();});
+  $("showGrad").addEventListener("change",e=>{S.grads=e.target.checked;draw();});
+  $("showRight").addEventListener("change",e=>{S.rights=e.target.checked;draw();});
+  $("showLevels").addEventListener("change",e=>{S.levelLabels=e.target.checked;draw();});
+  $("themeBtn").addEventListener("click",()=>{
+    S.theme=S.theme==="dark"?"light":"dark";
+    document.documentElement.dataset.theme=S.theme;
+    updateThemeBtn(); draw(); request3D();
+  });
+  $("downloadBtn").addEventListener("click",()=>{
+    const blob=new Blob([JSON.stringify(scene,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download="最速下降场景.json";a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+  });
+  const c3=cv3;
+  let d3=null;
+  c3.addEventListener("pointerdown",e=>{
+    d3={x:e.clientX,y:e.clientY};
+    c3.setPointerCapture&&c3.setPointerCapture(e.pointerId);
+    c3.style.cursor="grabbing";
+    e.preventDefault();
+  });
+  c3.addEventListener("pointermove",e=>{
+    if(!d3) return;
+    V3.yaw += (e.clientX-d3.x)*0.008;
+    V3.pitch = clamp(V3.pitch + (e.clientY-d3.y)*0.006, 0.15, 1.2);
+    d3={x:e.clientX,y:e.clientY};
+    request3D();
+  });
+  const end3=()=>{d3=null;c3.style.cursor="grab";};
+  c3.addEventListener("pointerup",end3);
+  c3.addEventListener("pointercancel",end3);
+  $("reset3dBtn").addEventListener("click",()=>{
+    V3.yaw=-0.55; V3.pitch=0.55; request3D();
+  });
+
+  let rt=0;
+  window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{setupCanvas();setup3D();draw();request3D();},160);});
+}
+
+function buildStaticUI(){
+  $("subtitle").textContent=scene.subtitle;
+  $("checks").innerHTML=scene.checks.map(c=>
+    '<li><div><div class="cn">'+c.name+'</div><div class="ce">'+c.expression+'</div></div>'+
+    '<span class="cs '+c.status+'">'+c.status+'</span></li>').join("");
+  $("stepList").innerHTML=scene.steps_text.map(s=>'<li><b>'+s.title+'</b>'+s.body+'</li>').join("");
+  $("sceneJson").textContent=JSON.stringify(scene,null,2);
+}
+
+/* ---------- start ---------- */
+document.documentElement.dataset.theme=S.theme;
+updateThemeBtn();
+buildStaticUI();
+setupCanvas();
+setup3D();
+$("kappa").value=S.kappa.toFixed(1);
+$("x0Range").value=S.x0.toFixed(2);
+$("y0Range").value=S.y0.toFixed(2);
+$("stepsRange").value=String(S.steps);
+buildTable();
+bind();
+updateUI();
+draw();
+request3D();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "type": "complex_conformal_map",
+  "title": "保角映射 z²：角度翻倍，直角仍是直角",
+  "theme": "dark",
+  "map": { "kind": "power", "power": 2 },
+  "domain": { "radius": 1.6, "thetaMin": 0.0, "thetaMax": 6.283185307179586 },
+  "grid": 9,
+  "expected": {
+    "conformal": true,
+    "angleScale": 2,
+    "criticalPoint": [0.0, 0.0],
+    "note": "z=0 处不保角"
+  }
+}

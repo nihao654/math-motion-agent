@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "type": "set_theory_visualization",
+  "title": "集合可视化：A⊆B",
+  "subtitle": "输入任意有限集合题，自动解析运算并选择图形；结果由独立核验器复算。",
+  "autoplay": false,
+  "expression": "A⊆B",
+  "operation": "subset",
+  "sets": [
+    {
+      "name": "A",
+      "elements": [
+        "1",
+        "2",
+        "3"
+      ],
+      "color": "#3157a4"
+    },
+    {
+      "name": "B",
+      "elements": [
+        "1",
+        "2"
+      ],
+      "color": "#167c80"
+    }
+  ],
+  "universe": [
+    "1",
+    "2",
+    "3"
+  ],
+  "result": false,
+  "result_display": "假",
+  "result_type": "truth",
+  "diagram": "venn",
+  "relation": [],
+  "from_set": "",
+  "to_set": "",
+  "base_set": "",
+  "checks": [
+    {
+      "name": "包含关系",
+      "value": "A⊆B",
+      "status": "已核验"
+    }
+  ],
+  "steps": [
+    {
+      "title": "写出集合",
+      "body": "A={1, 2, 3}；B={1, 2}"
+    },
+    {
+      "title": "判断包含关系",
+      "body": "A⊆B"
+    },
+    {
+      "title": "结论",
+      "body": "假"
+    }
+  ],
+  "theme": "dark",
+  "notes": "集合图由通用集合解析器和渲染器生成；不是为每个例题单独写的页面。",
+  "输出名": "子集_A_B.html",
+  "场景名": "子集_A_B.json"
+}
