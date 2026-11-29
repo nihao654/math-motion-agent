@@ -32,15 +32,6 @@
 
 一句话或一道题，AI 现场生成分步图解 + 可拖动的离线 HTML。**先算 → 再验 → 后画**；核验不过，不出图。
 
-<table>
-  <tr>
-    <td align="center" width="25%"><h3>105.44°</h3><sub>Holonomy</sub></td>
-    <td align="center" width="25%"><h3>5.7×10⁻¹⁴</h3><sub>解析 ↔ 数值</sub></td>
-    <td align="center" width="25%"><h3>122</h3><sub>自动化测试</sub></td>
-    <td align="center" width="25%"><h3>0</h3><sub>零依赖</sub></td>
-  </tr>
-</table>
-
 <p align="center"><sub><b>01 · THE IDEA</b></sub></p>
 <h2 align="center">这个项目是干什么的</h2>
 
