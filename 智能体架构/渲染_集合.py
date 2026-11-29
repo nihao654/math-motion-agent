@@ -21,16 +21,16 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <title>__TITLE__</title>
 <style>
   :root{
-    --bg:#f4f7fb;--panel:#fff;--panel2:#f7faff;--line:#dce4ef;
-    --text:#263449;--muted:#617087;--ink:#16243a;--blue:#3157a4;
-    --teal:#167c80;--gold:#a96d13;--green:#24734f;--red:#a13e3e;
-    --chip:#fff;--chip-line:#cfdaea;--result:#edf8f1;--result-line:#24734f;
+    --bg:#f7f8fa;--panel:#fff;--panel2:#f1f4f7;--line:#d7dfe7;
+    --text:#1b2733;--muted:#556675;--ink:#17222e;--blue:#3c5488;
+    --teal:#00a087;--gold:#007a68;--green:#007a68;--red:#b2182b;
+    --chip:#fff;--chip-line:#cfd9e3;--result:#eaf6f3;--result-line:#007a68;
   }
   body.dark{
-    --bg:#0b1220;--panel:#111a2b;--panel2:#0e1728;--line:#22314b;
-    --text:#dbe7ff;--muted:#8297b8;--ink:#f5f9ff;--blue:#7a9cff;
-    --teal:#62f5e4;--gold:#f0c15a;--green:#7ee2a8;--red:#ff7b72;
-    --chip:#16243a;--chip-line:#314666;--result:#123a32;--result-line:#62f5e4;
+    --bg:#080c12;--panel:#101923;--panel2:#0c141d;--line:rgba(148,163,184,.16);
+    --text:#e9f0f8;--muted:#93a4b8;--ink:#e9f0f8;--blue:#59e3ff;
+    --teal:#49e0c2;--gold:#8fc7ff;--green:#49e0c2;--red:#ff6b6b;
+    --chip:#16243a;--chip-line:#314666;--result:rgba(73,224,194,.12);--result-line:#49e0c2;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
@@ -40,8 +40,16 @@ _TEMPLATE = r"""<!DOCTYPE html>
     background:radial-gradient(ellipse at 15% 0%,rgba(44,201,184,.14),transparent 55%),
                radial-gradient(ellipse at 90% 10%,rgba(122,156,255,.12),transparent 50%),#07101d;
     color:#fff}
-  body.dark header{background:radial-gradient(ellipse at 15% 0%,rgba(44,201,184,.14),transparent 55%),
-               radial-gradient(ellipse at 90% 10%,rgba(122,156,255,.12),transparent 50%),#07101d}
+  body.dark header{background:radial-gradient(ellipse at 15% 0%,rgba(73,224,194,.14),transparent 55%),
+               radial-gradient(ellipse at 90% 10%,rgba(89,227,255,.12),transparent 50%),#07101d}
+  body:not(.dark) header{background:radial-gradient(ellipse at 15% 0%,rgba(0,160,135,.07),transparent 55%),
+               radial-gradient(ellipse at 90% 10%,rgba(60,84,136,.06),transparent 50%),#ffffff;
+    color:var(--text)}
+  body:not(.dark) header .eyebrow{color:var(--teal)}
+  body:not(.dark) header h1{color:var(--ink)}
+  body:not(.dark) header p{color:var(--muted)}
+  body:not(.dark) header .theme{border-color:var(--line);background:var(--panel);color:var(--ink)}
+  body:not(.dark) header .expression{background:var(--panel2);border-color:var(--line);color:var(--ink)}
   .header-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
   .eyebrow{font-size:11px;letter-spacing:.2em;color:#9fe8dd;font-weight:800}
   h1{margin:5px 0 3px;font-size:24px;color:#fff}

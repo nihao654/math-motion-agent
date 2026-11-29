@@ -5,7 +5,7 @@
     python 运行智能体.py "请画出 Möbius 带，用亮色背景"
     python 运行智能体.py --请求 "证明螺旋面与悬链面等距"
 
-不传参数时，会依次运行三个内置示例，生成 输出/ 下的三个 HTML。
+不传参数时，会读取 示例请求.json，依次运行 12 张精选图型示例，生成 输出/ 下的 HTML。
 """
 from __future__ import annotations
 

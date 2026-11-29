@@ -48,10 +48,14 @@
     }
   ],
   "colors": {
-    "helicoid": "#2cc9b8",
-    "catenoid": "#7a9cff"
+    "helicoid": "#59e3ff",
+    "catenoid": "#8fc7ff"
   },
-  "theme": "light",
+  "light_colors": {
+    "helicoid": "#8fd0df",
+    "catenoid": "#9aa9c4"
+  },
+  "theme": "dark",
   "expected": {
     "E": 1.788732232967968,
     "F": 5.402345237826012e-13,
@@ -59,5 +63,6 @@
     "H": 0.0,
     "curveLength0": 7.0289254645728265
   },
-  "notes": "这是 Bonnet 的经典等距族；数值面板用有限差分复算，动画用于几何直觉，完整推导见右侧步骤。"
+  "notes": "这是 Bonnet 的经典等距族；数值面板用有限差分复算，动画用于几何直觉，完整推导见右侧步骤。",
+  "渲染档位": "精致"
 }

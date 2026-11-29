@@ -17,24 +17,23 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <title>__TITLE__</title>
 <style>
   :root{
-    --bg:#060b14; --panel:#0d1728; --panel2:#101d33; --line:#1d2d47;
-    --text:#dbe7ff; --muted:#8297b8; --ink:#f5f9ff; --accent:#62f5e4;
-    --gold:#f0c15a; --pink:#ff79c6; --green:#7ee2a8;
+    --bg:#080c12; --panel:#101923; --panel2:#0c141d; --line:rgba(148,163,184,.16);
+    --text:#e9f0f8; --muted:#93a4b8; --ink:#f5f9ff; --accent:#59e3ff;
+    --gold:#c400ff; --pink:#59e3ff; --green:#49e0c2;
   }
   body.light{
-    --bg:#f4f7fb; --panel:#ffffff; --panel2:#f7faff; --line:#dce4ef;
-    --text:#263449; --muted:#617087; --ink:#16243a; --accent:#167c80;
-    --gold:#a96d13; --pink:#c03d8a; --green:#24734f;
+    --bg:#f7f8fa; --panel:#ffffff; --panel2:#f1f4f7; --line:#d7dfe7;
+    --text:#1b2733; --muted:#556675; --ink:#111c28; --accent:#3c5488;
+    --gold:#b2182b; --pink:#00a087; --green:#00a087;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
     font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.6;
     transition:background .2s,color .2s}
   header{padding:22px 28px 14px;border-bottom:1px solid var(--line);
-    background:radial-gradient(ellipse at 15% 0%,rgba(44,201,184,.16),transparent 55%),
-               radial-gradient(ellipse at 90% 10%,rgba(122,156,255,.15),transparent 50%),#07101d}
-  body.light header{background:radial-gradient(ellipse at 15% 0%,rgba(22,124,128,.10),transparent 55%),
-               radial-gradient(ellipse at 90% 10%,rgba(49,87,164,.10),transparent 50%),#f8fbff}
+    background:radial-gradient(ellipse at 15% 0%,rgba(89,227,255,.10),transparent 55%),
+               radial-gradient(ellipse at 90% 10%,rgba(196,0,255,.08),transparent 50%),#07101d}
+  body.light header{background:#ffffff;border-bottom:1px solid var(--line)}
   .header-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
   .eyebrow{font-size:11px;letter-spacing:.2em;color:var(--accent);font-weight:800}
   header h1{margin:5px 0 3px;font-size:25px;color:var(--ink);letter-spacing:.01em}
@@ -61,8 +60,8 @@ _TEMPLATE = r"""<!DOCTYPE html>
   button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
     padding:7px 13px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
   button:hover{border-color:var(--accent);color:var(--accent)}
-  button.primary{background:rgba(98,245,228,.13);border-color:rgba(98,245,228,.55);color:var(--accent)}
-  body.light button.primary{background:rgba(22,124,128,.10)}
+  button.primary{background:rgba(89,227,255,.13);border-color:rgba(89,227,255,.55);color:var(--accent)}
+  body.light button.primary{background:rgba(0,114,178,.10)}
   input[type=range]{accent-color:var(--accent)}
   #tSlider{flex:1;min-width:130px}
   .tlabel{font:700 12px ui-monospace,Consolas,monospace;color:var(--accent);min-width:70px;text-align:center}
@@ -94,7 +93,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
     font-family:ui-monospace,Consolas,monospace}
   th{color:var(--muted);font-weight:700}
   th:first-child,td:first-child{text-align:left}
-  tr.current td{background:rgba(98,245,228,.10);color:var(--ink);font-weight:700}
+  tr.current td{background:rgba(89,227,255,.10);color:var(--ink);font-weight:700}
   .equation{background:var(--panel2);border:1px solid var(--line);border-radius:9px;
     padding:10px 12px;margin:7px 0;text-align:center;
     font:16px Georgia,"Times New Roman",serif;color:var(--ink)}
@@ -157,7 +156,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
     <div class="card">
       <h2>为什么是等距</h2>
       <div class="equation">ds² = cosh²v (du² + dv²)</div>
-      <div class="small">第一基本形式不随 t 变化，所以长度、角度、面积都被保持；红色曲线的长度 L(t) 应恒定。</div>
+      <div class="small">第一基本形式不随 t 变化，所以长度、角度、面积都被保持；高亮曲线的长度 L(t) 应恒定。</div>
     </div>
     <details>
       <summary>查看场景 JSON</summary>
@@ -176,11 +175,11 @@ const TAU = Math.PI * 2;
 
 const THEMES = {
   dark: {bg0:"#050a12", bg1:"#0b1422", grid:"rgba(150,180,220,.16)",
-    axis:"#6f86a8", wire:"rgba(200,230,255,.12)", curve:"#ff79c6",
-    curveGlow:"#ff79c6", tanU:"#f0c15a", tanV:"#62f5e4", text:"#dbe7ff", point:"#ffffff"},
-  light: {bg0:"#f8fbff", bg1:"#eaf2fa", grid:"rgba(70,105,145,.20)",
-    axis:"#8fa2ba", wire:"rgba(50,90,140,.16)", curve:"#c03d8a",
-    curveGlow:"#c03d8a", tanU:"#a96d13", tanV:"#167c80", text:"#263449", point:"#16243a"}
+    axis:"#6f86a8", wire:"rgba(255,255,255,.10)", curve:"#59e3ff",
+    curveGlow:"#59e3ff", tanU:"#c400ff", tanV:"#49e0c2", text:"#e9f0f8", point:"#ffffff"},
+  light: {bg0:"#ffffff", bg1:"#f8fbfd", grid:"rgba(23,34,46,.16)",
+    axis:"#7890a8", wire:"rgba(40,70,100,.14)", curve:"#b2182b",
+    curveGlow:"#b2182b", tanU:"#3c5488", tanV:"#111c28", text:"#1b2733", point:"#111c28"}
 };
 let theme = new URLSearchParams(location.search).get("theme") || SCENE.theme || localStorage.getItem("mm-theme") || "dark";
 let W=0,H=0,dpr=1,baseScale=100;
@@ -195,7 +194,7 @@ const LIGHT=(()=>{const v=[-0.45,-0.6,-1];const n=Math.hypot(...v);return v.map(
 document.getElementById("title").textContent = SCENE.title || "螺旋面与悬链面";
 document.getElementById("subtitle").textContent = SCENE.subtitle || "";
 
-function hexToRgb(hex){const h=(hex||"#2cc9b8").replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function hexToRgb(hex){const h=(hex||"#0072b2").replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
 function mixColor(a,b,t){
   const A=hexToRgb(a),B=hexToRgb(b);
   return [Math.round(A[0]+(B[0]-A[0])*t),Math.round(A[1]+(B[1]-A[1])*t),Math.round(A[2]+(B[2]-A[2])*t)];
@@ -340,11 +339,13 @@ function draw(){
   }
   items.sort((a,b)=>b.depth-a.depth);
 
-  const base=mixColor(SCENE.colors.helicoid,SCENE.colors.catenoid,t);
+  const COL = theme==="light" ? Object.assign({}, SCENE.colors, SCENE.light_colors||{}) : SCENE.colors;
+  const base=mixColor(COL.helicoid,COL.catenoid,t);
   for(const item of items){
     const screen=item.pts.map(projectPoint);
     if(screen.some(p=>!p)) continue;
-    const bright=0.25+0.75*item.light;
+    const ambient = theme==="light" ? 0.62 : 0.25;
+    const bright=ambient+(1-ambient)*item.light;
     ctx.beginPath();
     screen.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
     ctx.closePath();
@@ -372,7 +373,7 @@ function draw(){
     drawCurve(curve,T.grid,1.0,false);
   }
 
-  // 红色曲线：等距变形下长度不变
+  // 高亮曲线：等距变形下长度不变
   const curve=[];
   for(let k=0;k<=220;k++){
     const u=SCENE.curveUMin+(SCENE.curveUMax-SCENE.curveUMin)*k/220;
@@ -436,7 +437,7 @@ function renderMetrics(){
     <div class="metric"><span>F</span><strong>${fmt(f.F,4)}</strong></div>
     <div class="metric"><span>G</span><strong>${fmt(f.G,4)}</strong></div>
     <div class="metric"><span>平均曲率 H</span><strong>${hText}</strong></div>
-    <div class="metric"><span>红色曲线长度 L(t)</span><strong>${fmt(L,4)}</strong></div>
+    <div class="metric"><span>高亮曲线长度 L(t)</span><strong>${fmt(L,4)}</strong></div>
     <div class="metric"><span>|L(t) − L(0)|</span><strong>${dL.toExponential(2)}</strong></div>`;
   document.querySelectorAll("#formBody tr").forEach(tr=>{
     tr.classList.toggle("current", Math.abs(Number(tr.dataset.t)-t)<0.12);

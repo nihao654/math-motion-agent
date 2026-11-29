@@ -31,7 +31,7 @@ function 取色(变量, 默认) {
   return v;
 }
 function 色(名, 默认) {
-  if (!名) return 默认 || 取色("--accent", "#ffb454");
+  if (!名) return 默认 || 取色("--accent", "#59e3ff");
   if (/^#|^rgb|^hsl/.test(名)) return 名;
   const 映射 = {
     accent: "--accent", teal: "--teal", amber: "--amber", grad: "--grad",
@@ -160,7 +160,7 @@ function 绘制曲线(元) {
     i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
   }
   const st = 样式(元);
-  if (st.填充) { ctx.fillStyle = 色(st.填充, "rgba(255,180,84,.10)"); ctx.fill(); }
+  if (st.填充) { ctx.fillStyle = 色(st.填充, "rgba(89,227,255,.10)"); ctx.fill(); }
   ctx.globalAlpha = 透明度(元, 1);
   ctx.strokeStyle = 色(st.色, 取色("--accent"));
   ctx.lineWidth = 线宽(元, 2);
@@ -229,7 +229,7 @@ function 绘制多边形(元) {
     i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
   }
   if (st.闭合 !== false) ctx.closePath();
-  if (st.填充) { ctx.fillStyle = 色(st.填充, "rgba(255,180,84,.12)"); ctx.fill(); }
+  if (st.填充) { ctx.fillStyle = 色(st.填充, "rgba(89,227,255,.12)"); ctx.fill(); }
   if (st.描边 !== false) {
     ctx.globalAlpha = 透明度(元, 1);
     ctx.strokeStyle = 色(st.描边, 取色("--accent"));
@@ -259,7 +259,7 @@ function 绘制色带(元) {
       i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
     }
     ctx.closePath();
-    ctx.fillStyle = 色(条.色, "rgba(255,180,84,.08)");
+    ctx.fillStyle = 色(条.色, "rgba(89,227,255,.08)");
     ctx.fill();
     ctx.restore();
   }
@@ -334,8 +334,10 @@ if (document.readyState !== "loading") 启动();
 """
 
 _主题JS = r"""
-  const S = { theme: "dark" };
+  const S = { theme: new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark" };
   应用主题(S, $("themeBtn"));
+  清缓存();
+  绘制();
   绑定主题($("themeBtn"), S, () => { 清缓存(); 绘制(); });
 """
 

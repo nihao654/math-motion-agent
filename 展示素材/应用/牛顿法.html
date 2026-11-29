@@ -9,17 +9,17 @@
   --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
   --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
   --accent:#59e3ff; --accent-soft:rgba(89,227,255,.12);
-  --newton:#c400ff; --sd:#8fc7ff; --red:#ff6b6b;
-  --ok:#49e0c2; --bad:#f87171;
+  --newton:#59e3ff; --sd:#8fc7ff; --red:#ff6b6b;
+  --ok:#49e0c2; --bad:#ff6b6b;
   --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
 }
 [data-theme="light"]{
-  --bg:#f5f1e7; --panel:#fbf8f1; --panel-2:#f3eee3;
-  --ink:#1d2937; --muted:#5d6b7c; --dim:#7c8796; --line:rgba(47,63,80,.15);
-  --accent:#0f6f9e; --accent-soft:rgba(15,111,158,.10);
-  --newton:#b45309; --sd:#6d28d9; --red:#c0392b;
-  --ok:#0e8a66; --bad:#c0392b;
-  --halo:#f5f1e7; --shadow:0 24px 60px rgba(60,45,25,.12);
+  --bg:#f7f8fa; --panel:#ffffff; --panel-2:#f1f4f7;
+  --ink:#17222e; --muted:#556675; --dim:#8493a3; --line:rgba(23,34,46,.14);
+  --accent:#3c5488; --accent-soft:rgba(60,84,136,.10);
+  --newton:#007a68; --sd:#3c5488; --red:#b2182b;
+  --ok:#007a68; --bad:#b2182b;
+  --halo:#f7f8fa; --shadow:0 10px 30px rgba(23,34,46,.07);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -27,10 +27,16 @@ body{
   min-height:100vh; color:var(--ink);
   background:
     radial-gradient(1100px 600px at 8% -8%, rgba(89,227,255,.09), transparent 60%),
-    radial-gradient(900px 560px at 94% 2%, rgba(196,0,255,.07), transparent 62%),
+    radial-gradient(900px 560px at 94% 2%, rgba(196,0,255,.06), transparent 62%),
     var(--bg);
   font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
   -webkit-font-smoothing:antialiased;
+}
+[data-theme="light"] body{
+  background:
+    radial-gradient(1000px 560px at 8% -8%, rgba(60,84,136,.05), transparent 60%),
+    radial-gradient(820px 500px at 94% 2%, rgba(0,160,135,.04), transparent 62%),
+    var(--bg);
 }
 body::before{
   content:""; position:fixed; inset:0; pointer-events:none; opacity:.32;
@@ -82,8 +88,8 @@ h1 em{font-style:normal; color:var(--accent)}
 .cmp .ch{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px}
 .cmp .name{font-size:13px; font-weight:600; color:var(--ink)}
 .cmp .pill{font-size:11px; border:1px solid var(--line); border-radius:999px; padding:2px 8px; color:var(--muted)}
-.cmp.newton .pill{color:var(--newton); border-color:rgba(196,0,255,.4)}
-.cmp.sd .pill{color:var(--sd); border-color:rgba(143,199,255,.4)}
+.cmp.newton .pill{color:var(--newton); border-color:color-mix(in srgb, var(--newton) 42%, transparent)}
+.cmp.sd .pill{color:var(--sd); border-color:color-mix(in srgb, var(--sd) 42%, transparent)}
 .cmp p{margin:0; font-size:12px; color:var(--muted); line-height:1.7}
 .cmp code{font-family:"Cambria Math","STIX Two Math",serif; color:var(--ink); font-size:12px}
 .tablecard{padding:14px 16px 12px}
@@ -166,10 +172,6 @@ footer a{color:var(--muted)}
   .steps-card ol.steps-list{grid-template-columns:1fr}
   .compare-grid{grid-template-columns:1fr}
 }
-</style>
-<style id="对比页补充">
-/* 本文件夹只比较暗色，隐藏亮/暗切换 */
-#themeBtn{display:none!important}
 </style>
 </head>
 <body>
@@ -604,7 +606,7 @@ const S = {
   showTangent: true,
   showAxes: true,
   showAngle: true,
-  theme: scene.theme || "dark",
+  theme: new URLSearchParams(location.search).get("theme") || scene.theme || "dark",
   raf: 0,
   last: 0,
   tAcc: 0
@@ -658,19 +660,19 @@ const PAL = {
     plotBg:"rgba(8,14,22,.35)", low:[12,45,80], mid:[52,150,170], high:[118,24,168],
     grid:"rgba(148,163,184,.13)", axis:"rgba(148,163,184,.35)",
     level:"rgba(225,240,250,.55)", levelStrong:"rgba(235,248,255,.8)",
-    newton:"#c400ff", sd:"#8fc7ff", grad:"#ff6b6b",
+    newton:"#59e3ff", sd:"#8fc7ff", grad:"#ff6b6b",
     tangent:"rgba(220,238,250,.45)", right:"rgba(235,248,255,.85)",
     ink:"#e9f0f8", muted:"#93a4b8", dim:"#6b7c91", halo:"#080c12",
     target:"#e9f0f8", axisQ:"rgba(89,227,255,.35)"
   },
   light:{
-    plotBg:"rgba(255,252,245,.5)", low:[240,248,250], mid:[120,195,200], high:[205,145,60],
-    grid:"rgba(47,63,80,.10)", axis:"rgba(47,63,80,.35)",
-    level:"rgba(30,60,80,.42)", levelStrong:"rgba(20,45,65,.75)",
-    newton:"#b45309", sd:"#6d28d9", grad:"#c0392b",
-    tangent:"rgba(30,60,80,.38)", right:"rgba(20,45,65,.8)",
-    ink:"#1d2937", muted:"#5d6b7c", dim:"#7c8796", halo:"#f5f1e7",
-    target:"#1d2937", axisQ:"rgba(15,111,158,.35)"
+    plotBg:"rgba(255,255,255,.55)", low:[236,242,247], mid:[120,196,214], high:[92,116,158],
+    grid:"rgba(23,34,46,.10)", axis:"rgba(23,34,46,.32)",
+    level:"rgba(35,55,75,.42)", levelStrong:"rgba(20,40,60,.78)",
+    newton:"#007a68", sd:"#3c5488", grad:"#b2182b",
+    tangent:"rgba(35,55,75,.36)", right:"rgba(20,40,60,.80)",
+    ink:"#17222e", muted:"#556675", dim:"#8493a3", halo:"#f7f8fa",
+    target:"#17222e", axisQ:"rgba(60,84,136,.35)"
   }
 };
 function pal(){ return PAL[S.theme]||PAL.dark; }

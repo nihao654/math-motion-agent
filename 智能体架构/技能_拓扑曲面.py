@@ -26,7 +26,8 @@ from 渲染_拓扑曲面 import render_topology_html
     "klein": {
         "kind": "klein", "label": "Klein 瓶",
         "R": 2.2, "uSegments": 112, "vSegments": 48,
-        "color": "#c084fc",
+        "color": "#c400ff",
+        "lightColor": "#c3cbd8",
         "facts": {"chi": "0", "orientable": "否", "boundary": "0", "genus": "—（非定向）"},
         "caption": "Klein 瓶：闭曲面，χ=0，不可定向；沿闭合回路走一圈，法向量会反向——它只有一个面。",
         "description": "3D 里的 Klein 瓶必然自交；这是 figure-8 浸入。点“沿回路走一圈”，"
@@ -35,7 +36,8 @@ from 渲染_拓扑曲面 import render_topology_html
     "mobius": {
         "kind": "mobius", "label": "Möbius 带",
         "R": 2.3, "w": 0.82, "uSegments": 96, "vSegments": 12,
-        "color": "#2cc9b8",
+        "color": "#59e3ff",
+        "lightColor": "#9fd3e3",
         "facts": {"chi": "0", "orientable": "否", "boundary": "1", "genus": "—（非定向）"},
         "caption": "Möbius 带：沿着中线走一圈，法向量会反向；它只有一个面、一条边。",
         "description": "把一条纸带扭转 180° 后首尾相接。点“沿中线走一圈”看法向量翻转。",
@@ -43,15 +45,17 @@ from 渲染_拓扑曲面 import render_topology_html
     "torus": {
         "kind": "torus", "label": "环面",
         "R": 2.05, "r": 0.72, "uSegments": 72, "vSegments": 28,
-        "color": "#7a9cff",
+        "color": "#8fc7ff",
+        "lightColor": "#aebdd8",
         "facts": {"chi": "0", "orientable": "是", "boundary": "0", "genus": "1"},
         "caption": "环面：可定向，χ=0；经线和纬线是两条不同的非收缩闭曲线。",
-        "description": "甜甜圈表面。它有一个洞，亏格 1；金色/青色曲线是经线和纬线。",
+        "description": "甜甜圈表面。它有一个洞，亏格 1；青蓝/青绿曲线是经线和纬线。",
     },
     "sphere": {
         "kind": "sphere", "label": "球面",
         "radius": 2.05, "uSegments": 40, "vSegments": 32,
-        "color": "#e0a84e",
+        "color": "#49e0c2",
+        "lightColor": "#b7e1d6",
         "facts": {"chi": "2", "orientable": "是", "boundary": "0", "genus": "0"},
         "caption": "球面：可定向，χ=2；任何闭曲线都能收缩成一点。",
         "description": "没有洞的闭曲面。与环面相比，球面的欧拉示性数是 2。",

@@ -3,167 +3,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="通用数学可视化智能体：15 类图型 → 场景 JSON → 视图模型 → 通用引擎 → 独立核验。">
+<meta name="description" content="看见变换智能体项目导览：14 类精选图型，场景 JSON → 视图模型 → 通用引擎 → 独立核验；亮色 NPG 学术配色，零依赖离线 HTML。">
 <title>看见变换智能体 · 项目导览</title>
 <style>
   :root{
-    --bg:#f4f7fb;--panel:#fff;--panel2:#f7faff;--line:#dce4ef;
-    --text:#263449;--muted:#617087;--ink:#16243a;--blue:#3157a4;
-    --teal:#167c80;--gold:#a96d13;--green:#24734f;--red:#a13e3e;
-    --shadow:0 10px 30px rgba(30,50,80,.07);
-  }
-  body.dark{
-    --bg:#0b1220;--panel:#111a2b;--panel2:#0e1728;--line:#22314b;
-    --text:#dbe7ff;--muted:#8297b8;--ink:#f5f9ff;--blue:#7a9cff;
-    --teal:#62f5e4;--gold:#f0c15a;--green:#7ee2a8;--red:#ff7b72;
-    --shadow:0 20px 55px rgba(0,0,0,.30);
+    --bg:#f7f8fa; --panel:#ffffff; --panel2:#f1f4f7;
+    --line:#d7dfe7; --line-soft:rgba(23,34,46,.10);
+    --text:#1b2733; --muted:#556675; --dim:#8493a3; --ink:#17222e;
+    --navy:#3c5488; --cyan:#4dbbd5; --teal:#00a087; --teal-deep:#007a68;
+    --red:#b2182b; --white:#ffffff;
+    --shadow:0 10px 30px rgba(23,34,46,.07);
+    --radius:16px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--text);
-    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.75;
-    transition:background .2s,color .2s}
-  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
-  .page{max-width:1140px;margin:0 auto;padding:24px 22px 70px}
-  .hero{position:relative;overflow:hidden;background:linear-gradient(130deg,#111e33,#1d3b67 55%,#106b70);
-    color:#fff;border-radius:24px;padding:40px 44px 32px;box-shadow:var(--shadow)}
-  .hero:after{content:"∈";position:absolute;right:46px;top:-46px;font:700 260px/1 Georgia,serif;color:rgba(255,255,255,.06)}
-  .hero-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
-  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#c9ddff;font-weight:800}
-  .hero h1{font-size:44px;line-height:1.15;margin:10px 0 8px}
-  .hero .sub{font-size:18px;color:#e0ecff;max-width:900px;margin:0 0 18px}
-  .tags{display:flex;gap:8px;flex-wrap:wrap}
-  .tag{display:inline-flex;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
-    border-radius:999px;padding:5px 12px;font-size:12px;color:#f4f8ff}
-  .hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
-  .hero-actions a{display:inline-block;padding:8px 14px;border-radius:9px;font-size:13px;font-weight:700;
-    background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28)}
-  .hero-actions a.primary{background:#fff;color:#16355c;border-color:#fff}
-  .hero-actions a:hover{text-decoration:none;transform:translateY(-1px)}
-  .theme{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;
-    border-radius:999px;padding:7px 13px;cursor:pointer;font:inherit;font-size:12px;white-space:nowrap}
-  .toolbar{display:flex;justify-content:flex-end;gap:9px;margin:14px 0}
-  .btn{border:1px solid var(--line);background:var(--panel);color:var(--text);
-    padding:8px 13px;border-radius:9px;cursor:pointer;font:inherit;font-size:13px}
-  .btn:hover{border-color:var(--blue);color:var(--blue)}
-  .toc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px;
-    margin:16px 0 22px;box-shadow:0 4px 16px rgba(30,50,80,.035)}
-  .toc-title{font-weight:800;color:var(--ink);margin-bottom:7px;font-size:14px}
-  .toc-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 18px}
-  .toc-links a{font-size:13px;color:var(--text)}
-  section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:25px 29px;
-    margin:18px 0;box-shadow:0 4px 18px rgba(30,50,80,.035);scroll-margin-top:16px}
-  .secnum{font-size:11px;letter-spacing:.14em;color:var(--teal);font-weight:800}
-  h2{font-size:25px;color:var(--ink);margin:2px 0 13px;line-height:1.35}
-  h3{font-size:17px;color:var(--ink);margin:22px 0 8px}
+  body{
+    margin:0; background:var(--bg); color:var(--text); line-height:1.75;
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:15px; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--navy); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .page{max-width:1140px; margin:0 auto; padding:24px 22px 70px}
+  .hero{
+    background:linear-gradient(125deg,#243a5e,#3c5488 58%,#007a68);
+    color:#fff; border-radius:24px; padding:38px 42px 30px;
+    box-shadow:0 18px 42px rgba(23,34,46,.14); position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:"∇"; position:absolute; right:46px; top:-52px;
+    font:700 260px/1 Georgia,serif; color:rgba(255,255,255,.07);
+  }
+  .hero-top{display:flex; justify-content:space-between; gap:16px; align-items:flex-start}
+  .eyebrow{font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:#cfe0ee; font-weight:800}
+  .hero h1{font-size:42px; line-height:1.16; margin:10px 0 8px; letter-spacing:-.02em}
+  .hero .sub{font-size:17px; color:#e8f1f6; max-width:900px; margin:0 0 18px}
+  .tags{display:flex; gap:8px; flex-wrap:wrap}
+  .tag{
+    display:inline-flex; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.24);
+    border-radius:999px; padding:5px 12px; font-size:12px; color:#f4f8ff;
+  }
+  .hero-actions{display:flex; gap:9px; flex-wrap:wrap; margin-top:20px}
+  .hero-actions a{
+    display:inline-block; padding:8px 14px; border-radius:9px; font-size:13px; font-weight:700;
+    background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.28);
+  }
+  .hero-actions a.primary{background:#fff; color:#243a5e; border-color:#fff}
+  .hero-actions a:hover{text-decoration:none; transform:translateY(-1px)}
+  .toolbar{display:flex; justify-content:flex-end; gap:9px; margin:14px 0}
+  .btn{
+    border:1px solid var(--line); background:var(--panel); color:var(--text);
+    padding:8px 13px; border-radius:9px; cursor:pointer; font:inherit; font-size:13px;
+  }
+  .btn:hover{border-color:var(--navy); color:var(--navy)}
+  .toc{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 20px; margin:16px 0 22px; box-shadow:0 4px 16px rgba(23,34,46,.04);
+  }
+  .toc-title{font-weight:800; color:var(--ink); margin-bottom:7px; font-size:14px}
+  .toc-links{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px 18px}
+  .toc-links a{font-size:13px; color:var(--text)}
+  section{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px;
+    padding:25px 29px; margin:18px 0; box-shadow:0 4px 18px rgba(23,34,46,.04);
+    scroll-margin-top:16px;
+  }
+  .secnum{font-size:11px; letter-spacing:.14em; color:var(--teal-deep); font-weight:800}
+  h2{font-size:25px; color:var(--ink); margin:2px 0 13px; line-height:1.35}
+  h3{font-size:17px; color:var(--ink); margin:22px 0 8px}
   p{margin:9px 0}
-  .lead{font-size:16px;color:var(--text);border-left:4px solid var(--teal);
-    padding:12px 16px;background:var(--panel2);border-radius:0 10px 10px 0;margin:14px 0}
-  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-  .card{padding:15px 16px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
-  .card h3{margin:0 0 6px;font-size:15px}
-  .card p,.card li{font-size:13px;color:var(--muted);margin:4px 0}
-  .card ul{margin:6px 0 0;padding-left:19px}
-  .callout{border-radius:12px;padding:13px 16px;margin:13px 0;font-size:14px}
-  .info{background:var(--panel2);border:1px solid var(--line)}
-  .ok{background:rgba(36,115,79,.08);border:1px solid rgba(36,115,79,.25)}
-  .warn{background:rgba(169,109,19,.08);border:1px solid rgba(169,109,19,.25)}
-  .risk{background:rgba(161,62,62,.07);border:1px solid rgba(161,62,62,.22)}
-  table{border-collapse:collapse;width:100%;margin:11px 0 18px;font-size:13px}
-  th,td{border:1px solid var(--line);padding:9px 11px;vertical-align:top;text-align:left}
-  th{background:var(--panel2);color:var(--ink);font-weight:800}
+  .lead{
+    font-size:15.5px; color:var(--text); border-left:4px solid var(--teal);
+    padding:12px 16px; background:var(--panel2); border-radius:0 10px 10px 0; margin:14px 0;
+  }
+  .grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px}
+  .grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+  .card{padding:15px 16px; border:1px solid var(--line); border-radius:13px; background:var(--panel)}
+  .card h3{margin:0 0 6px; font-size:15px}
+  .card p,.card li{font-size:13px; color:var(--muted); margin:4px 0}
+  .card ul{margin:6px 0 0; padding-left:19px}
+  .callout{border-radius:12px; padding:13px 16px; margin:13px 0; font-size:14px}
+  .info{background:var(--panel2); border:1px solid var(--line)}
+  .ok{background:rgba(0,160,135,.07); border:1px solid rgba(0,160,135,.24)}
+  .warn{background:rgba(178,24,43,.06); border:1px solid rgba(178,24,43,.22)}
+  table{border-collapse:collapse; width:100%; margin:11px 0 18px; font-size:13px}
+  th,td{border:1px solid var(--line); padding:9px 11px; vertical-align:top; text-align:left}
+  th{background:var(--panel2); color:var(--ink); font-weight:800}
   tr:nth-child(even) td{background:var(--panel2)}
-  ul,ol{padding-left:22px}li{margin:4px 0}
-  code{font:12px ui-monospace,Consolas,monospace;background:var(--panel2);
-    border:1px solid var(--line);border-radius:4px;padding:1px 5px}
-  .pre{white-space:pre-wrap;background:#16243a;color:#e8effb;padding:14px 16px;border-radius:11px;
-    font:12.5px/1.7 ui-monospace,Consolas,monospace;overflow:auto;margin:11px 0}
-  body.dark .pre{background:#050a12;border:1px solid var(--line)}
-  .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
-  .flow .step{position:relative;min-height:98px;padding:11px 12px;border:1px solid var(--line);
-    border-radius:11px;background:var(--panel2)}
-  .flow .step strong{display:block;color:var(--blue);font-size:12.5px;margin-bottom:3px}
-  .flow .step span{font-size:11.5px;color:var(--muted)}
-  .flow .step:not(:nth-child(4n)):after{content:"›";position:absolute;right:-9px;top:32px;
-    color:var(--muted);font-size:20px;font-weight:800}
-  .demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:14px 0}
-  .demo{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
-  .demo img{display:block;width:100%;height:185px;object-fit:cover;object-position:center;
-    border-bottom:1px solid var(--line)}
-  .demo .body{padding:11px 13px}
-  .demo h3{margin:0 0 3px;font-size:14px}
-  .demo p{margin:3px 0 8px;font-size:11.5px;color:var(--muted)}
-  .demo a{font-size:12.5px;font-weight:700}
-  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;
-    background:var(--panel2);border:1px solid var(--line);color:var(--muted);margin:2px 3px 2px 0}
-  .badge.green{color:var(--green);border-color:rgba(36,115,79,.35)}
-  .badge.gold{color:var(--gold);border-color:rgba(169,109,19,.35)}
-  .badge.blue{color:var(--blue);border-color:rgba(49,87,164,.35)}
-  .timeline{display:flex;flex-direction:column;gap:10px;margin:12px 0}
-  .tl{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
-    background:var(--panel2)}
-  .tl .n{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;
-    display:grid;place-items:center;font:800 13px ui-monospace,Consolas,monospace;flex:none}
-  .tl strong{display:block;color:var(--ink);font-size:14px}
-  .tl p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
-  .small{font-size:12px;color:var(--muted)}
-  .footer{text-align:center;color:var(--muted);font-size:12px;padding:18px 4px 0}
-  @media(max-width:900px){
-    .page{padding:14px 12px 44px}
-    .hero{padding:28px 22px}
-    .hero h1{font-size:32px}
-    .hero:after{right:-30px;font-size:180px}
-    .toc-links{grid-template-columns:repeat(2,minmax(0,1fr))}
-    section{padding:20px 17px}
-    .grid2,.grid3,.demo-grid{grid-template-columns:1fr}
+  ul,ol{padding-left:22px}
+  li{margin:4px 0}
+  code{
+    font:12px ui-monospace,Consolas,monospace; background:var(--panel2);
+    border:1px solid var(--line); border-radius:4px; padding:1px 5px;
+  }
+  .pre{
+    white-space:pre-wrap; background:#16243a; color:#e8effb; padding:14px 16px;
+    border-radius:11px; font:12.5px/1.8 ui-monospace,Consolas,monospace; overflow:auto;
+  }
+  .pre b{color:#59e3ff; font-weight:600}
+  .flow{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:14px 0 4px}
+  .flow .step{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 11px}
+  .flow .step strong{display:block; color:var(--navy); font-size:12.5px; margin-bottom:3px}
+  .flow .step span{font-size:12px; color:var(--muted)}
+  .badge{
+    display:inline-block; padding:1px 7px; border-radius:999px; font-size:11.5px;
+    font-weight:700; border:1px solid currentColor; white-space:nowrap;
+  }
+  .badge.green{color:var(--teal-deep); border-color:rgba(0,122,104,.35)}
+  .badge.blue{color:var(--navy); border-color:rgba(60,84,136,.35)}
+  .badge.red{color:var(--red); border-color:rgba(178,24,43,.32)}
+  .swatches{display:flex; flex-wrap:wrap; gap:9px 18px; margin:12px 0 4px; font-size:12px; color:var(--muted)}
+  .sw{display:inline-flex; align-items:center; gap:7px}
+  .sw i{width:18px; height:6px; border-radius:3px; border:1px solid rgba(23,34,46,.12); display:inline-block}
+  .demo{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px}
+  .demo a{display:block; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel)}
+  .demo img{width:100%; height:150px; object-fit:cover; object-position:top center; display:block; border-bottom:1px solid var(--line)}
+  .demo .body{padding:10px 12px}
+  .demo h3{margin:0 0 3px; font-size:14px}
+  .demo p{margin:0; font-size:12px; color:var(--muted)}
+  .tl{display:grid; gap:9px; margin-top:10px}
+  .tl .row{display:flex; gap:11px; align-items:flex-start}
+  .tl .n{
+    width:26px; height:26px; border-radius:50%; background:var(--navy); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex:0 0 auto;
+  }
+  .tl strong{font-size:13.5px; color:var(--ink)}
+  .tl p{margin:1px 0 0; font-size:12.5px; color:var(--muted)}
+  footer{color:var(--dim); font-size:12px; text-align:center; margin-top:26px; line-height:1.9}
+  @media (max-width:860px){
     .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .flow .step:not(:nth-child(4n)):after{display:none}
-    table{font-size:12px}
+    .grid2,.grid3,.demo{grid-template-columns:1fr}
+    .toc-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .hero h1{font-size:32px}
+    .page{padding:16px 14px 50px}
   }
-  @media print{
-    body{background:#fff;font-size:10.5pt}
-    .page{max-width:none;padding:0}
-    .hero{border-radius:0;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-    .hero:after,.toolbar,.toc,.theme{display:none}
-    section{box-shadow:none;border:0;border-top:1px solid #ccd4df;border-radius:0;padding:18px 0;margin:0}
-    .card,.demo,.callout,table,.tl{page-break-inside:avoid}
-    .demo img{height:150px}
-    a{color:inherit;text-decoration:none}
-  }
-</style>
-
-<style id="统一设计">
-html[data-theme="dark"]{
-  --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
-  --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
-  --accent:#59e3ff; --accent-soft:rgba(89,227,255,.12);
-  --cyan:#59e3ff; --red:#ff6b6b; --ok:#49e0c2; --bad:#ff6b6b;
-  --teal:#49e0c2; --teal-soft:rgba(73,224,194,.12);
-  --amber:#ffffff; --amber-soft:rgba(255,255,255,.12);
-  --grad:#ff6b6b; --tan:#8fc7ff;
-  --omega:#59e3ff; --x1:#ff6b6b; --x2:#49e0c2;
-  --purple:#c400ff; --purple-deep:#7618a8;
-  --plane:#ffffff; --plane-fill:rgba(255,255,255,.05);
-  --plane-line:rgba(255,255,255,.52); --plane-grid:rgba(255,255,255,.12);
-  --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
-  --glow-1:rgba(73,224,194,.08); --glow-2:rgba(196,0,255,.06);
-  --canvas-glow:rgba(73,224,194,.04);
-}
-html[data-theme="dark"] .theme-btn,
-html[data-theme="dark"] #themeBtn{display:none!important}
-</style>
-
-<style id="统一导览">
-body.dark{
-  --bg:#080c12; --panel:#101923; --panel2:#0c141d; --line:rgba(148,163,184,.16);
-  --text:#e9f0f8; --muted:#93a4b8; --ink:#e9f0f8; --blue:#59e3ff;
-  --teal:#49e0c2; --gold:#c400ff; --green:#49e0c2; --red:#ff6b6b;
-  --purple:#c400ff; --shadow:0 20px 55px rgba(0,0,0,.42);
-}
-body.dark .hero{background:linear-gradient(130deg,#0b1520,#102a3a 55%,#1a1030)!important;}
-body.dark .hero-actions a.primary{background:#ffffff;color:#071018;border-color:#ffffff;}
-#themeToggle{display:none!important}
 </style>
 </head>
 <body>
@@ -172,258 +145,253 @@ body.dark .hero-actions a.primary{background:#ffffff;color:#071018;border-color:
   <header class="hero">
     <div class="hero-top">
       <div>
-        <div class="eyebrow">PROJECT TOUR · 通用集合可视化</div>
-        <h1>看见变换智能体</h1>
-        <p class="sub">输入<strong>任意有限集合题</strong>：集合定义、并/交/差/补、幂集、笛卡尔积、关系、子集判断。Agent 自动解析 → 自动选图 → 本地渲染 → 独立核验，不是三个固定例题。</p>
+        <div class="eyebrow">PROJECT TOUR · MATH MOTION</div>
+        <h1>看见变换 · 项目导览</h1>
+        <p class="sub">
+          把数学结构编译成<strong>可拖拽、能播放、可离线打开</strong>的单文件 HTML。
+          先算 → 再验 → 后画；核验不过，不出图。
+        </p>
+        <div class="tags">
+          <span class="tag">14 类精选图型</span>
+          <span class="tag">8 个课堂 Skill</span>
+          <span class="tag">暗 / 亮主题</span>
+          <span class="tag">零第三方依赖</span>
+          <span class="tag">159 个测试</span>
+        </div>
       </div>
-      <button class="theme" id="themeToggle">暗色</button>
-    </div>
-    <div class="tags">
-      <span class="tag">通用集合解析器</span>
-      <span class="tag">自动选图</span>
-      <span class="tag">维恩图 / 幂集格 / 关系图</span>
-      <span class="tag">独立核验</span>
-      <span class="tag">黎曼几何 · Holonomy</span>
-      <span class="tag">亮 / 暗主题</span>
-      <span class="tag">159 个测试</span>
     </div>
     <div class="hero-actions">
-      <a class="primary" href="展示素材/应用/index.html" target="_blank">打开 FONC 演示 →</a>
-      <a href="展示素材/应用/水平集.html" target="_blank">打开水平集演示 →</a>
-      <a href="展示素材/应用/最速下降.html" target="_blank">打开最速下降演示 →</a>
-      <a href="展示素材/应用/牛顿法.html" target="_blank">打开牛顿法演示 →</a>
+      <a class="primary" href="docs/index.html">打开在线画廊 →</a>
+      <a href="docs/demo/最速下降.html">看一张最速下降</a>
+      <a href="README.md">README</a>
+      <a href="https://github.com/nihao654/math-motion-agent" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </header>
 
   <div class="toolbar">
-    <button class="btn" onclick="window.print()">打印 / 另存为 PDF</button>
-    <button class="btn" onclick="document.querySelector('.toc').scrollIntoView({behavior:'smooth'})">回到目录</button>
+    <a class="btn" href="#pipeline">流水线</a>
+    <a class="btn" href="#skills">能力表</a>
+    <a class="btn" href="#design">配色</a>
+    <a class="btn" href="#start">快速开始</a>
   </div>
 
   <nav class="toc">
-    <div class="toc-title">这份导览会告诉你</div>
+    <div class="toc-title">本页导航</div>
     <div class="toc-links">
-      <a href="#结果">一、先看结果</a>
-      <a href="#步骤">二、我做了什么</a>
-      <a href="#工作流">三、解析与选图流程</a>
-      <a href="#文件">四、文件地图</a>
-      <a href="#问题一">五、技能逻辑</a>
-      <a href="#问题二">六、正确性保证</a>
-      <a href="#通用">七、为什么不是三个例题</a>
-      <a href="#运行">八、怎么运行</a>
-      <a href="#边界">九、局限与下一步</a>
+      <a href="#idea">01 · 一句话理解</a>
+      <a href="#pipeline">02 · 可信流水线</a>
+      <a href="#modes">03 · 两档渲染</a>
+      <a href="#skills">04 · 能力与示例</a>
+      <a href="#design">05 · 统一配色</a>
+      <a href="#start">06 · 快速开始</a>
+      <a href="#tree">07 · 目录结构</a>
+      <a href="#limits">08 · 已知边界</a>
+      <a href="#license">09 · 许可证</a>
     </div>
   </nav>
 
-  <section id="结果">
-    <div class="secnum">01 · RESULTS</div>
-    <h2>先看结果：同一套解析器和渲染器，生成不同题型</h2>
-    <p class="lead">这些不是为每道题单独写的页面。左侧是题目，中间是通用解析/渲染，右侧是程序核验结果；换一道集合题，解析器和渲染器不变。</p>
-    <div class="demo-grid">
-      <div class="demo">
-        <div class="body"><h3>黎曼几何 · 平行移动</h3><p>球面纬线、切向量、Holonomy；2π(1−cosθ) 与数值积分互检。</p></div>
-      </div>
-      <div class="demo">
-        <div class="body"><h3>交集 · 维恩图</h3><p>A={1,2,3}, B={2,3,4}，A∩B={2,3}；两集合区域自动放置元素。</p></div>
-      </div>
-      <div class="demo">
-        <div class="body"><h3>补集 · 全集</h3><p>U={1,2,3,4,5}, A={1,2}，A^c={3,4,5}；自动画出全集框和外部元素。</p></div>
-      </div>
-      <div class="demo">
-        <div class="body"><h3>三集合 · 复合表达式</h3><p>A={1,2}, B={2,3}, C={3,4}，求 (A∪B)∩C={3}；三圆区域自动定位。</p></div>
-      </div>
-      <div class="demo">
-        <div class="body"><h3>幂集 · Hasse 图</h3><p>A={1,2,3}，P(A) 共 8 个子集；自动生成分层幂集格（|A|≤4）。</p></div>
-      </div>
-      <div class="demo">
-        <div class="body"><h3>笛卡尔积 · 网格</h3><p>A={a,b}, B={1,2}，A×B 共 4 个有序对；按行列生成网格。</p></div>
-      </div>
-      <div class="demo">
-        <div class="body"><h3>关系 · 有向图</h3><p>R={(1,a),(2,b)}；检查 R⊆A×B，并画有向边。</p></div>
-      </div>
-    </div>
-    <div class="callout ok"><strong>实际输出：</strong>A∩B={2,3}；A^c={3,4,5}；(A∪B)∩C={3}；P(A) 有 8 个子集；A×B 有 4 个有序对；R 有 2 条边；德摩根等式判定为真。所有结果由独立核验器复算。</div>
-  </section>
-
-  <section id="步骤">
-    <div class="secnum">02 · WHAT I DID</div>
-    <h2>我做了什么：一步一步</h2>
-    <div class="timeline">
-      <div class="tl"><div class="n">1</div><div><strong>新建独立文件夹，所有文件中文命名</strong><p>集合解析器、技能、渲染器、核验器、测试、输出全部放在“看见变换智能体”里。为什么：交付物要能独立运行、独立展示。</p></div></div>
-      <div class="tl"><div class="n">2</div><div><strong>写通用集合解析器</strong><p>解析 A={...}、U={...}、∪/∩/−/△/^c、P(A)、A×B、关系对、子集/等式判断；把自然语言“A 和 B 的并集”归一化成表达式。为什么：通用能力必须来自解析器，不是例题模板。</p></div></div>
-      <div class="tl"><div class="n">3</div><div><strong>定义通用 Set Scene JSON</strong><p>集合、全集、表达式、结果、图型、核验项、步骤统一成一种 JSON。为什么：解析器和渲染器解耦，换题型不用换页面。</p></div></div>
-      <div class="tl"><div class="n">4</div><div><strong>写自动选图渲染器</strong><p>根据表达式/结果自动选维恩图、元素卡片、笛卡尔积网格、关系有向图、幂集 Hasse 图；支持亮/暗主题。为什么：不同集合题需要不同图形，但共用一套渲染框架。</p></div></div>
-      <div class="tl"><div class="n">5</div><div><strong>写独立核验器</strong><p>用 Python 集合运算重新算结果，检查基数、幂集 2^n、笛卡尔积、关系对、子集/等式真值。为什么：渲染器不能自己判自己对。</p></div></div>
-      <div class="tl"><div class="n">6</div><div><strong>接入主循环、路由和修复</strong><p>请求 → 选技能 → 解析参数 → 场景 → 核验 → 失败回退 → 通过才输出。为什么：这是一个有状态、有失败处理的 agent。</p></div></div>
-      <div class="tl"><div class="n">7</div><div><strong>写测试</strong><p>159 个测试覆盖集合解析、不同图型、旧技能和闭环；不支持/无集合定义的请求明确报错。为什么：把“这次能跑”变成“以后不会悄悄坏”。</p></div></div>
-      <div class="tl"><div class="n">8</div><div><strong>跑 12 个集合题，生成 11 份唯一 HTML</strong><p>交集、并集、补集、差集、对称差、幂集、笛卡尔积、关系、子集、三集合、德摩根、自然语言并集；并写这份导览。为什么：用真实输出证明通用性。</p></div></div>
-    </div>
-  </section>
-
-  <section id="工作流">
-    <div class="secnum">03 · PIPELINE</div>
-    <h2>解析与选图流程</h2>
-    <div class="flow">
-      <div class="step"><strong>1. 输入题目</strong><span>自然语言或集合表达式。</span></div>
-      <div class="step"><strong>2. 抽集合定义</strong><span>A={...}、U={...}、R={(...)}、区间。</span></div>
-      <div class="step"><strong>3. 归一化语言</strong><span>“并集/交集/补集” → ∪/∩/^c。</span></div>
-      <div class="step"><strong>4. 解析表达式</strong><span>递归下降解析 ∪/∩/−/△/×/P。</span></div>
-      <div class="step"><strong>5. 精确计算</strong><span>Python 集合运算得到结果。</span></div>
-      <div class="step"><strong>6. 选图型</strong><span>Venn / 元素 / 笛卡尔 / 关系 / 幂集格。</span></div>
-      <div class="step"><strong>7. 本地渲染</strong><span>Scene JSON → HTML/SVG，帧不经过模型。</span></div>
-      <div class="step"><strong>8. 独立核验</strong><span>重新算结果并对比，写运行记录。</span></div>
-    </div>
-    <div class="callout info"><strong>关键：</strong>换一道题，变的是解析器抽出的集合/表达式/结果，不变的是渲染框架和核验层。因此不是“三道例题”，而是“一套集合引擎”。</div>
-    <div class="callout ok"><strong>主题：</strong>集合演示、项目导览以及附加的线性变换/拓扑曲面/微分几何演示都支持亮色/暗色切换；切换只改配色，不重新解析题目。</div>
-  </section>
-
-  <section id="文件">
-    <div class="secnum">04 · FILE MAP</div>
-    <h2>文件地图：每个文件负责什么</h2>
-    <p><strong>目录约定：</strong>下面的代码文件都在 <code>智能体架构/</code> 里；测试在 <code>测试文件/</code> 里；生成结果在 <code>输出/</code> 里。</p>
-    <table>
-      <tr><th>文件</th><th>作用</th><th>为什么需要它</th></tr>
-      <tr><td><code>智能体架构/运行智能体.py</code></td><td>命令行入口：跑 12 个集合示例或单个请求</td><td>让 agent 一条命令运行</td></tr>
-      <tr><td><code>配置.py</code></td><td>路径、主题、状态、输出文件名</td><td>统一约定</td></tr>
-      <tr><td><code>数据模型.py</code></td><td>核验项、核验报告、轨迹、结果</td><td>统一记录结构</td></tr>
-      <tr><td><code>场景协议.py</code></td><td>Set Scene JSON 字段/范围校验</td><td>第一道防错闸门</td></tr>
-      <tr><td><code>集合运算.py</code></td><td>集合定义解析、表达式解析、精确计算、图型推断</td><td>通用性的核心</td></tr>
-      <tr><td><code>技能_集合可视化.py</code></td><td>集合技能：参数/场景/核验/渲染/限制</td><td>把引擎封装成能力包</td></tr>
-      <tr><td><code>核验_集合.py</code></td><td>从 Scene JSON 重新算结果并对比</td><td>独立裁判</td></tr>
-      <tr><td><code>渲染_集合.py</code></td><td>通用 Venn / 元素 / 笛卡尔 / 关系 / 幂集格渲染器</td><td>一个渲染器服务多种题型</td></tr>
-      <tr><td><code>技能_黎曼几何.py</code></td><td>黎曼几何：平行移动 / Holonomy</td><td>高级几何旗舰 skill</td></tr>
-      <tr><td><code>核验_黎曼几何.py</code></td><td>解析公式 + RK4 数值积分互检</td><td>曲率积分不是模型自称</td></tr>
-      <tr><td><code>渲染_黎曼几何.py</code></td><td>3D 球面、切向量、平行移动</td><td>把联络/曲率变成可见旋转</td></tr>
-      <tr><td><code>技能注册表.py</code></td><td>请求 → 集合/线性/拓扑/微分几何技能</td><td>路由；无匹配拒绝</td></tr>
-      <tr><td><code>智能体主循环.py</code></td><td>路由→参数→场景→核验→修复→输出</td><td>agent 闭环</td></tr>
-      <tr><td><code>技能_线性变换.py</code> 等</td><td>其余数学可视化技能</td><td>框架可扩展，不限于集合</td></tr>
-      <tr><td><code>示例请求.json</code></td><td>内置示例请求</td><td>一键复现</td></tr>
-      <tr><td><code>测试文件/运行测试.py</code></td><td>159 个测试</td><td>回归保证</td></tr>
-      <tr><td><code>项目导览.html</code></td><td>这份一步说明</td><td>讲清文件、步骤、逻辑</td></tr>
-      <tr><td><code>输出/</code></td><td>Scene JSON 示例（生成物不入库）</td><td>可复现的输入</td></tr>
-    </table>
-  </section>
-
-  <section id="问题一">
-    <div class="secnum">05 · SKILL MODEL</div>
-    <h2>技能（skill）的逻辑是什么？</h2>
-    <div class="lead"><strong>一句话：</strong>技能不是“一个例题一个模板”，而是一个<strong>可测试、可组合、可拒绝的能力包</strong>；集合技能内部是一套解析器 + 表达式求值 + 自动选图。</div>
+  <section id="idea">
+    <div class="secnum">01 · THE IDEA</div>
+    <h2>一句话理解</h2>
+    <p class="lead">
+      一句话或一份 Scene JSON，得到一张能拖拽、能播放、能逐帧看的数学演示页。
+      计算、核验、渲染各自独立；渲染器只读取已经核验的数学量。
+    </p>
     <div class="grid3">
-      <div class="card"><h3>技能包</h3><ul><li>适用意图</li><li>参数 schema</li><li>Scenario 编译器</li><li>独立核验器</li><li>渲染器</li><li>限制声明</li></ul></div>
-      <div class="card"><h3>集合技能内部</h3><ul><li>集合定义解析</li><li>中文运算归一化</li><li>表达式 AST</li><li>精确集合运算</li><li>图型选择</li><li>Scene JSON</li></ul></div>
-      <div class="card"><h3>为什么不是提示词</h3><ul><li>提示词不可单测</li><li>边界模糊</li><li>模型会自由写代码</li><li>出错无法定位</li><li>技能可替换/扩展</li></ul></div>
+      <div class="card"><h3>老师</h3><p>课堂现场出图，参数一拖结论跟着变；课后发一份 HTML 给学生。</p></div>
+      <div class="card"><h3>学生</h3><p>证明讲到哪一步，图就演示到哪一步；看不懂就拖动参数验证。</p></div>
+      <div class="card"><h3>讨论班</h3><p>把抽象定义落到可操作的图形上，现场验证公式与方向。</p></div>
     </div>
-    <h3>支持的题目类型（不是只支持三个）</h3>
-    <table>
-      <tr><th>题型</th><th>输入例子</th><th>自动选的图</th></tr>
-      <tr><td>交集</td><td>A={1,2,3}, B={2,3,4}，求 A∩B</td><td>2 集合维恩图</td></tr>
-      <tr><td>并集（含自然语言）</td><td>求 A 和 B 的并集</td><td>2 集合维恩图</td></tr>
-      <tr><td>补集</td><td>U={1..5}, A={1,2}，求 A 的补集</td><td>全集框 + 维恩图</td></tr>
-      <tr><td>差集 / 对称差</td><td>A−B、A△B</td><td>2 集合维恩图</td></tr>
-      <tr><td>三集合复合</td><td>(A∪B)∩C</td><td>3 集合维恩图</td></tr>
-      <tr><td>幂集</td><td>P(A)</td><td>幂集 Hasse 图（|A|≤4）</td></tr>
-      <tr><td>笛卡尔积</td><td>A×B</td><td>行列网格</td></tr>
-      <tr><td>关系</td><td>R={(1,a),(2,b)}</td><td>有向关系图</td></tr>
-      <tr><td>子集 / 真子集</td><td>A⊆B、A⊂B</td><td>维恩图 + 真值</td></tr>
-      <tr><td>等式 / 德摩根</td><td>(A∩B)^c = A^c ∪ B^c</td><td>元素卡片 + 真值</td></tr>
-    </table>
-    <div class="callout ok"><strong>设计说明：</strong>“集合技能不是例题集合，而是一个小型集合编译器：自然语言 → 集合定义/表达式 AST → 精确结果 → 自动图型。新增一种集合运算，主要改解析器和图型规则，不需要为每道题写页面。”</div>
+    <p style="margin-top:14px">
+      这不是固定图库：14 类只是已经跑通的精选示例，新图型继续沿同一条流水线扩展。
+    </p>
   </section>
 
-  <section id="问题二">
-    <div class="secnum">06 · CORRECTNESS</div>
-    <h2>怎么保证结果不出错？</h2>
-    <div class="lead"><strong>核心原则：</strong>不让模型同时当出题人、画师和裁判。集合结果由 Python 精确计算，渲染器只画已核验的 Scene，核验器独立复算。</div>
-    <h3>七层防线</h3>
-    <table>
-      <tr><th>层</th><th>做什么</th><th>对应文件</th></tr>
-      <tr><td>1. 解析 + 场景协议</td><td>集合定义、图型、结果类型、幂集/笛卡尔积参数必须合法；不通过不渲染</td><td><code>集合运算.py</code>、<code>场景协议.py</code></td></tr>
-      <tr><td>2. 精确集合运算</td><td>用 Python set 运算算并/交/差/补、幂集、笛卡尔积，不靠模型</td><td><code>集合运算.py</code></td></tr>
-      <tr><td>3. 独立核验器</td><td>从 Scene 重新算结果，和声明结果对比；检查基数、幂集 2^n、笛卡尔积、关系对、真值</td><td><code>核验_集合.py</code></td></tr>
-      <tr><td>4. 渲染只读 Scene</td><td>渲染器不参与数学判断，不自己“想”结果；元素位置由图型规则决定</td><td><code>渲染_集合.py</code></td></tr>
-      <tr><td>5. 失败拒绝</td><td>解析失败/协议失败/核验失败不生成正式 HTML；错误明确返回</td><td><code>智能体主循环.py</code></td></tr>
-      <tr><td>6. 三档状态</td><td>已核验 / 数值核验 / 待人工复核 / 失败；不冒充</td><td><code>数据模型.py</code></td></tr>
-      <tr><td>7. 测试与轨迹</td><td>159 个测试 + 运行记录，能定位到解析/计算/渲染哪一步</td><td><code>测试文件/运行测试.py</code>、<code>输出/运行记录.json</code></td></tr>
-    </table>
-    <h3>实际核验数字</h3>
-    <div class="grid2">
-      <div class="card"><h3>A∩B</h3><p>A={1,2,3}, B={2,3,4} → {2,3}；基数 2；维恩图交集区域高亮。</p></div>
-      <div class="card"><h3>补集</h3><p>U={1..5}, A={1,2} → A^c={3,4,5}；全集框内、集合外的元素高亮。</p></div>
-      <div class="card"><h3>幂集</h3><p>|A|=3 → |P(A)|=2³=8；Hasse 图 8 个节点。</p></div>
-      <div class="card"><h3>笛卡尔积 / 关系</h3><p>A×B 4 个有序对；R 有 2 对且都落在 A×B 内。</p></div>
-      <div class="card"><h3>三集合</h3><p>(A∪B)∩C={3}；三圆区域自动定位。</p></div>
-      <div class="card"><h3>德摩根</h3><p>(A∩B)^c = A^c ∪ B^c 判定为真；两边分别精确计算。</p></div>
+  <section id="pipeline">
+    <div class="secnum">02 · THE PIPELINE</div>
+    <h2>一条可信的流水线</h2>
+    <p>模型只负责“听懂”，算、验、画各自独立。</p>
+    <div class="flow">
+      <div class="step"><strong>1 理解题意</strong><span>自然语言 → 参数</span></div>
+      <div class="step"><strong>2 挑选锦囊</strong><span>没有就拒绝</span></div>
+      <div class="step"><strong>3 精确计算</strong><span>程序算，不靠模型</span></div>
+      <div class="step"><strong>4 独立核验</strong><span>另一条路线重算</span></div>
+      <div class="step"><strong>5 场景编译</strong><span>统一 Scene JSON</span></div>
+      <div class="step"><strong>6 交互渲染</strong><span>离线 HTML + 记录</span></div>
     </div>
-    <div class="callout warn"><strong>诚实边界：</strong>系统保证有限集合题里的可计算结果被精确复算；它不宣称能自动证明任意集合论命题，也不处理无限集/区间的全部语义（本版只覆盖有限集合与已列出的题型）。</div>
+    <h3>七道防线</h3>
+    <table>
+      <tr><th>防线</th><th>做什么</th></tr>
+      <tr><td>路由边界</td><td>关键词打分选技能；没有匹配就明确拒绝，不硬画</td></tr>
+      <tr><td>参数 schema</td><td>只抽声明过的参数；越界夹取，失败回退并给出警告</td></tr>
+      <tr><td>场景协议</td><td>检查类型、字段、范围、维度；不通过不进入渲染</td></tr>
+      <tr><td>确定性内核</td><td>矩阵、最优化与曲面量用解析公式和数值算法</td></tr>
+      <tr><td>独立核验器</td><td>不把场景里的 expected 当答案，重新算一遍</td></tr>
+      <tr><td>渲染器只读</td><td>渲染层只读已核验 Scene，不参与数学判断</td></tr>
+      <tr><td>失败关闭</td><td>核验不过，不生成正式 HTML；只写运行记录并报错</td></tr>
+    </table>
+    <div class="callout ok">
+      <strong>结果四档：</strong>
+      <span class="badge green">已核验</span>
+      <span class="badge blue">数值核验</span>
+      <span class="badge blue">待复核</span>
+      <span class="badge red">失败</span>
+      &nbsp;当前 159 个自动化测试全部通过。
+    </div>
   </section>
 
-  <section id="通用">
-    <div class="secnum">07 · WHY NOT THREE EXAMPLES</div>
-    <h2>为什么不是三个例题？</h2>
-    <p>因为代码里没有“交集页面”“补集页面”“幂集页面”这样的三份东西。只有：</p>
+  <section id="modes">
+    <div class="secnum">03 · TWO MODES</div>
+    <h2>两档渲染：简略 / 精致</h2>
+    <p>同一份场景 JSON 可以出两种页面。默认精致；只有明确说“简略 / 快速 / 简单 / 轻量”才切到简略。</p>
+    <table>
+      <tr><th></th><th>简略版</th><th>精致版（默认）</th></tr>
+      <tr><td>适合</td><td>课堂投屏、快速看一眼</td><td>讲解、自学、讨论班</td></tr>
+      <tr><td>主图形</td><td>保留</td><td>保留</td></tr>
+      <tr><td>动画</td><td>播放 / 暂停、进度条、当前时刻</td><td>播放 / 暂停、进度条、当前时刻</td></tr>
+      <tr><td>文字 / 核验面板</td><td>隐藏</td><td>完整保留</td></tr>
+      <tr><td>参数滑块 / 高级控件</td><td>隐藏</td><td>保留</td></tr>
+      <tr><td>主题</td><td>固定暗色，隐藏切换按钮</td><td>暗色 / 亮色一键切换</td></tr>
+    </table>
+    <div class="callout info">
+      <strong>简略版不是“删掉动画”。</strong>动画是内容，不是装饰：主图形、播放/暂停、进度条和当前时刻读数都保留；
+      只把讲解面板、参数与主题按钮收起来。亮色属于精致版。
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="secnum">04 · SKILLS &amp; DEMOS</div>
+    <h2>能力与示例</h2>
+    <p>Agent 先按请求路由到 Skill，再计算、核验、渲染；没有匹配就明确拒绝，不硬套模板。</p>
+    <table>
+      <tr><th>Skill</th><th>能做什么</th><th>边界</th></tr>
+      <tr><td>线性变换</td><td>2×2 实矩阵、行列式、特征方向、面积缩放</td><td>高维 / 非线性不支持</td></tr>
+      <tr><td>最速下降</td><td>二次目标 + 精确线搜索，锯齿路径与严格正交</td><td>固定步长 / 非二次 / 高维未覆盖</td></tr>
+      <tr><td>牛顿法</td><td>二次型上一步收敛，对比曲率方向</td><td>非二次 / 非正定 / 线搜索未覆盖</td></tr>
+      <tr><td>水平集</td><td>双高斯谷曲面上的等高线、截线、数值参数化</td><td>固定曲面，C 过大可能出窗</td></tr>
+      <tr><td>最优化 FONC</td><td>椭圆边界上的可行方向锥与一阶必要条件</td><td>角点 / 多约束 / 二阶条件未覆盖</td></tr>
+      <tr><td>微分几何</td><td>螺旋面 ↔ 悬链面等距变形，E/G/F/H 核验</td><td>仅此经典族，不证明任意命题</td></tr>
+      <tr><td>拓扑曲面</td><td>Klein 瓶、Möbius 带、环面、球面；χ / 可定向性</td><td>教学示意，不替代拓扑证明</td></tr>
+      <tr><td>黎曼几何</td><td>球面纬线平行移动、Holonomy、解析 × RK4</td><td>一般曲面 / 联络未覆盖</td></tr>
+    </table>
+    <h3>精选演示</h3>
+    <div class="demo">
+      <a href="docs/demo/最速下降.html"><img src="docs/截图/画廊_最速下降.webp" alt="最速下降"><div class="body"><h3>最速下降</h3><p>等高线上的锯齿路径；相邻两段严格正交。</p></div></a>
+      <a href="docs/demo/牛顿法.html"><img src="docs/截图/画廊_牛顿法.webp" alt="牛顿法"><div class="body"><h3>牛顿法</h3><p>牛顿方向与最速下降方向的曲率对比。</p></div></a>
+      <a href="docs/demo/微分几何.html"><img src="docs/截图/画廊_微分几何.webp" alt="微分几何"><div class="body"><h3>微分几何</h3><p>螺旋面 ↔ 悬链面：等距变形与极小曲面。</p></div></a>
+    </div>
+    <p style="margin-top:12px">更多演示见 <a href="docs/index.html">在线画廊</a>；缩略图可切暗 / 亮。</p>
+  </section>
+
+  <section id="design">
+    <div class="secnum">05 · DESIGN</div>
+    <h2>统一配色</h2>
+    <p>主数据一个主色，次要数据降一级，强调色只给第二组，红色只给梯度，平面永远是白色玻璃面。</p>
+    <h3>亮色 · NPG / 顶刊学术风</h3>
+    <div class="swatches">
+      <span class="sw"><i style="background:#f7f8fa"></i>纸白 #F7F8FA</span>
+      <span class="sw"><i style="background:#3c5488"></i>深蓝 · 主数据</span>
+      <span class="sw"><i style="background:#4dbbd5"></i>青蓝 · 次数据</span>
+      <span class="sw"><i style="background:#00a087"></i>青绿 · 强调</span>
+      <span class="sw"><i style="background:#b2182b"></i>砖红 · 梯度</span>
+      <span class="sw"><i style="background:#ffffff"></i>白 · 平面</span>
+    </div>
+    <h3>暗色 · 课堂投屏</h3>
+    <div class="swatches">
+      <span class="sw"><i style="background:#080c12"></i>深底</span>
+      <span class="sw"><i style="background:#59e3ff"></i>荧光蓝 · 主数据</span>
+      <span class="sw"><i style="background:#49e0c2"></i>青绿 · 次数据</span>
+      <span class="sw"><i style="background:#8fc7ff"></i>浅蓝 · 方向</span>
+      <span class="sw"><i style="background:#c400ff"></i>艳紫 · 强调</span>
+      <span class="sw"><i style="background:#ff6b6b"></i>红 · 梯度</span>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card">
+        <h3>亮色硬约束</h3>
+        <ul>
+          <li>纸白底、白面板；不用米黄、奶油色。</li>
+          <li>深蓝主数据；青蓝 / 灰蓝降一级。</li>
+          <li>青绿压在蓝场上必须加白色描边。</li>
+          <li>禁止橙、金、棕、紫。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>暗色硬约束</h3>
+        <ul>
+          <li>深底；平面 / 截切面用白色玻璃面。</li>
+          <li>荧光蓝或青绿选一个主色。</li>
+          <li>浅蓝给次要方向；艳紫只做强调。</li>
+          <li>红色只给梯度、下降或错误。</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:12px">完整规范见 <a href="智能体架构/设计系统_配色.md">智能体架构/设计系统_配色.md</a>。</p>
+  </section>
+
+  <section id="start">
+    <div class="secnum">06 · QUICK START</div>
+    <h2>快速开始</h2>
+    <p>只看现成 HTML 不需要安装任何东西；要生成新图才需要 <strong>Python 3.10+</strong>，且不需要任何第三方库。</p>
+    <div class="pre"><b>git clone</b> https://github.com/nihao654/math-motion-agent.git
+<b>cd</b> math-motion-agent
+
+:: 生成一张最速下降路径图（精致版，默认）
+<b>py</b> 智能体架构\运行智能体.py "画一张最速下降法的二维路径图"
+
+:: 简略版：一屏只留图形和动画
+<b>py</b> 智能体架构\运行智能体.py "画一张最速下降法的二维路径图，简略版"
+
+:: 跑全部测试
+<b>py</b> 测试文件\运行测试.py</div>
+    <p style="margin-top:12px">产物写在 <code>输出/</code> 下，双击 HTML 即可离线打开。也可以直接双击 <code>启动示例.bat</code>，运行 12 张精选图型示例。</p>
+  </section>
+
+  <section id="tree">
+    <div class="secnum">07 · TREE</div>
+    <h2>目录结构</h2>
+    <table>
+      <tr><th>路径</th><th>作用</th></tr>
+      <tr><td><code>智能体架构/运行智能体.py</code></td><td>命令行入口：跑精选示例或单个请求</td></tr>
+      <tr><td><code>智能体架构/渲染场景.py</code></td><td>只写 Scene JSON 就能出图</td></tr>
+      <tr><td><code>智能体架构/图型注册表.py</code></td><td>场景类型 → 适配器 → 通用引擎</td></tr>
+      <tr><td><code>智能体架构/适配_二维.py / 适配_三维.py</code></td><td>新数学结构的适配函数</td></tr>
+      <tr><td><code>智能体架构/预设曲面.py</code></td><td>三维参数曲面白名单</td></tr>
+      <tr><td><code>智能体架构/设计系统_配色.md</code></td><td>暗色 / 亮色角色表与硬规则</td></tr>
+      <tr><td><code>docs/demo/</code></td><td>14 张可直接打开的演示页</td></tr>
+      <tr><td><code>docs/截图/</code></td><td>画廊缩略图（暗色 + 亮色）</td></tr>
+      <tr><td><code>测试文件/运行测试.py</code></td><td>159 个回归测试</td></tr>
+    </table>
+    <div class="callout info">
+      <strong>扩展一张新图：</strong>先跑
+      <code>py 智能体架构\查文件.py "你的请求" --任务 加图型 --上下文</code>，
+      再用 <code>新建图型.py</code> 生成骨架；新增图型优先只写 JSON。
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="secnum">08 · LIMITS</div>
+    <h2>已知边界</h2>
     <ul>
-      <li>一份 <code>集合运算.py</code>：解析定义、表达式、运算；</li>
-      <li>一份 <code>渲染_集合.py</code>：五种图型共用；</li>
-      <li>一份 <code>核验_集合.py</code>：所有题型共用。</li>
+      <li>不是定理证明器；只保证技能声明范围内、关键结论可核验。</li>
+      <li>自然语言解析是规则 + 表达式语法，不是任意语义理解。</li>
+      <li>三维渲染用画家算法，不是光栅化，复杂曲面可能有遮挡顺序问题。</li>
+      <li>模型通路已预留但未接线：设置 <code>LLM_API_KEY</code> 目前不会产生效果。</li>
+      <li>空间解析几何的二次曲面（如单叶双曲面直母线）尚在扩展路线中。</li>
+      <li>当前画廊精选 14 类课堂图型；任意新图型仍需增加适配函数或锦囊。</li>
     </ul>
-    <p>换题时变的是解析结果和 Scene JSON，渲染框架与核验规则不变。这些示例覆盖了并、交、差、补、对称差、幂集、笛卡尔积、关系、子集、三集合和德摩根；再加一种运算，主要是扩解析器和图型规则。</p>
-    <div class="callout info"><strong>限制也要说清楚：</strong>当前支持的是有限集合与已定义语法；不是“任意自然语言都能懂”。无法解析时会明确报错，而不是硬编一个图。</div>
   </section>
 
-  <section id="运行">
-    <div class="secnum">08 · HOW TO RUN</div>
-    <h2>怎么运行</h2>
-    <div class="pre">cd 看见变换智能体
-
-# 跑全部示例，生成 输出/ 下的 HTML
-py 智能体架构\运行智能体.py
-
-# 跑单个集合题
-py 智能体架构\运行智能体.py "A={1,2,3}, B={2,3,4}，求 A∩B"
-
-# 跑全部测试
-py 测试文件\运行测试.py</div>
-    <p>默认使用模拟/规则模式，不需要 API key；设置 <code>LLM_API_KEY</code>、<code>LLM_MODEL</code>、<code>LLM_BASE_URL</code> 可接真实模型，但集合计算、渲染和独立核验不交给模型。</p>
-    <table>
-      <tr><th>输出</th><th>内容</th></tr>
-      <tr><td><code>展示素材/应用/*.html</code></td><td>四页动态演示（FONC / 水平集 / 最速下降 / 牛顿法）</td></tr>
-      <tr><td><code>输出/*.json</code></td><td>已核验的 Scene JSON 示例</td></tr>
-      <tr><td><code>输出/运行记录.json</code></td><td>运行记录（运行时生成，不入库）</td></tr>
-    </table>
+  <section id="license">
+    <div class="secnum">09 · LICENSE</div>
+    <h2>许可证</h2>
+    <p>MIT。单文件、零依赖、可离线打开；保留中文文件名与中文标识符。</p>
+    <p><a href="docs/index.html">← 回到在线画廊</a> · <a href="README.md">README</a></p>
   </section>
 
-  <section id="边界">
-    <div class="secnum">09 · LIMITS</div>
-    <h2>局限与下一步</h2>
-    <table>
-      <tr><th>当前限制</th><th>下一步</th></tr>
-      <tr><td>只支持有限集合；区间/无限集合未完整支持</td><td>加数轴/区间题型</td></tr>
-      <tr><td>自然语言解析是规则+表达式语法，不是任意语义</td><td>接真实 LLM 做语义解析，但仍走 Scene 协议 + 核验</td></tr>
-      <tr><td>维恩图最多 3 个集合</td><td>4 集合用元素卡片/区域矩阵</td></tr>
-      <tr><td>动画/证明步骤不是集合题重点</td><td>如需证明步骤，可复用微分几何的“步骤-图形同步”框架</td></tr>
-      <tr><td>没有 OCR/PDF 读题</td><td>后续接 PDF/OCR，并标注文字质量</td></tr>
-    </table>
-    <div class="callout risk"><strong>边界说明：</strong>“我保证的是有限集合题里的解析结果、集合运算结果和图型一致性；我不宣称能自动证明任意集合论命题，也不把‘看起来对’说成‘已证明’。”</div>
-  </section>
-
-  <footer class="footer">
-    <p>看见变换智能体 · 项目导览</p>
-    <p>本页由项目自身生成；截图与核验数字来自当前运行结果。</p>
+  <footer>
+    看见变换智能体 · 把数学结构编译成可交互的 HTML<br>
+    Math Motion · 14 selected demos · 159 tests · MIT
   </footer>
 </div>
-<script>
-const 主题按钮 = document.getElementById("themeToggle");
-const 保存主题 = localStorage.getItem("mm-set-guide-theme");
-if (保存主题 === "dark") {
-  document.body.classList.add("dark");
-  主题按钮.textContent = "亮色";
-}
-主题按钮.addEventListener("click", () => {
-  const 现在是暗色 = document.body.classList.toggle("dark");
-  主题按钮.textContent = 现在是暗色 ? "亮色" : "暗色";
-  localStorage.setItem("mm-set-guide-theme", 现在是暗色 ? "dark" : "light");
-});
-</script>
-<script>document.body.classList.add('dark');</script>
 </body>
 </html>

@@ -94,7 +94,8 @@ def 构建场景(参数: dict[str, Any]) -> dict[str, Any]:
         "curveUMin": 曲线U最小,
         "curveUMax": 曲线U最大,
         "steps": 证明步骤,
-        "colors": {"helicoid": "#2cc9b8", "catenoid": "#7a9cff"},
+        "colors": {"helicoid": "#59e3ff", "catenoid": "#8fc7ff"},
+        "light_colors": {"helicoid": "#8fd0df", "catenoid": "#9aa9c4"},
         "theme": 参数.get("theme", 默认主题),
         "expected": {
             "E": f["E"], "F": f["F"], "G": f["G"],

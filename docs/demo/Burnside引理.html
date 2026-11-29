@@ -10,27 +10,29 @@
   --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
   --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
   --accent:#59e3ff; --accent-soft:rgba(89,227,255,.12);
-  --cyan:#59e3ff; --red:#ff6b6b; --ok:#49e0c2; --bad:#f87171;
+  --cyan:#59e3ff; --red:#ff6b6b; --ok:#49e0c2; --bad:#ff6b6b;
   --teal:#49e0c2; --teal-soft:rgba(73,224,194,.12);
-  --amber:#ffffff; --amber-soft:rgba(255,255,255,.12);
+  --amber:#c400ff; --amber-soft:rgba(196,0,255,.12);
   --grad:#ff6b6b; --tan:#8fc7ff;
-  --omega:#59e3ff; --x1:#f87171; --x2:#49e0c2;
-  --glow-1:rgba(196,0,255,.07); --glow-2:rgba(89,227,255,.07);
-  --canvas-glow:rgba(89,227,255,.05);
+  --omega:#59e3ff; --x1:#ff6b6b; --x2:#49e0c2;
+  --glow-1:rgba(89,227,255,.07); --glow-2:rgba(196,0,255,.06);
+  --canvas-glow:rgba(73,224,194,.04);
   --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
 }
+/* 学术亮色：纸白底、NPG 深蓝主数据、青绿支持、灰蓝次组、砖红梯度。
+   参考 Nature 系期刊常用的 NPG/ggsci 色板，去掉橙、棕、黄、紫。 */
 [data-theme="light"]{
-  --bg:#f5f1e7; --panel:#fbf8f1; --panel-2:#f3eee3;
-  --ink:#1d2937; --muted:#5d6b7c; --dim:#7c8796; --line:rgba(47,63,80,.15);
-  --accent:#b45309; --accent-soft:rgba(180,83,9,.10);
-  --cyan:#0f6f9e; --red:#c0392b; --ok:#0e8a66; --bad:#c0392b;
-  --teal:#0e8a7a; --teal-soft:rgba(14,138,122,.10);
-  --amber:#a16207; --amber-soft:rgba(161,98,7,.10);
-  --grad:#c0392b; --tan:#2563eb;
-  --omega:#1f6f9e; --x1:#c0392b; --x2:#0e8a66;
-  --glow-1:rgba(180,83,9,.08); --glow-2:rgba(15,111,158,.06);
-  --canvas-glow:rgba(180,83,9,.04);
-  --halo:#f5f1e7; --shadow:0 24px 60px rgba(60,45,25,.12);
+  --bg:#f7f8fa; --panel:#ffffff; --panel-2:#f1f4f7;
+  --ink:#17222e; --muted:#556675; --dim:#8493a3; --line:rgba(23,34,46,.14);
+  --accent:#3c5488; --accent-soft:rgba(60,84,136,.10);
+  --cyan:#4dbbd5; --red:#b2182b; --ok:#00a087; --bad:#b2182b;
+  --teal:#00a087; --teal-soft:rgba(0,160,135,.10);
+  --amber:#00a087; --amber-soft:rgba(0,160,135,.10);
+  --grad:#b2182b; --tan:#4dbbd5;
+  --omega:#3c5488; --x1:#b2182b; --x2:#00a087;
+  --glow-1:rgba(60,84,136,.04); --glow-2:rgba(0,160,135,.03);
+  --canvas-glow:rgba(60,84,136,.03);
+  --halo:#f7f8fa; --shadow:0 10px 30px rgba(23,34,46,.07);
 }
 
 
@@ -50,6 +52,7 @@ body::before{
   background-image:radial-gradient(var(--line) .6px, transparent .6px);
   background-size:26px 26px; mask-image:linear-gradient(to bottom, #000, transparent 72%);
 }
+[data-theme="light"] body::before{opacity:.10}
 .wrap{max-width:1460px; margin:0 auto; padding:30px 26px 60px; position:relative}
 .top{display:flex; justify-content:space-between; gap:24px; align-items:flex-start; margin-bottom:22px}
 .kicker{font-size:12px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; margin-bottom:10px}
@@ -295,27 +298,6 @@ html[data-mode="简略"], html[data-mode="简略"] body{
 @media(max-width:1400px){.伯恩赛德页{grid-template-columns:480px 480px;justify-content:center}.讲解侧栏{grid-column:1/3;grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1060px){.伯恩赛德页{grid-template-columns:1fr}.画布卡{justify-self:center}.双播放条{grid-column:1}.讲解侧栏{grid-column:1;grid-template-columns:1fr}}
 </style>
-
-<style id="统一设计">
-html[data-theme="dark"]{
-  --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
-  --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
-  --accent:#59e3ff; --accent-soft:rgba(89,227,255,.12);
-  --cyan:#59e3ff; --red:#ff6b6b; --ok:#49e0c2; --bad:#ff6b6b;
-  --teal:#49e0c2; --teal-soft:rgba(73,224,194,.12);
-  --amber:#ffffff; --amber-soft:rgba(255,255,255,.12);
-  --grad:#ff6b6b; --tan:#8fc7ff;
-  --omega:#59e3ff; --x1:#ff6b6b; --x2:#49e0c2;
-  --purple:#c400ff; --purple-deep:#7618a8;
-  --plane:#ffffff; --plane-fill:rgba(255,255,255,.05);
-  --plane-line:rgba(255,255,255,.52); --plane-grid:rgba(255,255,255,.12);
-  --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
-  --glow-1:rgba(73,224,194,.08); --glow-2:rgba(196,0,255,.06);
-  --canvas-glow:rgba(73,224,194,.04);
-}
-html[data-theme="dark"] .theme-btn,
-html[data-theme="dark"] #themeBtn{display:none!important}
-</style>
 </head>
 <body>
 <div class="wrap">
@@ -325,7 +307,7 @@ html[data-theme="dark"] #themeBtn{display:none!important}
       <h1>近世代数 · Burnside 引理：平面 D4 vs 立体 A4</h1>
       <p class="sub" id="subtitle">D4 与 A4 都作用在 4 个顶点上；右侧点击每个群元素，观察着色被怎样置换，并用 Burnside 求和。</p>
     </div>
-    <div class="top-actions"><a class="nav-btn" href="../index.html">返回画廊 →</a><button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button></div>
+    <div class="top-actions"><a class="nav-btn" href="../项目导览.html">项目导览 →</a><button class="theme-btn 主题按钮" id="themeBtn" type="button">☀ 亮色</button></div>
   </header>
 <main class="伯恩赛德页">
     <section class="画布卡">
@@ -821,7 +803,7 @@ const rc = document.getElementById("rightCanvas"), rctx = rc.getContext("2d");
 const btn = document.getElementById("playBtn"), bar = document.getElementById("progress"), out = document.getElementById("progressOut");
 const kRange = document.getElementById("kRange"), kOut = document.getElementById("kOut");
 const stepInfo = document.getElementById("stepInfo"), burnsideInfo = document.getElementById("burnsideInfo");
-const PALETTE = ["#59e3ff", "#59e3ff", "#49e0c2", "#c400ff"];
+const PALETTE = ["#59e3ff", "#49e0c2", "#c400ff", "#8fc7ff"];
 let step = 0, progress = 0, playing = false, raf = 0, last = 0, k = 2;
 const cam = { yaw: 0.65, pitch: 0.38, zoom: 1.18 };
 const R3 = Math.max(...R.顶点.map(v => Math.hypot(v[0], v[1], v[2]))) || 1.6;
@@ -1018,8 +1000,9 @@ rc.addEventListener("pointermove", e => {
 const end = () => { rc._drag = null; };
 rc.addEventListener("pointerup", end); rc.addEventListener("pointercancel", end);
 rc.addEventListener("wheel", e => { e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * .0012), .55, 2.2); 画(); }, {passive:false});
-const S = { theme: "dark" };
+const S = { theme: new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark" };
 应用主题(S, document.getElementById("themeBtn"));
+颜色缓存 = {};
 绑定主题(document.getElementById("themeBtn"), S, () => { 颜色缓存 = {}; 画(); });
 建步骤按钮();
 画(); 更新信息();

@@ -1,10 +1,27 @@
 {
   "schema_version": "1.0",
   "type": "topology_surface_3d",
-  "title": "拓扑实验室：Möbius 带、环面与球面",
-  "subtitle": "拖动旋转、滚轮缩放；点“沿中线走一圈”观察 Möbius 带的法向量如何反向。 曲面由参数方程在本地生成，帧不经过模型。",
+  "title": "拓扑实验室：Klein 瓶、Möbius 带、环面与球面",
+  "subtitle": "拖动旋转、滚轮缩放；点“沿回路走一圈”观察 Klein 瓶的法向量如何反向。 曲面由参数方程在本地生成，帧不经过模型。",
   "default": "mobius",
   "surfaces": {
+    "klein": {
+      "kind": "klein",
+      "label": "Klein 瓶",
+      "R": 2.2,
+      "uSegments": 112,
+      "vSegments": 48,
+      "color": "#c400ff",
+      "lightColor": "#c3cbd8",
+      "facts": {
+        "chi": "0",
+        "orientable": "否",
+        "boundary": "0",
+        "genus": "—（非定向）"
+      },
+      "caption": "Klein 瓶：闭曲面，χ=0，不可定向；沿闭合回路走一圈，法向量会反向——它只有一个面。",
+      "description": "3D 里的 Klein 瓶必然自交；这是 figure-8 浸入。点“沿回路走一圈”，看红色法向量回到起点后指向相反方向。"
+    },
     "mobius": {
       "kind": "mobius",
       "label": "Möbius 带",
@@ -12,7 +29,8 @@
       "w": 0.82,
       "uSegments": 96,
       "vSegments": 12,
-      "color": "#2cc9b8",
+      "color": "#59e3ff",
+      "lightColor": "#9fd3e3",
       "facts": {
         "chi": "0",
         "orientable": "否",
@@ -29,7 +47,8 @@
       "r": 0.72,
       "uSegments": 72,
       "vSegments": 28,
-      "color": "#7a9cff",
+      "color": "#8fc7ff",
+      "lightColor": "#aebdd8",
       "facts": {
         "chi": "0",
         "orientable": "是",
@@ -37,7 +56,7 @@
         "genus": "1"
       },
       "caption": "环面：可定向，χ=0；经线和纬线是两条不同的非收缩闭曲线。",
-      "description": "甜甜圈表面。它有一个洞，亏格 1；金色/青色曲线是经线和纬线。"
+      "description": "甜甜圈表面。它有一个洞，亏格 1；青蓝/青绿曲线是经线和纬线。"
     },
     "sphere": {
       "kind": "sphere",
@@ -45,7 +64,8 @@
       "radius": 2.05,
       "uSegments": 40,
       "vSegments": 32,
-      "color": "#e0a84e",
+      "color": "#49e0c2",
+      "lightColor": "#b7e1d6",
       "facts": {
         "chi": "2",
         "orientable": "是",
@@ -58,5 +78,6 @@
   },
   "theme": "dark",
   "euler_formula": "χ = V − E + F",
-  "notes": "网格只用于可视化；χ、可定向性、边界数都是拓扑不变量。动画用于建立直觉，不代替拓扑学证明。"
+  "notes": "网格只用于可视化；χ、可定向性、边界数都是拓扑不变量。动画用于建立直觉，不代替拓扑学证明。",
+  "渲染档位": "精致"
 }

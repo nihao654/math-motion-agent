@@ -11,7 +11,8 @@
       "R": 2.2,
       "uSegments": 112,
       "vSegments": 48,
-      "color": "#c084fc",
+      "color": "#c400ff",
+      "lightColor": "#c3cbd8",
       "facts": {
         "chi": "0",
         "orientable": "否",
@@ -28,7 +29,8 @@
       "w": 0.82,
       "uSegments": 96,
       "vSegments": 12,
-      "color": "#2cc9b8",
+      "color": "#59e3ff",
+      "lightColor": "#9fd3e3",
       "facts": {
         "chi": "0",
         "orientable": "否",
@@ -45,7 +47,8 @@
       "r": 0.72,
       "uSegments": 72,
       "vSegments": 28,
-      "color": "#7a9cff",
+      "color": "#8fc7ff",
+      "lightColor": "#aebdd8",
       "facts": {
         "chi": "0",
         "orientable": "是",
@@ -53,7 +56,7 @@
         "genus": "1"
       },
       "caption": "环面：可定向，χ=0；经线和纬线是两条不同的非收缩闭曲线。",
-      "description": "甜甜圈表面。它有一个洞，亏格 1；金色/青色曲线是经线和纬线。"
+      "description": "甜甜圈表面。它有一个洞，亏格 1；青蓝/青绿曲线是经线和纬线。"
     },
     "sphere": {
       "kind": "sphere",
@@ -61,7 +64,8 @@
       "radius": 2.05,
       "uSegments": 40,
       "vSegments": 32,
-      "color": "#e0a84e",
+      "color": "#49e0c2",
+      "lightColor": "#b7e1d6",
       "facts": {
         "chi": "2",
         "orientable": "是",

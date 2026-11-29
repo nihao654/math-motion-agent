@@ -20,25 +20,24 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <title>__TITLE__</title>
 <style>
   :root{
-    --bg:#060b14;--panel:#0d1728;--panel2:#0e1728;--line:#1d2d47;
-    --text:#dbe7ff;--muted:#8297b8;--ink:#f5f9ff;--blue:#7a9cff;
-    --teal:#62f5e4;--gold:#f0c15a;--red:#ff7b72;--green:#7ee2a8;
+    --bg:#080c12;--panel:#101923;--panel2:#0c141d;--line:rgba(148,163,184,.16);
+    --text:#e9f0f8;--muted:#93a4b8;--ink:#f5f9ff;--blue:#8fc7ff;
+    --teal:#59e3ff;--gold:#c400ff;--red:#ff6b6b;--green:#49e0c2;
   }
   body.light{
-    --bg:#f4f7fb;--panel:#ffffff;--panel2:#f7faff;--line:#dce4ef;
-    --text:#263449;--muted:#617087;--ink:#16243a;--blue:#3157a4;
-    --teal:#0f766e;--gold:#b7791f;--red:#c2413b;--green:#24734f;
+    --bg:#f7f8fa;--panel:#ffffff;--panel2:#f1f4f7;--line:#d7dfe7;
+    --text:#1b2733;--muted:#556675;--ink:#111c28;--blue:#4dbbd5;
+    --teal:#3c5488;--gold:#007a68;--red:#b2182b;--green:#007a68;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
     font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.6;
     transition:background .2s,color .2s}
   header{padding:22px 28px 14px;border-bottom:1px solid var(--line);
-    background:radial-gradient(ellipse at 15% 0%,rgba(44,201,184,.16),transparent 55%),
-               radial-gradient(ellipse at 90% 10%,rgba(122,156,255,.14),transparent 50%),#07101d;
+    background:radial-gradient(ellipse at 15% 0%,rgba(89,227,255,.10),transparent 55%),
+               radial-gradient(ellipse at 90% 10%,rgba(196,0,255,.08),transparent 50%),#07101d;
     color:#fff}
-  body.light header{background:radial-gradient(ellipse at 15% 0%,rgba(22,124,128,.10),transparent 55%),
-               radial-gradient(ellipse at 90% 10%,rgba(49,87,164,.10),transparent 50%),#f8fbff}
+  body.light header{background:#ffffff;border-bottom:1px solid var(--line)}
   .header-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
   .eyebrow{font-size:11px;letter-spacing:.2em;color:#9fe8dd;font-weight:800}
   body.light .eyebrow{color:var(--teal)}
@@ -68,8 +67,8 @@ _TEMPLATE = r"""<!DOCTYPE html>
   button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
     padding:7px 13px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
   button:hover{border-color:var(--teal);color:var(--teal)}
-  button.primary{background:rgba(98,245,228,.13);border-color:rgba(98,245,228,.55);color:var(--teal)}
-  body.light button.primary{background:rgba(15,118,110,.09)}
+  button.primary{background:rgba(89,227,255,.13);border-color:rgba(89,227,255,.55);color:var(--teal)}
+  body.light button.primary{background:rgba(0,114,178,.09)}
   input[type=range]{accent-color:var(--teal)}
   .lat{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
   .lat input{width:130px}
@@ -170,13 +169,13 @@ const FOCAL = 6.5, CAM = 8.0;
 const THEMES = {
   dark:{
     bg0:"#050a12", bg1:"#0b1422", grid:"rgba(150,190,230,.32)", gridBack:"rgba(150,190,230,.12)",
-    silhouette:"rgba(44,201,184,.20)", latitude:"#f0c15a", trail:"#62f5e4",
-    rim:"rgba(98,245,228,.35)", vector:"#ff7b72", ghost:"rgba(200,220,255,.35)", text:"#dbe7ff", muted:"#8297b8"
+    silhouette:"rgba(73,224,194,.20)", latitude:"#c400ff", trail:"#59e3ff",
+    rim:"rgba(89,227,255,.35)", vector:"#ff6b6b", ghost:"rgba(200,220,255,.35)", text:"#e9f0f8", muted:"#93a4b8"
   },
   light:{
-    bg0:"#f8fbff", bg1:"#eaf2fa", grid:"rgba(49,87,164,.32)", gridBack:"rgba(49,87,164,.12)",
-    silhouette:"rgba(15,118,110,.14)", latitude:"#b7791f", trail:"#0f766e",
-    rim:"rgba(15,118,110,.30)", vector:"#c2413b", ghost:"rgba(60,80,110,.35)", text:"#263449", muted:"#617087"
+    bg0:"#ffffff", bg1:"#f8fbfd", grid:"rgba(23,34,46,.24)", gridBack:"rgba(23,34,46,.10)",
+    silhouette:"rgba(60,84,136,.14)", latitude:"#007a68", trail:"#3c5488",
+    rim:"rgba(60,84,136,.30)", vector:"#b2182b", ghost:"rgba(60,80,110,.35)", text:"#1b2733", muted:"#556675"
   }
 };
 let theme = new URLSearchParams(location.search).get("theme") || SCENE.theme || "dark";

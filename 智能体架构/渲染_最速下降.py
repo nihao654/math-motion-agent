@@ -35,6 +35,8 @@ def render_descent_html(scene: dict[str, Any], 档位: str = "精致") -> str:
         脚本=_脚本,
         场景=scene,
         档位=档位,
+        扩展变量="""html[data-theme="dark"]{--path-color:#59e3ff;--path-soft:rgba(89,227,255,.18)}
+html[data-theme="light"]{--path-color:#00a087;--path-soft:rgba(0,160,135,.18)}""",
         页脚=(
             "由「看见变换智能体」的 <b>最速下降</b> 技能编译：Scene JSON → 本地渲染 → 独立核验。<br>"
             "路径、等高线、直角与读数都由同一套二次函数几何实时计算。"
@@ -57,7 +59,7 @@ _主体 = r"""<main class="app">
           </div>
         </div>
         <div class="canvas-wrap"><canvas id="surface3d" width="1000" height="560" aria-label="抛物曲面、等高线与曲面上的最速下降路径"></canvas></div>
-        <div class="caption" id="caption3d">曲面 z=f(x₁,x₂) 是椭圆抛物面；等高线是水平切片；橙色曲线是曲面上的最速下降路径；竖直虚线把它投影到 z=0 平面。</div>
+        <div class="caption" id="caption3d">曲面 z=f(x₁,x₂) 是椭圆抛物面；等高线是水平切片；高亮曲线是曲面上的最速下降路径；竖直虚线把它投影到 z=0 平面。</div>
       </section>
 
       <section class="card stage">
@@ -73,7 +75,7 @@ _主体 = r"""<main class="app">
         <div class="canvas-wrap"><canvas id="path2d" width="1000" height="580" aria-label="等高线与最速下降折线"></canvas></div>
         <div class="caption" id="caption"></div>
         <div class="legend">
-          <span><i class="swatch" style="background:var(--accent)"></i>最速下降路径</span>
+          <span><i class="swatch" style="background:var(--path-color)"></i>最速下降路径</span>
           <span><i class="swatch" style="background:var(--cyan)"></i>等高线 C₀>C₁>…</span>
           <span><i class="swatch" style="background:var(--red)"></i>∇f（法向）</span>
           <span><i class="dot-sw" style="background:var(--ink)"></i>x* 目标</span>
@@ -210,7 +212,7 @@ const S = {
   grads: true,
   rights: true,
   levelLabels: true,
-  theme: scene.theme || "dark",
+  theme: new URLSearchParams(location.search).get("theme") || scene.theme || "dark",
   raf: 0,
   last: 0
 };
@@ -253,22 +255,28 @@ let path = computePath();
 
 const PAL = {
   dark:{
-    plotBg:"rgba(8,14,22,.35)", low:[10,30,48], mid:[26,98,120], high:[210,155,70],
+    plotBg:"rgba(8,14,22,.35)", low:[12,45,80], mid:[52,150,170], high:[118,24,168],
     grid:"rgba(148,163,184,.13)", axis:"rgba(148,163,184,.35)",
     level:"rgba(225,240,250,.55)", levelStrong:"rgba(235,248,255,.8)",
-    path:"#ffb454", pathFaint:"rgba(255,180,84,.24)", grad:"#ff6b6b",
+    path:"#59e3ff", pathFaint:"rgba(89,227,255,.24)", grad:"#ff6b6b",
     tangent:"rgba(220,238,250,.45)", right:"rgba(235,248,255,.85)",
     ink:"#e9f0f8", muted:"#93a4b8", dim:"#6b7c91", halo:"#080c12",
-    target:"#e9f0f8", point:"#ffb454"
+    target:"#e9f0f8", point:"#59e3ff",
+    planeFill:"rgba(255,255,255,.05)", planeLine:"rgba(255,255,255,.52)",
+    planeGrid:"rgba(255,255,255,.12)", mesh:"rgba(255,255,255,.07)",
+    pointGlow:"rgba(89,227,255,.20)"
   },
   light:{
-    plotBg:"rgba(255,252,245,.5)", low:[240,248,250], mid:[120,195,200], high:[205,145,60],
-    grid:"rgba(47,63,80,.10)", axis:"rgba(47,63,80,.35)",
-    level:"rgba(30,60,80,.42)", levelStrong:"rgba(20,45,65,.75)",
-    path:"#b45309", pathFaint:"rgba(180,83,9,.22)", grad:"#c0392b",
-    tangent:"rgba(30,60,80,.38)", right:"rgba(20,45,65,.8)",
-    ink:"#1d2937", muted:"#5d6b7c", dim:"#7c8796", halo:"#f5f1e7",
-    target:"#1d2937", point:"#b45309"
+    plotBg:"rgba(255,255,255,.55)", low:[236,242,247], mid:[96,186,211], high:[92,116,158],
+    grid:"rgba(23,34,46,.10)", axis:"rgba(23,34,46,.32)",
+    level:"rgba(35,55,75,.42)", levelStrong:"rgba(20,40,60,.78)",
+    path:"#00a087", pathFaint:"rgba(0,160,135,.24)", grad:"#b2182b",
+    tangent:"rgba(35,55,75,.36)", right:"rgba(20,40,60,.80)",
+    ink:"#17222e", muted:"#556675", dim:"#8493a3", halo:"#f7f8fa",
+    target:"#17222e", point:"#00a087",
+    planeFill:"rgba(255,255,255,.72)", planeLine:"rgba(40,70,100,.38)",
+    planeGrid:"rgba(40,70,100,.12)", mesh:"rgba(255,255,255,.36)",
+    pointGlow:"rgba(0,160,135,.18)"
   }
 };
 function pal(){ return PAL[S.theme]||PAL.dark; }
@@ -351,7 +359,7 @@ function render3DStatic(){
   ctx.beginPath();
   bc.forEach((q,i)=>{const P=proj3(q[0],q[1],q[2],c); i?ctx.lineTo(P[0],P[1]):ctx.moveTo(P[0],P[1]);});
   ctx.closePath();
-  ctx.fillStyle="rgba(10,20,32,.30)"; ctx.fill();
+  ctx.fillStyle=p.planeFill; ctx.fill();
   ctx.strokeStyle=p.axis; ctx.lineWidth=1; ctx.stroke();
   ctx.strokeStyle=p.grid; ctx.lineWidth=.7;
   for (let i=1;i<6;i++){
@@ -386,7 +394,7 @@ function render3DStatic(){
   const quads=曲面四边形(XS,YS,ZS,c,z=>heat(z/(c.zMax||1)));
   ctx.save(); ctx.globalAlpha=.82;
   绘制四边形(ctx,quads);
-  ctx.globalAlpha=1; ctx.strokeStyle="rgba(235,245,255,.05)"; ctx.lineWidth=.5;
+  ctx.globalAlpha=1; ctx.strokeStyle=p.mesh; ctx.lineWidth=.5;
   for (let j=0;j<=G;j+=4){
     ctx.beginPath();
     for (let i=0;i<=G;i++){
@@ -425,20 +433,22 @@ function render3DStatic(){
   }
   ctx.restore();
 
-  /* path on the surface */
+  /* path on the surface：亮色下先描一圈纸白，让青绿在蓝色曲面上不糊 */
   ctx.save();
+  ctx.lineJoin="round"; ctx.lineCap="round";
+  ctx.beginPath();
   for (let i=0;i<S.steps;i++){
-    ctx.beginPath();
     for (let j=0;j<=28;j++){
       const t=j/28;
       const x=path[i].x+t*(path[i+1].x-path[i].x);
       const y=path[i].y+t*(path[i+1].y-path[i].y);
       const Q=proj3(x,y,f(x,y),c);
-      j?ctx.lineTo(Q[0],Q[1]):ctx.moveTo(Q[0],Q[1]);
+      (i===0&&j===0)?ctx.moveTo(Q[0],Q[1]):ctx.lineTo(Q[0],Q[1]);
     }
-    ctx.strokeStyle=p.path; ctx.lineWidth=3.4; ctx.shadowColor=p.path; ctx.shadowBlur=8;
-    ctx.stroke(); ctx.shadowBlur=0;
   }
+  if (S.theme==="light"){ ctx.strokeStyle=p.halo; ctx.lineWidth=6.8; ctx.stroke(); }
+  ctx.strokeStyle=p.path; ctx.lineWidth=3.4; ctx.shadowColor=p.path; ctx.shadowBlur=8;
+  ctx.stroke(); ctx.shadowBlur=0;
   ctx.restore();
 
   /* points + labels */
@@ -493,7 +503,7 @@ function present3D(){
   ctx3.beginPath(); ctx3.moveTo(A[0],A[1]); ctx3.lineTo(B[0],B[1]); ctx3.stroke();
   ctx3.setLineDash([]); dot(ctx3,B,3,p.path,false);
   ctx3.beginPath(); ctx3.arc(A[0],A[1],9,0,Math.PI*2);
-  ctx3.fillStyle="rgba(255,180,84,.18)"; ctx3.fill();
+  ctx3.fillStyle=p.pointGlow; ctx3.fill();
   dot(ctx3,A,5.4,p.path,p.halo);
   ctx3.restore();
 }
@@ -593,21 +603,26 @@ function draw(){
     ctx.restore();
   }
 
-  /* full or revealed path */
+  /* full or revealed path：亮色下先描纸白，和蓝色等高线拉开 */
   const cur=currentPoint();
   ctx.save();
-  ctx.strokeStyle=p.path; ctx.lineWidth=2.6; ctx.lineJoin="round"; ctx.lineCap="round";
-  ctx.shadowColor=p.path; ctx.shadowBlur=5;
   const upTo = S.full ? S.steps : S.k;
+  ctx.beginPath();
   for (let i=0;i<upTo;i++){
     const A=toScreen(pts[i],v), B=toScreen(pts[i+1],v);
-    ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+    i?ctx.lineTo(A[0],A[1]):ctx.moveTo(A[0],A[1]);
+    ctx.lineTo(B[0],B[1]);
   }
   if (S.k<S.steps && (!S.full || S.frac>0)){
     const A=toScreen(pts[S.k],v), B=toScreen(cur.p,v);
-    ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke();
+    upTo?ctx.lineTo(A[0],A[1]):ctx.moveTo(A[0],A[1]);
+    ctx.lineTo(B[0],B[1]);
   }
-  ctx.shadowBlur=0;
+  ctx.lineJoin="round"; ctx.lineCap="round";
+  if (S.theme==="light"){ ctx.strokeStyle=p.halo; ctx.lineWidth=6.0; ctx.stroke(); }
+  ctx.strokeStyle=p.path; ctx.lineWidth=2.6;
+  ctx.shadowColor=p.path; ctx.shadowBlur=5;
+  ctx.stroke(); ctx.shadowBlur=0;
   ctx.restore();
   // arrows at segment ends
   for (let i=0;i<S.steps;i++){
@@ -656,7 +671,7 @@ function draw(){
   const P=toScreen(cur.p,v);
   ctx.save();
   ctx.beginPath(); ctx.arc(P[0],P[1],9,0,Math.PI*2);
-  ctx.fillStyle="rgba(255,180,84,.18)"; ctx.fill();
+  ctx.fillStyle=p.pointGlow; ctx.fill();
   dot(ctx,P,5.5,p.path,p.halo);
   ctx.restore();
 

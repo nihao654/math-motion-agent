@@ -17,21 +17,21 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <title>__TITLE__</title>
 <style>
   :root {
-    --bg:#060b14; --panel:#0d1728; --panel2:#101d33; --line:#1d2d47;
-    --text:#dbe7ff; --muted:#8297b8; --cyan:#62f5e4; --gold:#f0c15a;
-    --red:#ff7b72; --blue:#7a9cff; --ink:#f5f9ff;
+    --bg:#080c12; --panel:#101923; --panel2:#0c141d; --line:rgba(148,163,184,.16);
+    --text:#e9f0f8; --muted:#93a4b8; --cyan:#59e3ff; --gold:#c400ff;
+    --red:#ff6b6b; --blue:#8fc7ff; --ink:#f5f9ff;
   }
   body.light {
-    --bg:#f4f7fb; --panel:#ffffff; --panel2:#f7faff; --line:#dce4ef;
-    --text:#263449; --muted:#617087; --cyan:#167c80; --gold:#a96d13;
-    --red:#b0503c; --blue:#3157a4; --ink:#16243a;
+    --bg:#f7f8fa; --panel:#ffffff; --panel2:#f1f4f7; --line:#d7dfe7;
+    --text:#1b2733; --muted:#556675; --cyan:#3c5488; --gold:#111c28;
+    --red:#b2182b; --blue:#4dbbd5; --ink:#111c28;
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
     font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; line-height:1.6; }
   header { padding:24px 30px 14px; background:
-    radial-gradient(ellipse at 20% 0%,rgba(44,201,184,.18),transparent 55%),
-    radial-gradient(ellipse at 90% 10%,rgba(122,156,255,.16),transparent 50%),
+    radial-gradient(ellipse at 20% 0%,rgba(89,227,255,.10),transparent 55%),
+    radial-gradient(ellipse at 90% 10%,rgba(196,0,255,.08),transparent 50%),
     #07101d; border-bottom:1px solid var(--line); }
   .eyebrow { font-size:11px; letter-spacing:.2em; color:#7fe9dd; font-weight:800; }
   header h1 { margin:6px 0 4px; font-size:25px; color:var(--ink); letter-spacing:.01em; }
@@ -40,20 +40,18 @@ _TEMPLATE = r"""<!DOCTYPE html>
   .theme { background:rgba(255,255,255,.04); color:var(--text); border:1px solid var(--line);
     padding:7px 13px; border-radius:999px; cursor:pointer; font:inherit; font-size:12px; white-space:nowrap; }
   .theme:hover { border-color:var(--cyan); color:var(--cyan); }
-  body.light header { background:
-    radial-gradient(ellipse at 20% 0%,rgba(22,124,128,.10),transparent 55%),
-    radial-gradient(ellipse at 90% 10%,rgba(49,87,164,.10),transparent 50%),#f8fbff; }
+  body.light header { background:#ffffff; border-bottom:1px solid var(--line); }
   body.light header p { color:var(--muted); }
   body.light .eyebrow { color:var(--cyan); }
   body.light .tabs button { background:#fff; color:#40536d; border-color:var(--line); }
-  body.light .tabs button.active { background:#edf9f8; color:var(--cyan); border-color:#7cc9c2; box-shadow:none; }
+  body.light .tabs button.active { background:#eef3f7; color:var(--cyan); border-color:#b9c7d6; box-shadow:none; }
   body.light .stage, body.light .card, body.light details { box-shadow:0 6px 22px rgba(30,50,80,.06); }
   body.light .canvas-wrap { background:#f8fbff; }
   body.light .hint, body.light .badge { background:rgba(255,255,255,.85); border-color:var(--line); color:var(--muted); }
   body.light .badge { color:var(--cyan); }
   body.light button { background:#fff; color:var(--text); border-color:var(--line); }
   body.light button:hover { border-color:var(--cyan); color:var(--cyan); }
-  body.light button.primary { background:#edf9f8; border-color:#7cc9c2; color:var(--cyan); }
+  body.light button.primary { background:#eef3f7; border-color:#b9c7d6; color:var(--cyan); }
   body.light .card h2 { color:#40536d; }
   body.light .fact { border-bottom-color:var(--line); }
   body.light .fact strong { color:var(--ink); }
@@ -65,8 +63,8 @@ _TEMPLATE = r"""<!DOCTYPE html>
   .tabs button { background:rgba(255,255,255,.04); color:#b8cbe8;
     border:1px solid #223554; padding:7px 14px; border-radius:999px;
     cursor:pointer; font:inherit; font-size:13px; }
-  .tabs button.active { background:rgba(98,245,228,.13); color:var(--cyan);
-    border-color:rgba(98,245,228,.55); box-shadow:0 0 18px rgba(98,245,228,.10); }
+  .tabs button.active { background:rgba(89,227,255,.13); color:var(--cyan);
+    border-color:rgba(89,227,255,.55); box-shadow:0 0 18px rgba(89,227,255,.10); }
   main { display:grid; grid-template-columns:minmax(0,1fr) 350px; gap:16px;
     padding:16px; max-width:1360px; margin:0 auto; align-items:start; }
   .stage, .card, details { background:var(--panel); border:1px solid var(--line);
@@ -87,7 +85,7 @@ _TEMPLATE = r"""<!DOCTYPE html>
   button.primary { background:#123c46; border-color:#1f6d70; color:#bdfcf3; }
   button.primary:hover { background:#17515a; }
   .check { display:flex; align-items:center; gap:5px; color:var(--muted); font-size:12px; }
-  .check input { accent-color:#39c7bc; }
+  .check input { accent-color:#49e0c2; }
   aside { display:flex; flex-direction:column; gap:14px; }
   .card { padding:15px 17px; }
   .card h2 { margin:0 0 9px; font-size:13px; color:#9fc4e8; letter-spacing:.08em; }
@@ -171,13 +169,13 @@ const LIGHT = (() => { const v=[-0.45,-0.6,-1]; const n=Math.hypot(...v); return
 const TAU = Math.PI*2;
 const THEMES = {
   dark: { bg0:"#050a12", bg1:"#0b1422", wire:"rgba(180,220,255,0.10)",
-    center:"#62f5e4", boundary:"#f0c15a", crossStart:"rgba(255,123,114,.85)",
-    cross:"rgba(210,235,255,.42)", normal:"#ff7b72", normalLabel:"#ffb3ae",
-    point:"#eafffd", glow:"#bffcf6" },
-  light: { bg0:"#f8fbff", bg1:"#eaf2fa", wire:"rgba(50,90,140,.16)",
-    center:"#0f766e", boundary:"#a96d13", crossStart:"rgba(176,58,46,.85)",
-    cross:"rgba(30,70,110,.40)", normal:"#b03a2e", normalLabel:"#8a2f26",
-    point:"#ffffff", glow:"#0f766e" }
+    center:"#59e3ff", boundary:"#c400ff", crossStart:"rgba(255,107,107,.85)",
+    cross:"rgba(225,240,255,.42)", normal:"#ff6b6b", normalLabel:"#ff9a9a",
+    point:"#eafffd", glow:"#59e3ff" },
+  light: { bg0:"#ffffff", bg1:"#f8fbfd", wire:"rgba(40,70,100,.14)",
+    center:"#3c5488", boundary:"#111c28", crossStart:"rgba(178,24,43,.85)",
+    cross:"rgba(30,70,110,.40)", normal:"#b2182b", normalLabel:"#8e1b2a",
+    point:"#111c28", glow:"#3c5488" }
 };
 let theme = new URLSearchParams(location.search).get("theme") || SCENE.theme || localStorage.getItem("mm-topology-theme") || "dark";
 
@@ -194,7 +192,7 @@ document.getElementById("title").textContent = SCENE.title || "3D 拓扑";
 document.getElementById("subtitle").textContent = SCENE.subtitle || "";
 
 function hexToRgb(hex) {
-  const h=(hex||"#2cc9b8").replace("#","");
+  const h=(hex||"#0072b2").replace("#","");
   return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
 }
 function sub(a,b){ return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]; }
@@ -496,9 +494,10 @@ function draw() {
   if (!W) return;
   ctx.clearRect(0,0,W,H);
   const T=THEMES[theme];
-  const [cr,cg,cb]=hexToRgb(surface.color);
+  const surfaceColor = theme==="light" ? (surface.lightColor || surface.color) : surface.color;
+  const [cr,cg,cb]=hexToRgb(surfaceColor);
   const grad=ctx.createRadialGradient(W/2,H/2,20,W/2,H/2,Math.max(W,H)*0.62);
-  grad.addColorStop(0, `rgba(${cr},${cg},${cb},0.14)`);
+  grad.addColorStop(0, theme==="light" ? T.bg0 : `rgba(${cr},${cg},${cb},0.14)`);
   grad.addColorStop(1, T.bg1);
   ctx.fillStyle=T.bg0; ctx.fillRect(0,0,W,H);
   ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);

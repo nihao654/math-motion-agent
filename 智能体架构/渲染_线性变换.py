@@ -17,21 +17,21 @@ _TEMPLATE = r"""<!DOCTYPE html>
 <title>__TITLE__</title>
 <style>
   :root {
-    --ink:#182438; --blue:#3157a4; --teal:#167c80; --bg:#f4f7fb;
-    --line:#dce4ef; --text:#263449; --muted:#617087; --gold:#a96d13;
-    --green:#24734f; --red:#b0503c; --white:#fff;
-    --panel2:#f7f9fc; --mark-bg:#edf8f1;
+    --ink:#17222e; --blue:#3c5488; --teal:#00a087; --bg:#f7f8fa;
+    --line:#d7dfe7; --text:#1b2733; --muted:#556675; --gold:#007a68;
+    --green:#007a68; --red:#b2182b; --white:#fff;
+    --panel2:#f1f4f7; --mark-bg:#eaf6f3;
   }
   body.dark {
-    --ink:#f5f9ff; --blue:#7a9cff; --teal:#62f5e4; --bg:#0b1220;
-    --line:#22314b; --text:#dbe7ff; --muted:#8297b8; --gold:#f0c15a;
-    --green:#7ee2a8; --red:#ff8a80; --white:#111a2b;
-    --panel2:#0e1728; --mark-bg:#123a32;
+    --ink:#e9f0f8; --blue:#59e3ff; --teal:#49e0c2; --bg:#080c12;
+    --line:rgba(148,163,184,.16); --text:#e9f0f8; --muted:#93a4b8; --gold:#8fc7ff;
+    --green:#49e0c2; --red:#ff6b6b; --white:#101923;
+    --panel2:#0c141d; --mark-bg:rgba(73,224,194,.12);
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
     font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; line-height:1.6; }
-  header { background:linear-gradient(125deg,#162948,#24467a 58%,#167c80);
+  header { background:linear-gradient(125deg,#243a5e,#3c5488 58%,#007a68);
     color:#fff; padding:24px 30px 20px; }
   .header-top { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }
   .eyebrow { font-size:11px; letter-spacing:.18em; color:#c9ddff; font-weight:800; }
@@ -166,18 +166,18 @@ const PRESETS = SCENE.presets || {};
 const RANGE = 2.6;
 const THEMES = {
   light: {
-    grid:"#e8eef7", gridTrans:"rgba(49,87,164,.27)", axis:"#9aacbf", axis2:"#6b83a3",
-    squareDash:"#b9c8db", squareRGB:"22,124,128", squareStroke:"#167c80",
-    e1:"#c0504d", e2:"#3157a4", point:"#9aa8ba", sample:"#7b4fa0",
-    sampleLine:"rgba(123,79,160,.35)", sampleLabel:"#7b6a86", origin:"#182438",
-    eigen:"#a96d13", eigenLine:"rgba(169,109,19,.55)"
+    grid:"#e6edf3", gridTrans:"rgba(60,84,136,.22)", axis:"#8b9bad", axis2:"#556675",
+    squareDash:"#b9c8db", squareRGB:"0,160,135", squareStroke:"#007a68",
+    e1:"#b2182b", e2:"#3c5488", point:"#9aa8ba", sample:"#4dbbd5",
+    sampleLine:"rgba(77,187,213,.35)", sampleLabel:"#556675", origin:"#17222e",
+    eigen:"#00a087", eigenLine:"rgba(0,160,135,.55)"
   },
   dark: {
-    grid:"rgba(150,180,220,.18)", gridTrans:"rgba(122,156,255,.35)", axis:"#4f6484", axis2:"#7a9cff",
-    squareDash:"#314666", squareRGB:"98,245,228", squareStroke:"#62f5e4",
-    e1:"#ff8a80", e2:"#7a9cff", point:"#6f86a8", sample:"#c792ea",
-    sampleLine:"rgba(199,146,234,.35)", sampleLabel:"#b39ddb", origin:"#dbe7ff",
-    eigen:"#f0c15a", eigenLine:"rgba(240,193,90,.55)"
+    grid:"rgba(148,163,184,.18)", gridTrans:"rgba(89,227,255,.30)", axis:"#4f6484", axis2:"#8fc7ff",
+    squareDash:"#314666", squareRGB:"73,224,194", squareStroke:"#49e0c2",
+    e1:"#ff6b6b", e2:"#8fc7ff", point:"#6f86a8", sample:"#c400ff",
+    sampleLine:"rgba(196,0,255,.35)", sampleLabel:"#c400ff", origin:"#e9f0f8",
+    eigen:"#49e0c2", eigenLine:"rgba(73,224,194,.55)"
   }
 };
 let theme = new URLSearchParams(location.search).get("theme")

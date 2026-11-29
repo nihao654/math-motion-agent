@@ -37,7 +37,7 @@ function 取色(变量, 默认) {
   return v;
 }
 function 色(名, 默认) {
-  if (!名) return 默认 || 取色("--accent", "#ffb454");
+  if (!名) return 默认 || 取色("--accent", "#59e3ff");
   if (/^#|^rgb|^hsl/.test(名)) return 名;
   const 映射 = {
     accent: "--accent", teal: "--teal", amber: "--amber", grad: "--grad",
@@ -53,6 +53,16 @@ function 调亮度(c, f) {
   if (/^#[0-9a-fA-F]{6}$/.test(c)) {
     const r = parseInt(c.slice(1, 3), 16), g = parseInt(c.slice(3, 5), 16), b = parseInt(c.slice(5, 7), 16);
     return `rgb(${Math.min(255, Math.round(r * f))},${Math.min(255, Math.round(g * f))},${Math.min(255, Math.round(b * f))})`;
+  }
+  return c;
+}
+
+/* 亮色曲面：向白色混合，保持“浅面深线”的学术风 */
+function 提亮(c, k) {
+  if (/^#[0-9a-fA-F]{6}$/.test(c)) {
+    const r = parseInt(c.slice(1, 3), 16), g = parseInt(c.slice(3, 5), 16), b = parseInt(c.slice(5, 7), 16);
+    const m = v => Math.round(v + (255 - v) * k);
+    return `rgb(${m(r)},${m(g)},${m(b)})`;
   }
   return c;
 }
@@ -94,7 +104,8 @@ function 屏幕(p) { return 投影(p[0], p[1], p[2]); }
 function 绘制三角面片(元) {
   const 顶点 = 元.顶点 || [], 索引 = 元.索引 || [];
   if (!顶点.length || !索引.length) return;
-  const 基色 = 色(元.样式 && 元.样式.色, 取色("--accent"));
+  const 原色 = 色(元.样式 && 元.样式.色, 取色("--accent"));
+  const 基色 = document.documentElement.dataset.theme === "light" ? 提亮(原色, .62) : 原色;
   const 描边 = 元.样式 && 元.样式.描边;
   const 光 = (() => { const v = [-0.4, -0.65, 0.65], n = Math.hypot(v[0], v[1], v[2]); return v.map(a => a / n); })();
   const 面 = [];
@@ -205,8 +216,10 @@ if (document.readyState !== "loading") 启动();
 """
 
 _主题JS = r"""
-  const S = { theme: "dark" };
+  const S = { theme: new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark" };
   应用主题(S, $("themeBtn"));
+  清缓存();
+  绘制();
   绑定主题($("themeBtn"), S, () => { 清缓存(); 绘制(); });
 """
 
@@ -337,7 +350,7 @@ const rc = document.getElementById("rightCanvas"), rctx = rc.getContext("2d");
 const btn = document.getElementById("playBtn"), bar = document.getElementById("progress"), out = document.getElementById("progressOut");
 const kRange = document.getElementById("kRange"), kOut = document.getElementById("kOut");
 const stepInfo = document.getElementById("stepInfo"), burnsideInfo = document.getElementById("burnsideInfo");
-const PALETTE = ["#ffb454", "#59e3ff", "#49e0c2", "#c084fc"];
+const PALETTE = ["#59e3ff", "#49e0c2", "#c400ff", "#8fc7ff"];
 let step = 0, progress = 0, playing = false, raf = 0, last = 0, k = 2;
 const cam = { yaw: 0.65, pitch: 0.38, zoom: 1.18 };
 const R3 = Math.max(...R.顶点.map(v => Math.hypot(v[0], v[1], v[2]))) || 1.6;
@@ -534,8 +547,9 @@ rc.addEventListener("pointermove", e => {
 const end = () => { rc._drag = null; };
 rc.addEventListener("pointerup", end); rc.addEventListener("pointercancel", end);
 rc.addEventListener("wheel", e => { e.preventDefault(); cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * .0012), .55, 2.2); 画(); }, {passive:false});
-const S = { theme: "dark" };
+const S = { theme: new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark" };
 应用主题(S, document.getElementById("themeBtn"));
+颜色缓存 = {};
 绑定主题(document.getElementById("themeBtn"), S, () => { 颜色缓存 = {}; 画(); });
 建步骤按钮();
 画(); 更新信息();

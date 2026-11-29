@@ -36,7 +36,7 @@ def 适配_拓扑曲面(scene: dict) -> dict:
     vm["副标题"] = scene.get("subtitle", "拖拽旋转 · 滚轮缩放")
     vm["图元"].append({
         "类型": "三角面片", "顶点": 网格["顶点"], "索引": 网格["索引"],
-        "样式": {"色": s.get("color", "#2cc9b8"), "描边": True},
+        "样式": {"色": s.get("color", "#59e3ff"), "描边": True},
     })
     v = math.pi / 2 if s.get("kind") == "sphere" else 0.0
     曲线 = [求值(名称, 2 * math.pi * i / 120, v, 参数) for i in range(121)]
@@ -75,7 +75,7 @@ def 适配_微分几何(scene: dict) -> dict:
     vm["副标题"] = scene.get("subtitle", "拖拽旋转 · 滚轮缩放")
     vm["图元"].append({
         "类型": "三角面片", "顶点": 网格["顶点"], "索引": 网格["索引"],
-        "样式": {"色": scene.get("colors", {}).get("helicoid", "#2cc9b8"), "描边": False},
+        "样式": {"色": scene.get("colors", {}).get("helicoid", "#59e3ff"), "描边": False},
     })
     v = float(scene.get("curveV", 0.7))
     u0 = float(scene.get("curveUMin", -2.8))

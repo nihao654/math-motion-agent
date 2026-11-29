@@ -20,28 +20,30 @@ _设计令牌 = r"""
 :root, [data-theme="dark"]{
   --bg:#080c12; --panel:#101923; --panel-2:#0c141d;
   --ink:#e9f0f8; --muted:#93a4b8; --dim:#6b7c91; --line:rgba(148,163,184,.16);
-  --accent:#ffb454; --accent-soft:rgba(255,180,84,.12);
-  --cyan:#59e3ff; --red:#ff6b6b; --ok:#34d399; --bad:#f87171;
+  --accent:#59e3ff; --accent-soft:rgba(89,227,255,.12);
+  --cyan:#59e3ff; --red:#ff6b6b; --ok:#49e0c2; --bad:#ff6b6b;
   --teal:#49e0c2; --teal-soft:rgba(73,224,194,.12);
-  --amber:#f3b34c; --amber-soft:rgba(243,179,76,.12);
-  --grad:#ff6b6b; --tan:#60a5fa;
-  --omega:#49c6ff; --x1:#f87171; --x2:#34d399;
-  --glow-1:rgba(255,180,84,.09); --glow-2:rgba(89,227,255,.07);
-  --canvas-glow:rgba(255,180,84,.05);
+  --amber:#c400ff; --amber-soft:rgba(196,0,255,.12);
+  --grad:#ff6b6b; --tan:#8fc7ff;
+  --omega:#59e3ff; --x1:#ff6b6b; --x2:#49e0c2;
+  --glow-1:rgba(89,227,255,.07); --glow-2:rgba(196,0,255,.06);
+  --canvas-glow:rgba(73,224,194,.04);
   --halo:#080c12; --shadow:0 30px 70px rgba(0,0,0,.42);
 }
+/* 学术亮色：纸白底、NPG 深蓝主数据、青绿支持、灰蓝次组、砖红梯度。
+   参考 Nature 系期刊常用的 NPG/ggsci 色板，去掉橙、棕、黄、紫。 */
 [data-theme="light"]{
-  --bg:#f5f1e7; --panel:#fbf8f1; --panel-2:#f3eee3;
-  --ink:#1d2937; --muted:#5d6b7c; --dim:#7c8796; --line:rgba(47,63,80,.15);
-  --accent:#b45309; --accent-soft:rgba(180,83,9,.10);
-  --cyan:#0f6f9e; --red:#c0392b; --ok:#0e8a66; --bad:#c0392b;
-  --teal:#0e8a7a; --teal-soft:rgba(14,138,122,.10);
-  --amber:#a16207; --amber-soft:rgba(161,98,7,.10);
-  --grad:#c0392b; --tan:#2563eb;
-  --omega:#1f6f9e; --x1:#c0392b; --x2:#0e8a66;
-  --glow-1:rgba(180,83,9,.08); --glow-2:rgba(15,111,158,.06);
-  --canvas-glow:rgba(180,83,9,.04);
-  --halo:#f5f1e7; --shadow:0 24px 60px rgba(60,45,25,.12);
+  --bg:#f7f8fa; --panel:#ffffff; --panel-2:#f1f4f7;
+  --ink:#17222e; --muted:#556675; --dim:#8493a3; --line:rgba(23,34,46,.14);
+  --accent:#3c5488; --accent-soft:rgba(60,84,136,.10);
+  --cyan:#4dbbd5; --red:#b2182b; --ok:#00a087; --bad:#b2182b;
+  --teal:#00a087; --teal-soft:rgba(0,160,135,.10);
+  --amber:#00a087; --amber-soft:rgba(0,160,135,.10);
+  --grad:#b2182b; --tan:#4dbbd5;
+  --omega:#3c5488; --x1:#b2182b; --x2:#00a087;
+  --glow-1:rgba(60,84,136,.04); --glow-2:rgba(0,160,135,.03);
+  --canvas-glow:rgba(60,84,136,.03);
+  --halo:#f7f8fa; --shadow:0 10px 30px rgba(23,34,46,.07);
 }
 """
 
@@ -68,6 +70,7 @@ body::before{
   background-image:radial-gradient(var(--line) .6px, transparent .6px);
   background-size:26px 26px; mask-image:linear-gradient(to bottom, #000, transparent 72%);
 }
+[data-theme="light"] body::before{opacity:.10}
 .wrap{max-width:1460px; margin:0 auto; padding:30px 26px 60px; position:relative}
 .top{display:flex; justify-content:space-between; gap:24px; align-items:flex-start; margin-bottom:22px}
 .kicker{font-size:12px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; margin-bottom:10px}
@@ -114,7 +117,7 @@ canvas{display:block; width:100%; height:auto; touch-action:none}
   background:rgba(148,163,184,.14); color:var(--ink); font-size:11px; font-weight:700}
 .step-chip:hover{color:var(--ink); border-color:var(--accent)}
 .step-chip.active{color:var(--ink); border-color:var(--accent); background:var(--accent-soft)}
-.step-chip.active b{background:var(--accent); color:#041512}
+.step-chip.active b{background:var(--accent); color:#071018}
 .steps-card{padding:17px 20px 15px}
 .steps-card h2{margin:0 0 13px; font-size:14px; letter-spacing:.08em; color:var(--muted); font-weight:600}
 .steps-card ol.steps-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 26px; margin:0; padding:0; list-style:none; counter-reset:s}
@@ -122,7 +125,7 @@ canvas{display:block; width:100%; height:auto; touch-action:none}
 .steps-card ol.steps-list li::before{content:counter(s); position:absolute; left:0; top:0; width:25px; height:25px;
   border-radius:50%; border:1px solid var(--line); display:grid; place-items:center; font-size:11.5px; color:var(--muted);
   background:rgba(148,163,184,.05)}
-.steps-card ol.steps-list li.active::before{background:var(--accent); border-color:var(--accent); color:#041512}
+.steps-card ol.steps-list li.active::before{background:var(--accent); border-color:var(--accent); color:#071018}
 .steps-card b{display:block; color:var(--ink); font-weight:600; margin-bottom:2px}
 .tablecard{padding:14px 16px 12px; min-width:0}
 .tablehead{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:0 2px 8px}

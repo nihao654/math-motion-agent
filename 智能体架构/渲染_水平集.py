@@ -35,13 +35,13 @@ def render_level_html(scene: dict[str, Any], 档位: str = "精致") -> str:
         档位=档位,
         扩展变量="""html[data-theme="dark"]{
   --accent:#49e0c2; --accent-soft:rgba(73,224,194,.12);
-  --glow-1:rgba(73,224,194,.10); --glow-2:rgba(243,179,76,.08);
+  --glow-1:rgba(73,224,194,.10); --glow-2:rgba(89,227,255,.07);
   --canvas-glow:rgba(73,224,194,.05);
 }
 html[data-theme="light"]{
-  --accent:#0e8a7a; --accent-soft:rgba(14,138,122,.10);
-  --glow-1:rgba(14,138,122,.08); --glow-2:rgba(161,98,7,.06);
-  --canvas-glow:rgba(14,138,122,.04);
+  --accent:#3c5488; --accent-soft:rgba(60,84,136,.10);
+  --glow-1:rgba(60,84,136,.05); --glow-2:rgba(0,160,135,.04);
+  --canvas-glow:rgba(60,84,136,.03);
 }""",
         页脚=(
             "由「看见变换智能体」的 <b>水平集</b> 技能编译：Scene JSON → 本地渲染 → 独立核验。<br>"
@@ -345,7 +345,7 @@ const S = {
   showProj: true,
   showRef: true,
   showSaddle: true,
-  theme: scene.theme || "dark",
+  theme: new URLSearchParams(location.search).get("theme") || scene.theme || "dark",
   comps: [],
   refComps: [],
   raf: 0,
@@ -355,21 +355,21 @@ const S = {
 const PAL = {
   dark: {
     low:[12,45,80], mid:[52,150,170], high:[206,225,236],
-    baseFill:"rgba(73,198,255,.035)", baseLine:"rgba(148,163,184,.22)",
+    baseFill:"rgba(89,227,255,.035)", baseLine:"rgba(148,163,184,.22)",
     grid:"rgba(148,163,184,.10)", wire:"rgba(235,245,255,.07)",
     ref:"rgba(180,200,220,.30)", active:"#59e3ff", activeSoft:"rgba(89,227,255,.18)",
-    plane:"rgba(243,179,76,.06)", planeLine:"rgba(243,179,76,.48)", planeGrid:"rgba(243,179,76,.14)",
-    grad:"#ff6b6b", tan:"#60a5fa", ink:"#e9f0f8", muted:"#93a4b8", dim:"#6b7c91",
-    halo:"#080c12", well:"#f3b34c", saddle:"#c084fc"
+    plane:"rgba(255,255,255,.05)", planeLine:"rgba(255,255,255,.52)", planeGrid:"rgba(255,255,255,.12)",
+    grad:"#ff6b6b", tan:"#8fc7ff", ink:"#e9f0f8", muted:"#93a4b8", dim:"#6b7c91",
+    halo:"#080c12", well:"#8fc7ff", saddle:"#c400ff"
   },
   light: {
-    low:[45,90,130], mid:[90,180,185], high:[235,238,240],
-    baseFill:"rgba(31,111,158,.03)", baseLine:"rgba(47,63,80,.20)",
-    grid:"rgba(47,63,80,.10)", wire:"rgba(30,50,70,.06)",
-    ref:"rgba(70,90,110,.28)", active:"#0f6f9e", activeSoft:"rgba(15,111,158,.12)",
-    plane:"rgba(161,98,7,.06)", planeLine:"rgba(161,98,7,.50)", planeGrid:"rgba(161,98,7,.14)",
-    grad:"#c0392b", tan:"#2563eb", ink:"#1d2937", muted:"#5d6b7c", dim:"#7c8796",
-    halo:"#f5f1e7", well:"#a16207", saddle:"#7c3aed"
+    low:[236,242,247], mid:[96,186,211], high:[92,116,158],
+    baseFill:"rgba(60,84,136,.03)", baseLine:"rgba(23,34,46,.20)",
+    grid:"rgba(23,34,46,.10)", wire:"rgba(23,34,46,.06)",
+    ref:"rgba(35,55,75,.28)", active:"#00a087", activeSoft:"rgba(0,160,135,.12)",
+    plane:"rgba(255,255,255,.72)", planeLine:"rgba(40,70,100,.38)", planeGrid:"rgba(40,70,100,.12)",
+    grad:"#b2182b", tan:"#3c5488", ink:"#17222e", muted:"#556675", dim:"#8493a3",
+    halo:"#f7f8fa", well:"#3c5488", saddle:"#111c28"
   }
 };
 function pal(){ return PAL[S.theme] || PAL.dark; }
@@ -542,6 +542,7 @@ function render3DStatic(){
         i?ctx.lineTo(P[0],P[1]):ctx.moveTo(P[0],P[1]);
       }
       ctx.closePath();
+      if (S.theme==="light"){ ctx.strokeStyle=p.halo; ctx.lineWidth=6.4; ctx.stroke(); }
       ctx.shadowColor=p.active; ctx.shadowBlur=16;
       ctx.strokeStyle=p.active; ctx.lineWidth=3.2; ctx.stroke();
       ctx.shadowBlur=0;
