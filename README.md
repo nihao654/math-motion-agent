@@ -203,7 +203,14 @@
 <p align="center"><sub><b>08 · QUICK START</b></sub></p>
 <h2 align="center">快速开始</h2>
 
-环境：**Python 3.10+**，不需要安装任何第三方库。
+**下载后你会得到什么？** 不是安装包，也不是桌面 App，而是 **源码 + 已经生成好的 HTML 演示**：
+
+- **只想看示例**：`输出/` 里已有可直接打开的 HTML，双击即可，离线、不用装 Python
+- **一键跑一组**：双击 `启动示例.bat`，会运行 12 个集合示例（需要 Python）
+- **自己生成新图**：运行下面的命令，结果会写进 `输出/`，仍然是单文件 HTML
+- **项目导览**：打开 `项目导览.html`
+
+只看现成 HTML 不需要安装任何东西；要生成新图才需要 **Python 3.10+**，且不需要任何第三方库。
 
 ```bash
 git clone https://github.com/nihao654/math-motion-agent.git
