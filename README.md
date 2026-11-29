@@ -32,8 +32,8 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><h3>105.44°</h3><sub>Holonomy 转角</sub></td>
-    <td align="center" width="25%"><h3>5.7×10⁻¹⁴</h3><sub>解析 ↔ 数值误差</sub></td>
+    <td align="center" width="25%"><h3>105.44°</h3><sub>Holonomy</sub></td>
+    <td align="center" width="25%"><h3>5.7×10⁻¹⁴</h3><sub>解析 ↔ 数值</sub></td>
     <td align="center" width="25%"><h3>122</h3><sub>自动化测试</sub></td>
     <td align="center" width="25%"><h3>0</h3><sub>第三方依赖</sub></td>
   </tr>
