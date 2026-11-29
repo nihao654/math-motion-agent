@@ -34,7 +34,7 @@
 
 <h2 align="center">先看它动起来</h2>
 
-<p align="center"><sub>上：最速下降的 3D 曲面；下：水平集的 2D 俯视。</sub></p>
+<p align="center"><sub>上：最速下降的暗色 3D；下：水平集的亮色 3D。</sub></p>
 
 <p align="center">
   <img src="文档/动图/最速下降_3D.gif" alt="最速下降：暗色 3D 曲面上的下降路径" width="100%">
@@ -43,12 +43,12 @@
 </p>
 
 <p align="center">
-  <img src="文档/动图/水平集_2D.gif" alt="水平集：亮色俯视图上的水平集曲线与参数化动点" width="100%">
+  <img src="文档/动图/水平集_3D.gif" alt="水平集：亮色三维曲面、截平面与水平集曲线" width="100%">
   <br>
-  <sub><b>2D 俯视 · 亮色</b> · 水平集曲线与参数化动点</sub>
+  <sub><b>3D 曲面 · 亮色</b> · 截平面切出水平集</sub>
 </p>
 
-<p align="center"><sub>上图看下降的高度，下图看水平面 z=C 切出的水平集 S_C。</sub></p>
+<p align="center"><sub>上图看下降的高度，下图看截平面 z=C 切出的水平集 S_C。</sub></p>
 
 <p align="center"><sub><b>01 · THE IDEA</b></sub></p>
 <h2 align="center">这个项目是干什么的</h2>
