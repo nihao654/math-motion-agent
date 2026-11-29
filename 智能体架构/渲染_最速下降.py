@@ -47,6 +47,26 @@ html[data-theme="light"]{--path-color:#00a087;--path-soft:rgba(0,160,135,.18)}""
 _附加CSS = r"""
 #path2d{aspect-ratio:1000/580}
 #surface3d{aspect-ratio:1000/560;cursor:grab}
+
+/* 简略档不改变主图：仍是这张 3D 曲面，只把画布放大到一屏。
+   第二个舞台（2D 投影）收起画布、只保留播放控制条；
+   读图四步属于讲解面板，简略档一并隐藏。 */
+[data-mode="简略"] .left-col{gap:0}
+[data-mode="简略"] .left-col > .stage:first-of-type{
+  flex:1 1 auto; height:auto; min-height:0; padding-bottom:0;
+}
+[data-mode="简略"] .left-col > .stage:nth-of-type(2){
+  flex:0 0 auto; height:auto; padding:4px 10px 8px;
+  background:none; border:0;
+}
+[data-mode="简略"] .left-col > .stage:nth-of-type(2) .stagebar{
+  display:flex !important; margin:0; justify-content:center;
+}
+[data-mode="简略"] .left-col > .stage:nth-of-type(2) .stage-title{display:none !important}
+[data-mode="简略"] .left-col > .stage:nth-of-type(2) .canvas-wrap,
+[data-mode="简略"] .left-col > .stage:nth-of-type(2) .caption,
+[data-mode="简略"] .left-col > .stage:nth-of-type(2) .legend{display:none !important}
+[data-mode="简略"] .steps-card{display:none !important}
 """
 
 _主体 = r"""<main class="app">
