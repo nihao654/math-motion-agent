@@ -1,14 +1,21 @@
 <div align="center">
 
-<img src="docs/截图/画廊_最速下降.webp" alt="最速下降：3D 抛物面上的下降路径" width="100%">
+<img src="文档/品牌/标记.png" alt="看见变换" width="96">
+
+<h1>看见变换</h1>
+
+<p><sub>MATH MOTION</sub></p>
 
 <h3>把数学结构编译成可交互的演示页</h3>
 
 <p>
-  <a href="https://nihao654.github.io/math-motion-agent/"><b>在线画廊</b></a> ·
-  <a href="#快速开始"><b>快速开始</b></a> ·
-  <a href="#图型一览"><b>图型一览</b></a> ·
-  <a href="#设计约定"><b>设计约定</b></a>
+  <a href="https://nihao654.github.io/math-motion-agent/"><b>打开在线画廊 →</b></a>
+</p>
+
+<p>
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#图型一览">图型一览</a> ·
+  <a href="#设计约定">设计约定</a>
 </p>
 
 <p>
@@ -72,31 +79,40 @@
 <table>
   <tr>
     <td width="25%" align="center">
-      <img src="文档/故事板/导数切线_h1.png" alt="h = 1.00 时的割线" width="100%"><br>
-      <sub>h = 1.00</sub>
+      <img src="文档/故事板/特征向量_t0.png" alt="t = 0.00：单位圆" width="100%"><br>
+      <sub>t = 0.00</sub>
     </td>
     <td width="25%" align="center">
-      <img src="文档/故事板/导数切线_h030.png" alt="h = 0.30 时的割线" width="100%"><br>
-      <sub>h = 0.30</sub>
+      <img src="文档/故事板/特征向量_t33.png" alt="t = 0.33：圆开始拉伸" width="100%"><br>
+      <sub>t = 0.33</sub>
     </td>
     <td width="25%" align="center">
-      <img src="文档/故事板/导数切线_h008.png" alt="h = 0.08 时的割线" width="100%"><br>
-      <sub>h = 0.08</sub>
+      <img src="文档/故事板/特征向量_t66.png" alt="t = 0.67：椭圆成形" width="100%"><br>
+      <sub>t = 0.67</sub>
     </td>
     <td width="25%" align="center">
-      <img src="文档/故事板/导数切线_h001.png" alt="h = 0.01 时的割线" width="100%"><br>
-      <sub>h = 0.01</sub>
+      <img src="文档/故事板/特征向量_t100.png" alt="t = 1.00：最终椭圆" width="100%"><br>
+      <sub>t = 1.00</sub>
     </td>
   </tr>
 </table>
 
-割线随 h 减小贴合切线；右边两张的斜率已接近切线斜率 0.00。
+单位圆在 M(t) 下变成椭圆；两个特征方向只拉伸、不转向。
 
-<p align="center">
-  <img src="文档/动图/最速下降.gif" alt="最速下降动画" width="720">
-</p>
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="文档/动图/最速下降_3D.gif" alt="最速下降：3D 曲面上的下降路径" width="100%"><br>
+      <sub><b>3D 曲面</b> · 沿曲面下降</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="文档/动图/最速下降_2D.gif" alt="最速下降：等高线与正交折线" width="100%"><br>
+      <sub><b>2D 俯视</b> · 等高线与正交折线</sub>
+    </td>
+  </tr>
+</table>
 
-图中每一段都垂直于等高线，相邻两段严格正交。
+同一组迭代：左边看高度，右边看方向；每一段都垂直于等高线，相邻两段严格正交。
 
 ## 快速开始
 
