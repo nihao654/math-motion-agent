@@ -43,7 +43,7 @@
 </p>
 
 <p align="center">
-  <img src="文档/动图/最速下降_2D.gif" alt="最速下降：亮色等高线与正交折线" width="76%">
+  <img src="文档/动图/最速下降_2D.gif" alt="最速下降：亮色等高线与正交折线" width="100%">
   <br>
   <sub><b>2D 俯视 · 亮色</b> · 等高线与正交折线</sub>
 </p>
