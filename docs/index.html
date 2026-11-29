@@ -84,10 +84,6 @@
   .section-head h2{margin:0; font-size:22px; font-family:"Noto Serif SC","Songti SC",serif; letter-spacing:.02em}
   .section-head p{margin:0; color:var(--dim); font-size:12.5px}
   .gallery-tools{display:flex; flex-direction:column; align-items:flex-end; gap:9px}
-  .motion-grid{display:grid; grid-template-columns:1fr; gap:18px; align-items:start}
-  .motion-card{margin:0; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--panel)}
-  .motion-card img{display:block; width:100%; height:auto}
-  .motion-card figcaption{padding:10px 14px; border-top:1px solid var(--line); color:var(--muted); font-size:12.5px}
   .preview-switch{display:inline-flex; gap:2px; padding:3px; border:1px solid var(--line); border-radius:999px; background:var(--panel)}
   .preview-switch button{border:0; border-radius:999px; padding:6px 12px; background:transparent; color:var(--dim); font:inherit; font-size:12px; cursor:pointer; transition:.2s}
   .preview-switch button:hover{color:var(--ink)}
@@ -141,7 +137,6 @@
   }
   @media (max-width:680px){
     .grid{grid-template-columns:1fr}
-    .motion-grid{grid-template-columns:1fr}
     .section-head{flex-direction:column; align-items:flex-start; gap:10px}
     .gallery-tools{align-items:flex-start}
     .nav-links{gap:14px}
@@ -170,7 +165,6 @@
       <div class="brand-text"><strong>看见<span>变换</span></strong><small>MATH MOTION</small></div>
     </div>
     <nav class="nav-links">
-      <a href="#motion">动图</a>
       <a href="#gallery">画廊</a>
       <a href="#design">设计</a>
       <a href="#start">快速开始</a>
@@ -189,7 +183,7 @@
         全部单文件、零依赖、可离线打开；每张图的数值都由独立核验器重算。
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#motion">▶ 先看动图 →</a>
+        <a class="btn btn-primary" href="demo/最速下降.html?v=4">▶ 从第一张看起 →</a>
         <a class="btn btn-ghost" href="#gallery">看全部 14 张</a>
       </div>
       <div class="stats">
@@ -224,23 +218,6 @@
         <text x="78" y="290" fill="#556675" font-size="10" font-family="Consolas,monospace">z = f(x₁,x₂)</text>
         <text x="390" y="290" fill="#007a68" font-size="10" font-family="Consolas,monospace">r(t) = (x(t), y(t))</text>
       </svg>
-    </div>
-  </section>
-
-  <section id="motion">
-    <div class="section-head">
-      <h2>先看它动起来</h2>
-      <p>同一张最速下降图：3D 曲面看高度 · 2D 俯视看方向</p>
-    </div>
-    <div class="motion-grid">
-      <figure class="motion-card">
-        <img src="动图/最速下降_3D.gif" alt="最速下降：暗色 3D 曲面上的下降路径" loading="lazy">
-        <figcaption><b>3D 曲面 · 暗色</b> · 沿曲面下降</figcaption>
-      </figure>
-      <figure class="motion-card">
-        <img src="动图/最速下降_2D.gif" alt="最速下降：亮色等高线与正交折线" loading="lazy">
-        <figcaption><b>2D 俯视 · 亮色</b> · 等高线与正交折线</figcaption>
-      </figure>
     </div>
   </section>
 

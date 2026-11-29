@@ -125,8 +125,8 @@
       <sub><b>特征向量</b> · 只拉伸、不转向</sub>
     </td>
     <td width="33%" align="center">
-      <img src="docs/截图/画廊_线性变换.webp" alt="线性变换" width="100%"><br>
-      <sub><b>线性变换</b> · 基向量与网格同步变形</sub>
+      <img src="docs/截图/画廊_水平集.webp" alt="水平集" width="100%"><br>
+      <sub><b>水平集</b> · 截平面切出等高线</sub>
     </td>
   </tr>
 </table>
