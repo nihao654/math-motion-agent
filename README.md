@@ -65,6 +65,39 @@
 
 另外 9 类在[在线画廊](https://nihao654.github.io/math-motion-agent/)里，浏览器直接打开，不用安装任何东西。
 
+## 看看它动起来
+
+截屏看不出差别，这四帧是同一张图的四个瞬间。
+
+<table>
+  <tr>
+    <td width="25%" align="center">
+      <img src="文档/故事板/导数切线_h1.png" alt="h = 1.00 时的割线" width="100%"><br>
+      <sub>h = 1.00</sub>
+    </td>
+    <td width="25%" align="center">
+      <img src="文档/故事板/导数切线_h030.png" alt="h = 0.30 时的割线" width="100%"><br>
+      <sub>h = 0.30</sub>
+    </td>
+    <td width="25%" align="center">
+      <img src="文档/故事板/导数切线_h008.png" alt="h = 0.08 时的割线" width="100%"><br>
+      <sub>h = 0.08</sub>
+    </td>
+    <td width="25%" align="center">
+      <img src="文档/故事板/导数切线_h001.png" alt="h = 0.01 时的割线" width="100%"><br>
+      <sub>h = 0.01</sub>
+    </td>
+  </tr>
+</table>
+
+割线随 h 减小贴合切线；右边两张的斜率已接近切线斜率 0.00。
+
+<p align="center">
+  <img src="文档/动图/最速下降.gif" alt="最速下降动画" width="720">
+</p>
+
+图中每一段都垂直于等高线，相邻两段严格正交。
+
 ## 快速开始
 
 环境：**Python 3.10+**，不需要安装任何第三方库。
