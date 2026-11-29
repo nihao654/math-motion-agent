@@ -10,7 +10,7 @@
 
 <p><b>一个 AI 数学助教</b>：老师课堂上现场演示，学生卡住就问它。</p>
 
-<p><sub>15 类图型只是示例 · 不是能力边界</sub></p>
+<p><sub>15 类图型只是示例 · 不是能力边界</sub><br><sub><b>简略版</b> 一屏出图 · <b>精致版</b> 带暗 / 亮主题</sub></p>
 
 <p>
   <a href="https://nihao654.github.io/math-motion-agent/"><b>打开在线画廊 →</b></a>
@@ -64,7 +64,36 @@
 - 做题没把握：拖动参数验证
 - 讨论班汇报：拖动验证公式
 
-<p align="center"><sub><b>03 · GEOMETRY, MADE VISIBLE</b></sub></p>
+<p align="center"><sub><b>03 · TWO MODES</b></sub></p>
+<h2 align="center">两档渲染：简略版 / 精致版</h2>
+
+同一份场景 JSON，可以出两种页面。默认 **精致版**；只有请求里明确说“简略 / 快速 / 简单 / 轻量”才切到 **简略版**。
+
+| | <kbd>简略版</kbd> | <kbd>精致版</kbd>（默认） |
+|---|---|---|
+| 适合 | 课堂投屏、快速看一眼 | 讲解、自学、讨论班 |
+| 主图形 | 保留 | 保留 |
+| 动画 | 播放 / 暂停、进度条、当前时刻 | 播放 / 暂停、进度条、当前时刻 |
+| 文字说明 / 核验面板 | 隐藏 | 完整保留 |
+| 参数滑块 / 高级控件 | 隐藏 | 保留 |
+| 主题 | 固定暗色，隐藏切换按钮 | **暗色 / 亮色一键切换** |
+
+> **简略版不是“删掉动画”。** 动画是内容，不是装饰：主图形、播放/暂停、进度条和当前时刻读数都保留；只把讲解面板、参数和主题按钮收起来。
+>
+> **亮色 / 暗色切换属于精致版。** 默认暗色；点右上角 `☀ 亮色` 切到亮色，再点 `☾ 暗色` 切回。也可以直接说“用亮色背景 / 用暗色背景”，主题会写进场景 JSON。简略版专注一屏出图，固定暗色并收起切换按钮；需要亮色就切到精致版。
+
+```bat
+:: 精致版（默认）：完整面板 + 暗 / 亮主题
+py 智能体架构\运行智能体.py "A={1,2,3}, B={2,3,4}，求 A∩B"
+
+:: 简略版：一屏只留图形和动画
+py 智能体架构\运行智能体.py "A={1,2,3}, B={2,3,4}，求 A∩B，简略版"
+
+:: 直接指定场景 JSON 的档位
+py 智能体架构\渲染场景.py 输出\集合等式.json --简略
+```
+
+<p align="center"><sub><b>04 · GEOMETRY, MADE VISIBLE</b></sub></p>
 <h2 align="center">高阶几何，看得见</h2>
 
 对应解析几何、微分几何、黎曼几何、几何拓扑课程里最难想象的内容。当前发布版已核验的旗舰图：
@@ -115,7 +144,7 @@
 
 另外 9 类在[在线画廊](https://nihao654.github.io/math-motion-agent/)里，浏览器直接打开，不用安装任何东西。不在列表里的图，按[扩展一张新图](#扩展一张新图)的流程继续加。
 
-<p align="center"><sub><b>04 · WHAT'S NEW</b></sub></p>
+<p align="center"><sub><b>05 · WHAT'S NEW</b></sub></p>
 <h2 align="center">我们的创新点</h2>
 
 1. **验证先行的渲染流水线** — 先算、先验、后画；渲染器只读取通过核验的数学量，核验不过不出图。
@@ -125,8 +154,9 @@
 5. **推导步骤与图形同步** — 螺旋面 → 悬链面的等距变形，每个推导步骤对应一帧 3D 变形。
 6. **可信分级 + 诚实边界** — 已核验 / 数值核验 / 待复核 / 失败四档；不会就直说，绝不编造图形。
 7. **15 类只是示例，不是上限** — 新课程 = 新锦囊，新图型 = 一个适配函数或一份 JSON；框架不重做。
+8. **两档渲染，按场景切换** — 简略版一屏出图，保留动画；精致版保留完整面板，并支持暗 / 亮主题切换。
 
-<p align="center"><sub><b>05 · THE PIPELINE</b></sub></p>
+<p align="center"><sub><b>06 · THE PIPELINE</b></sub></p>
 <h2 align="center">一条可信的流水线</h2>
 
 模型只负责“听懂”，算、验、画各自独立。
@@ -142,7 +172,7 @@
 
 > **三个分离**：理解和计算分离，计算和渲染分离，生成和核验分离。
 
-<p align="center"><sub><b>06 · THE PLAYBOOK</b></sub></p>
+<p align="center"><sub><b>07 · THE PLAYBOOK</b></sub></p>
 <h2 align="center">“锦囊”是怎么运转的</h2>
 
 每门数学一个锦囊，里面固定有六样东西：
@@ -158,7 +188,7 @@
 
 > **没有合适的锦囊？** 直接说“这个我还不会”，不乱画。
 
-<p align="center"><sub><b>07 · IN MOTION</b></sub></p>
+<p align="center"><sub><b>08 · IN MOTION</b></sub></p>
 <h2 align="center">看看它动起来</h2>
 
 截屏看不出差别，这四帧是同一张图的四个瞬间。
@@ -200,7 +230,7 @@
 
 <p align="center"><sub>先看高度，再看方向：每一段都垂直于等高线，相邻两段严格正交。</sub></p>
 
-<p align="center"><sub><b>08 · QUICK START</b></sub></p>
+<p align="center"><sub><b>09 · QUICK START</b></sub></p>
 <h2 align="center">快速开始</h2>
 
 **下载后你会得到什么？** 不是安装包，也不是桌面 App，而是 **源码 + 已经生成好的 HTML 演示**：
@@ -239,7 +269,7 @@ python3 测试文件/运行测试.py
 
 产物写在 `输出/` 下，双击 HTML 即可离线打开。
 
-<p align="center"><sub><b>09 · EXAMPLES</b></sub></p>
+<p align="center"><sub><b>10 · EXAMPLES</b></sub></p>
 <h2 align="center">图型示例（当前 15 类）</h2>
 
 下面 15 类是已经核验、可以直接打开的示例，不是能力上限。
@@ -272,7 +302,7 @@ Agent 先按请求路由到 Skill，再计算、核验、渲染；没有匹配�
 | 拓扑曲面 | Klein 瓶、Möbius 带、环面、球面；χ/可定向性 | 教学示意，不替代拓扑证明 |
 | 黎曼几何 | 球面纬线平行移动、Holonomy、解析 × RK4 | 一般曲面/联络未覆盖 |
 
-<p align="center"><sub><b>10 · VERIFICATION</b></sub></p>
+<p align="center"><sub><b>11 · VERIFICATION</b></sub></p>
 <h2 align="center">正确性保证</h2>
 
 七道防线，任何一道不过都不出图：
@@ -289,7 +319,7 @@ Agent 先按请求路由到 Skill，再计算、核验、渲染；没有匹配�
 
 **独立核验的边界**：它的独立，是指独立于模型的声明和渲染结果，不是两套完全不同的数学实现。关键地方会用解析公式对数值积分、解析梯度对中心差分、等值线求根对网格洪泛等第二条路径交叉检查。更严格的做法是把核验器用 SymPy 或独立实现重写，这是明确的改进方向。
 
-<p align="center"><sub><b>11 · ARCHITECTURE</b></sub></p>
+<p align="center"><sub><b>12 · ARCHITECTURE</b></sub></p>
 <h2 align="center">架构</h2>
 
 ```
@@ -315,7 +345,7 @@ Agent 先按请求路由到 Skill，再计算、核验、渲染；没有匹配�
 
 底层引擎是**看见变换（Math Motion）**；几何有象负责把课程问题接进这条流水线。
 
-<p align="center"><sub><b>12 · EXTEND</b></sub></p>
+<p align="center"><sub><b>13 · EXTEND</b></sub></p>
 <h2 align="center">扩展一张新图</h2>
 
 ```bat
@@ -332,7 +362,7 @@ py 测试文件\运行测试.py
 
 新增一门课 = 再做一个“锦囊”；15 类只是起点，你真正需要的那张图可以按这套流程继续加。详见 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`图型编写指南.md`](图型编写指南.md)。欢迎提 Issue 和 PR，提交前请确保测试全绿。
 
-<p align="center"><sub><b>13 · DESIGN</b></sub></p>
+<p align="center"><sub><b>14 · DESIGN</b></sub></p>
 <h2 align="center">设计约定</h2>
 
 15 张图共用一套角色配色，不按图型各自发挥：
@@ -345,7 +375,7 @@ py 测试文件\运行测试.py
 
 完整规范见 [`智能体架构/设计系统_配色.md`](智能体架构/设计系统_配色.md)。
 
-<p align="center"><sub><b>14 · LIMITS</b></sub></p>
+<p align="center"><sub><b>15 · LIMITS</b></sub></p>
 <h2 align="center">已知边界</h2>
 
 - 不是定理证明器；只保证技能声明范围内、关键结论可核验
@@ -357,7 +387,7 @@ py 测试文件\运行测试.py
 - 当前内置 15 类示例；任意新图型仍需增加适配函数或锦囊，尚不能对任意数学对象即时生成
 - 当前发布版为 15 类图型、159 个自动化测试
 
-<p align="center"><sub><b>15 · LICENSE</b></sub></p>
+<p align="center"><sub><b>16 · LICENSE</b></sub></p>
 <h2 align="center">许可证</h2>
 
 [MIT](LICENSE)
